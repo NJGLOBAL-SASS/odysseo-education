@@ -5,9 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { isLinkPreviewBot } from "@/lib/referral";
 import { publicKit } from "@/lib/kits/server";
 
-const schema = z.object({ type: z.enum(["page_ouverte", "texte_copie", "image_telechargee"]) });
+const schema = z.object({ type: z.enum(["page_ouverte", "texte_copie", "image_telechargee", "video_telechargee"]) });
 
-/** Le partenaire a ouvert sa page, copié le texte ou téléchargé l'image (relances ciblées). */
+/** Le partenaire a ouvert sa page, copié le texte, téléchargé l'image ou une vidéo (relances ciblées). */
 export async function POST(req: NextRequest, { params }: { params: { slug: string; code: string } }) {
   if (isLinkPreviewBot(req.headers.get("user-agent"))) return NextResponse.json({ ok: true });
   const body = schema.safeParse(await req.json().catch(() => null));

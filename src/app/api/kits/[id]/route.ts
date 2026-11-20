@@ -29,16 +29,17 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 /**
- * Suppression définitive d'un kit : envois et ouvertures supprimés avec lui, flyer retiré du stockage.
+ * Suppression définitive d'un kit : envois, ouvertures et vidéos supprimés avec lui, fichiers retirés du stockage.
  * Les liens déjà envoyés aux partenaires renvoient ensuite une page introuvable.
  */
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
-  const kit = await prisma.kit.findUnique({ where: { id: params.id } });
+  const kit = await prisma.kit.findUnique({ where: { id: params.id }, include: { videos: { select: { blobUrl: true } } } });
   if (!kit) return NextResponse.json({ error: "notFound" }, { status: 404 });
   await prisma.kit.delete({ where: { id: kit.id } });
-  if (kit.imageUrl) await deleteBlobs([kit.imageUrl]);
+  const files = [kit.imageUrl, ...kit.videos.map((v) => v.blobUrl)].filter((u): u is string => Boolean(u));
+  if (files.length) await deleteBlobs(files);
   return NextResponse.json({ ok: true });
 }
 

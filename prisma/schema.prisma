@@ -932,13 +932,31 @@ model Kit {
   status        String  @default("brouillon") // brouillon | pret | archive
   createdByName String?
 
-  sends KitSend[]
-  views KitView[]
+  sends  KitSend[]
+  views  KitView[]
+  videos KitVideo[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("kits")
+}
+
+// Vidéo jointe à un kit (stockage privé, servie par le site). Le QR code n'est pas incrusté :
+// la vidéo est la même pour tous les partenaires, le lien tracé reste dans le texte.
+model KitVideo {
+  id          String   @id @default(cuid())
+  kitId       String
+  kit         Kit      @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  blobUrl     String
+  fileName    String
+  fileSize    Int
+  contentType String // video/mp4 | video/quicktime
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([kitId])
+  @@map("kit_videos")
 }
 
 // Kit envoyé à un partenaire (bouton « Envoyer » → WhatsApp). Une ligne par couple kit / partenaire.
@@ -962,7 +980,7 @@ model KitView {
   kit       Kit      @relation(fields: [kitId], references: [id], onDelete: Cascade)
   partnerId String
   partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-  type      String // page_ouverte | image_telechargee | texte_copie
+  type      String // page_ouverte | image_telechargee | texte_copie | video_telechargee
   createdAt DateTime @default(now())
 
   @@index([kitId, partnerId])

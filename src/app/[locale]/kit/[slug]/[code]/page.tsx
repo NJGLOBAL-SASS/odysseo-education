@@ -6,6 +6,8 @@ import { setRequestLocale } from "next-intl/server";
 import { publicSiteUrl } from "@/lib/referral";
 import { publicKit } from "@/lib/kits/server";
 import { KitActions } from "@/components/kits/kit-actions";
+import { KitVideoList } from "@/components/kits/kit-video-list";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,11 @@ export default async function KitPage({ params }: { params: Params }) {
   const ctx = await publicKit(params.slug, decodeURIComponent(params.code).toUpperCase());
   if (!ctx) notFound();
   const src = imagePath(ctx.kit.slug, ctx.partner.referralCode, ctx.kit.imageVersion);
+  const videos = await prisma.kitVideo.findMany({
+    where: { kitId: ctx.kit.id },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    select: { id: true, fileName: true, fileSize: true },
+  });
 
   return (
     <div className="min-h-screen bg-fond">
@@ -49,7 +56,7 @@ export default async function KitPage({ params }: { params: Params }) {
           <p className="text-sm font-extrabold uppercase tracking-wide text-rouge">Kit partenaire</p>
           <h1 className="text-xl font-extrabold">{ctx.kit.title}</h1>
           <p className="text-sm text-gris">
-            {ctx.firstName}, voici ton visuel avec ton QR code et ton texte avec ton lien.
+            {ctx.firstName}, voici ton visuel avec ton QR code et ton texte avec ton lien{videos.length > 0 ? ", ainsi que les vidéos à partager" : ""}.
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,6 +69,7 @@ export default async function KitPage({ params }: { params: Params }) {
           text={ctx.text}
           fileName={`odysseo-${ctx.kit.slug}-${ctx.partner.referralCode}.jpg`}
         />
+        {videos.length > 0 && <KitVideoList slug={ctx.kit.slug} code={ctx.partner.referralCode} videos={videos} />}
         <p className="text-center text-xs text-gris">Garde le lien dans ton texte, c&apos;est lui qui t&apos;attribue tes étudiants.</p>
       </main>
     </div>

@@ -4,6 +4,7 @@ import { Plus, Send, PenLine } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { activePartners } from "@/lib/kits/server";
+import { KitDeleteButton } from "@/components/dashboard/kit-delete-button";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function KitsPage({ params }: { params: { locale: string } }) {
   const t = await getTranslations("dashboard.kits");
   const [kits, partners] = await Promise.all([
-    prisma.kit.findMany({ orderBy: { createdAt: "desc" }, include: { sends: { select: { partnerId: true } } } }),
+    prisma.kit.findMany({ orderBy: { createdAt: "desc" }, include: { sends: { select: { partnerId: true } }, _count: { select: { videos: true } } } }),
     activePartners(),
   ]);
   const active = new Set(partners.map((p) => p.id));
@@ -44,9 +45,10 @@ export default async function KitsPage({ params }: { params: { locale: string } 
                     {dateFmt.format(k.createdAt)} ·{" "}
                     <span className={`rounded-full px-2 py-0.5 font-bold ${badge[k.status] ?? ""}`}>{t(`status.${k.status as "brouillon" | "pret" | "archive"}`)}</span> ·{" "}
                     <b className="text-noir">{t("sentCount", { sent, total: partners.length })}</b>
+                    {k._count.videos > 0 && <> · {t("videoCount", { count: k._count.videos })}</>}
                   </p>
                 </div>
-                <div className="flex flex-shrink-0 gap-2">
+                <div className="flex flex-shrink-0 flex-wrap gap-2">
                   <Link href={`/dashboard/kits/${k.id}`} className="btn-sm-ghost">
                     <PenLine className="h-4 w-4" /> {t("edit")}
                   </Link>
@@ -55,6 +57,7 @@ export default async function KitsPage({ params }: { params: { locale: string } 
                       <Send className="h-4 w-4" /> {t("send")}
                     </Link>
                   )}
+                  <KitDeleteButton id={k.id} title={k.title} />
                 </div>
               </li>
             );

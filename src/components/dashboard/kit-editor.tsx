@@ -6,6 +6,7 @@ import { upload } from "@vercel/blob/client";
 import { ImagePlus, Trash2 } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
+import { KitVideos, type KitVideoItem } from "./kit-videos";
 import {
   QR_POSITIONS,
   WA_URL_WARN_LENGTH,
@@ -27,6 +28,7 @@ export type EditableKit = {
   status: string;
   hasImage: boolean;
   imageVersion: number;
+  videos?: KitVideoItem[];
 };
 
 const DEFAULT_TEMPLATE =
@@ -181,6 +183,8 @@ export function KitEditor({ kit, siteUrl }: { kit?: EditableKit; siteUrl: string
           </label>
           {file && <p className="mt-1 truncate text-xs font-semibold">{file.name}</p>}
         </div>
+
+        <KitVideos kitId={kit?.id} videos={kit?.videos ?? []} />
 
         <div>
           <p className="text-sm font-bold">{t("position")}</p>

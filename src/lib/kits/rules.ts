@@ -15,6 +15,11 @@ export const WA_URL_WARN_LENGTH = 2000;
 
 export const FLYER_TYPES = ["image/jpeg", "image/png"];
 export const FLYER_MAX_MB = 10;
+/** Vidéos jointes à un kit : MP4 ou MOV (iPhone), 100 Mo maximum chacune, 5 par kit. */
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime"];
+export const VIDEO_MAX_MB = 100;
+export const VIDEO_MAX_COUNT = 5;
+export const VIDEO_PREFIX = "documents/kits/videos/";
 
 export const kitSchema = z.object({
   title: z.string().trim().min(3).max(120),

@@ -4,7 +4,7 @@ import { get } from "@vercel/blob";
 import sharp from "sharp";
 import { verifyUploadedFiles, deleteBlobs } from "@/lib/documents-server";
 import { sniffFileType } from "@/lib/admission/file-type";
-import { FLYER_MAX_MB } from "./rules";
+import { FLYER_MAX_MB, VIDEO_MAX_MB, VIDEO_PREFIX } from "./rules";
 import { prisma } from "@/lib/prisma";
 import { findPartnerByCode } from "@/lib/points";
 import { ATTRIBUTING_CONTRACT_STATUSES } from "@/lib/contracts/rules";
@@ -73,4 +73,49 @@ export async function uniqueSlug(base: string, exceptId?: string) {
     if (!taken || taken.id === exceptId) return slug;
   }
   return `${base}-${Date.now()}`;
+}
+
+/** Vidéo envoyée : chemin, taille (100 Mo) et type réel MP4/MOV vérifiés ; sinon supprimée du stockage. */
+export async function verifyVideo(file: { url: string; name: string }) {
+  if (!new URL(file.url).pathname.slice(1).startsWith(VIDEO_PREFIX)) return { error: "invalid" as const };
+  const [f] = (await verifyUploadedFiles([file])) ?? [];
+  if (!f) return { error: "fileMissing" as const };
+  const blob = await get(f.blobUrl, { access: "private", headers: { Range: "bytes=0-63" } }).catch(() => null);
+  const head = blob && blob.statusCode === 200 ? new Uint8Array(await new Response(blob.stream).arrayBuffer()).subarray(0, 64) : null;
+  const type = head ? sniffFileType(head) : null;
+  if (f.size > VIDEO_MAX_MB * 1024 * 1024 || (type !== "mp4" && type !== "mov")) {
+    await deleteBlobs([f.blobUrl]);
+    return { error: f.size > VIDEO_MAX_MB * 1024 * 1024 ? ("tooBig" as const) : ("badType" as const) };
+  }
+  return {
+    blobUrl: f.blobUrl,
+    fileName: file.name.slice(0, 200),
+    fileSize: f.size,
+    contentType: type === "mov" ? "video/quicktime" : "video/mp4",
+  };
+}
+
+/**
+ * Sert une vidéo privée en flux, avec prise en charge des plages d'octets (Range) : nécessaire
+ * pour la lecture sur iPhone et pour reprendre un téléchargement. Réponse en flux, donc sans
+ * la limite de 4,5 Mo des fonctions Vercel.
+ */
+export async function videoResponse(req: Request, video: { blobUrl: string; fileName: string; contentType: string }, download: boolean) {
+  const range = req.headers.get("range");
+  const blob = await get(video.blobUrl, { access: "private", headers: range ? { Range: range } : undefined }).catch(() => null);
+  if (!blob || blob.statusCode !== 200) return new Response("Vidéo indisponible.", { status: 502 });
+  const ascii = video.fileName.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
+  const headers: Record<string, string> = {
+    "Content-Type": video.contentType,
+    "Accept-Ranges": "bytes",
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(video.fileName)}`,
+    "Cache-Control": "private, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow",
+  };
+  const length = blob.headers.get("content-length");
+  if (length) headers["Content-Length"] = length;
+  const contentRange = blob.headers.get("content-range");
+  if (contentRange) headers["Content-Range"] = contentRange;
+  return new Response(blob.stream, { status: contentRange ? 206 : 200, headers });
 }

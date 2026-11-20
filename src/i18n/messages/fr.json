@@ -336,6 +336,8 @@
   },
   "dashboard": {
     "kits": {
+      "videoCount": "{count, plural, one {# vidéo} other {# vidéos}}",
+      "videos": {"title": "Vidéos", "hint": "MP4 ou MOV, 100 Mo maximum par vidéo, 5 vidéos maximum. Les partenaires peuvent les regarder et les télécharger depuis leur page de kit.", "saveFirst": "Enregistrez d'abord le kit (brouillon) pour pouvoir y ajouter des vidéos.", "add": "Ajouter une vidéo", "uploading": "Envoi de la vidéo… {percent} %", "checking": "Vérification de la vidéo…", "added": "Vidéo ajoutée", "remove": "Supprimer la vidéo", "confirmRemove": "Supprimer la vidéo « {name} » du kit ? Les partenaires ne la verront plus.", "removed": "Vidéo supprimée", "empty": "Aucune vidéo dans ce kit.", "errors": {"badType": "La vidéo doit être un fichier MP4 ou MOV.", "tooBig": "La vidéo dépasse 100 Mo. Compressez-la (par exemple avec l'export « 720p » de votre téléphone), puis réessayez.", "tooManyVideos": "5 vidéos maximum par kit : supprimez-en une avant d'en ajouter une autre.", "upload": "L'envoi de la vidéo a échoué ({detail}). Vérifiez la connexion et réessayez."}},
       "title": "Kits partenaires",
       "intro": "Un flyer et un texte : la plateforme ajoute le QR code, le code et le lien de chaque partenaire. « Envoyer » ouvre WhatsApp avec le message prêt.",
       "new": "Nouveau kit",

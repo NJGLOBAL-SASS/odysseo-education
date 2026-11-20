@@ -35,7 +35,7 @@ export default async function SendKitPage({ params }: { params: { id: string } }
       wa: phone ? waLink(phone, content.message) : null,
       sentAt: sentAt.get(p.id) ?? null,
       viewed: views.get(p.id)?.has("page_ouverte") ?? false,
-      downloaded: views.get(p.id)?.has("image_telechargee") ?? false,
+      downloaded: Boolean(views.get(p.id)?.has("image_telechargee") || views.get(p.id)?.has("video_telechargee")),
     };
   });
 
