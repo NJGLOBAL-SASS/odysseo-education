@@ -43,3 +43,9 @@ content/admissions/
 # PACK-13 : PDF réels envoyés aux étudiants (noms réels). Jamais commités, jamais envoyés à l'IA.
 _ameliorations/PACK-13/PACK-13_connaissances_v4/reference_visuelle/
 _ameliorations/PACK-13/*.zip
+
+# Audy Consulting : rapport PDF de référence (vrai nom d'étudiante). Jamais commité.
+# Le dossier réel est dans AUDY_dossier_lancement/ ; le zip d'origine contient aussi le PDF.
+Audy consulting/reference/
+Audy consulting/**/reference/
+Audy consulting/AUDY_dossier_lancement.zip
