@@ -12,7 +12,7 @@
   ]},
   {"titre": "Travel and arrival", "items": [
    "Plane ticket bought to arrive on the registration date shown on the Admission Notice",
-   "Flight and arrival time sent to Odysseo for the airport pick-up, at least [7] days before departure [À VALIDER]",
+   "Flight and arrival time sent to {brand} for the airport pick-up, at least [7] days before departure [À VALIDER]",
    "University address written in Chinese (ask your advisor)",
    "Registration at the university as soon as you arrive, then residence permit within 30 days"
   ]},

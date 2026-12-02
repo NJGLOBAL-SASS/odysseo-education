@@ -1,8 +1,8 @@
 {
  "meta": {"traduction_a_relire": true, "langue": "en", "version": "2026-11-05", "note": "English translation of faq_fr.json (to be reviewed). The [À VALIDER] markers are kept as is: a question stays hidden as long as it contains one, in French and in English."},
  "categories": [
-  {"id": "general", "titre": "Odysseo and the free assessment", "questions": [
-   {"q": "What is Odysseo Education?", "r": "Odysseo supports students from French-speaking Africa who want to study in China with a scholarship: choosing universities, preparing and submitting the application, the visa, and then the airport pick-up when you arrive."},
+  {"id": "general", "titre": "{brand} and the free assessment", "questions": [
+   {"q": "What is {brandName}?", "r": "{brand} supports students from French-speaking Africa who want to study in China with a scholarship: choosing universities, preparing and submitting the application, the visa, and then the airport pick-up when you arrive."},
    {"q": "Is the profile assessment really free?", "r": "Yes. You fill in the form in 3 minutes and get a first opinion on WhatsApp, with no commitment and no payment."},
    {"q": "Why isn't the university's name shown on the offers?", "r": "Our offers come from our agreements with universities. The name is given to you as soon as your file is opened. It then appears on your official admission letter, which you can check yourself."}
   ]},

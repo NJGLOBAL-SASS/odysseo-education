@@ -1,8 +1,8 @@
 {
- "meta": {"langue": "fr", "version": "2026-11-05", "note": "Contenu rédigé pour Odysseo. Les mentions [À VALIDER] doivent être confirmées par le fondateur avant publication (masquer la question tant qu'elle contient [À VALIDER])."},
+ "meta": {"langue": "fr", "version": "2026-11-05", "note": "Contenu rédigé pour {brand}. Les mentions [À VALIDER] doivent être confirmées par le fondateur avant publication (masquer la question tant qu'elle contient [À VALIDER])."},
  "categories": [
-  {"id": "general", "titre": "Odysseo et l'analyse gratuite", "questions": [
-   {"q": "Qu'est-ce qu'Odysseo Education ?", "r": "Odysseo accompagne les étudiants d'Afrique francophone qui veulent étudier en Chine avec une bourse : choix des universités, préparation et dépôt du dossier, visa, puis accueil à l'aéroport à l'arrivée."},
+  {"id": "general", "titre": "{brand} et l'analyse gratuite", "questions": [
+   {"q": "Qu'est-ce qu'{brandName} ?", "r": "{brand} accompagne les étudiants d'Afrique francophone qui veulent étudier en Chine avec une bourse : choix des universités, préparation et dépôt du dossier, visa, puis accueil à l'aéroport à l'arrivée."},
    {"q": "L'analyse de mon profil est-elle vraiment gratuite ?", "r": "Oui. Vous remplissez le formulaire en 3 minutes et vous recevez un premier avis sur WhatsApp, sans engagement et sans paiement."},
    {"q": "Pourquoi le nom de l'université n'est-il pas affiché sur les offres ?", "r": "Nos offres viennent de nos accords avec les universités. Le nom vous est communiqué dès l'ouverture de votre dossier. Il figure ensuite sur votre lettre d'admission officielle, que vous pouvez vérifier vous-même."}
   ]},

@@ -1,5 +1,5 @@
 {
- "meta": {"titre": "Avant le départ pour la Chine : la liste complète", "version": "2026-11-05", "note": "Les mentions [À VALIDER] sont à confirmer par Odysseo avant publication."},
+ "meta": {"titre": "Avant le départ pour la Chine : la liste complète", "version": "2026-11-05", "note": "Les mentions [À VALIDER] sont à confirmer par {brand} avant publication."},
  "sections": [
   {"titre": "Documents (dans votre bagage à main)", "items": [
    "Passeport avec le visa X1",
@@ -12,7 +12,7 @@
   ]},
   {"titre": "Voyage et arrivée", "items": [
    "Billet d'avion acheté pour arriver à la date d'inscription indiquée sur l'Admission Notice",
-   "Vol et heure d'arrivée envoyés à Odysseo pour l'accueil à l'aéroport, au moins [7] jours avant le départ [À VALIDER]",
+   "Vol et heure d'arrivée envoyés à {brand} pour l'accueil à l'aéroport, au moins [7] jours avant le départ [À VALIDER]",
    "Adresse de l'université écrite en chinois (demandez-la à votre conseiller)",
    "Inscription à l'université dès l'arrivée, puis permis de séjour dans les 30 jours"
   ]},
