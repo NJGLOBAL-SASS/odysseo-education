@@ -6,6 +6,7 @@
  */
 import calendar from "../../../config/relances.json";
 import templates from "../../../config/messages_relance.json";
+import { applyBrandTokens } from "@/brand/tokens";
 import { countryByValue } from "@/lib/countries";
 
 const HOUR = 3_600_000;
@@ -88,6 +89,8 @@ export interface MessageVars {
   nb_offres?: number | null;
   rentree?: string | null;
   premier_versement?: string | null;
+  /** « (≈ 330 USD) » pour une marque qui affiche les dollars (Audy), sinon vide. */
+  premier_versement_usd?: string | null;
   date_validite?: string | null;
   liste_infos?: string | null;
 }
@@ -104,11 +107,11 @@ export function fillTemplate(text: string, v: MessageVars) {
     nb_offres: v.nb_offres ? String(v.nb_offres) : "",
     rentree: v.rentree ?? "",
     premier_versement: v.premier_versement ?? "",
+    premier_versement_usd: v.premier_versement_usd ?? "",
     date_validite: v.date_validite ?? "",
     liste_infos: v.liste_infos ?? "",
   };
-  return lines
-    .join("\n")
+  return applyBrandTokens(lines.join("\n"))
     .replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? values[k] : m))
     .replace(/vos  offres/g, "vos offres")
     .replace(/ses  offres/g, "ses offres")

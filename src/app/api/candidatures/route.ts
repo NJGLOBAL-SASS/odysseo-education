@@ -20,8 +20,7 @@ import {
   isScoredCertificate,
   parseDecimal,
 } from "@/lib/qualification";
-import fr from "@/i18n/messages/fr.json";
-import en from "@/i18n/messages/en.json";
+import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
 import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue";
 

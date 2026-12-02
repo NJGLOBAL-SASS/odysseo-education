@@ -1,5 +1,4 @@
-import fr from "@/i18n/messages/fr.json";
-import en from "@/i18n/messages/en.json";
+import { en, fr } from "@/i18n/branded-messages";
 
 /**
  * Le formulaire enregistre des valeurs techniques ("self", "guardian", "master"...).

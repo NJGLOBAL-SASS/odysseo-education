@@ -4,6 +4,7 @@
  * retenues + documents préparés par Odysseo).
  */
 import raw from "../../../data/documents/documents_requis.json";
+import { applyBrandTokensDeep } from "@/brand/tokens";
 
 type DocDef = {
   libelle_fr: string;
@@ -26,7 +27,8 @@ type Catalogue = {
   prepares_par_odysseo: Record<Cycle, string[]> & { _libelles_fr: Record<string, string>; _libelles_en: Record<string, string> };
 };
 
-const DATA = raw as unknown as Catalogue;
+// Jetons de marque ({brand}) remplacés au chargement (textes d'aide visibles par l'étudiant).
+const DATA = applyBrandTokensDeep(raw) as unknown as Catalogue;
 
 export type Cycle = "langue" | "bachelor" | "master" | "phd";
 

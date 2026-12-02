@@ -2,8 +2,7 @@
  * Correspondance dossier (colonnes PACK-01, voir src/lib/qualification.ts) → profil
  * du moteur (PACK-02). Module pur, partagé par l'API et les tests.
  */
-import fr from "../../i18n/messages/fr.json";
-import en from "../../i18n/messages/en.json";
+import { en, fr } from "../../i18n/branded-messages";
 import { DOMAINE_VERS_FAMILLES } from "./recommander";
 import type { MarsCycle, MarsProfile } from "./recommanderMars";
 import type { EnglishProfile, MatchingProfile, ResearchCycle as Cycle } from "./types";
