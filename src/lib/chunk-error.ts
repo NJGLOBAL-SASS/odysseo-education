@@ -1,3 +1,4 @@
+import { brandKey } from "@/brand";
 /**
  * Erreur typique d'un onglet resté ouvert pendant un déploiement : les fichiers
  * JavaScript de l'ancienne version n'existent plus sur Vercel.
@@ -8,7 +9,7 @@ export function isChunkLoadError(error: unknown) {
   return /ChunkLoadError|Loading chunk [\w-]+ failed|Loading CSS chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(text);
 }
 
-const RELOAD_KEY = "odysseo_reload_after_update";
+const RELOAD_KEY = brandKey("reload_after_update");
 
 /** Recharge une seule fois (pas de boucle si l'erreur persiste après rechargement). */
 export function reloadOnceForNewVersion(): boolean {

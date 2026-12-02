@@ -11,12 +11,13 @@ import {
   getStoredCookieConsent,
   type CookieConsent,
 } from "@/lib/cookie-consent";
+import { brandKey } from "@/brand";
 
 function getAnonId() {
-  let id = localStorage.getItem("odysseo_anon_id");
+  let id = localStorage.getItem(brandKey("anon_id"));
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem("odysseo_anon_id", id);
+    localStorage.setItem(brandKey("anon_id"), id);
   }
   return id;
 }

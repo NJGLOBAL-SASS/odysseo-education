@@ -9,6 +9,7 @@ import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { publicPageMetadata } from "@/lib/seo";
 import { getSitePhoto } from "@/lib/content/trust";
 import { CURSUS_PHOTO } from "@/components/home/sections";
+import { usdSuffix } from "@/brand/price";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("programs", params.locale);
@@ -60,6 +61,7 @@ export default async function ProgramsIndexPage({ params }: { params: { locale: 
                 <div className="mt-5 border-t border-bord pt-4">
                   <p className="text-2xl font-extrabold tabular-nums">
                     {formatFcfa(p.price, locale)} <span className="text-sm font-bold">FCFA</span>
+                    {usdSuffix(p.price, locale)}
                   </p>
                   <p className="text-xs text-gris">{t("index.from")}</p>
                 </div>

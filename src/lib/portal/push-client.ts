@@ -1,5 +1,6 @@
 "use client";
 
+import { brandKey } from "@/brand";
 /**
  * Notifications push de l'espace étudiant, côté navigateur. État partagé entre la
  * bannière d'activation (toutes les pages) et la page « Mon compte » : activer à un
@@ -10,7 +11,7 @@ export type PushState = "checking" | "idle" | "working" | "on" | "denied" | "uns
 
 /** Contexte qui relance la proposition : après un message ou un envoi de documents. */
 export type PushContext = "default" | "message" | "document";
-export const PUSH_CONTEXT_EVENT = "odysseo:push-context";
+export const PUSH_CONTEXT_EVENT = brandKey("push-context", ":");
 
 let state: PushState = "checking";
 let started = false;

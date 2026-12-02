@@ -4,6 +4,7 @@ import { ArrowLeft, Briefcase, Handshake, LayoutDashboard, MessageCircle, Users 
 
 import { NotFoundView } from "@/components/errors/not-found-view";
 import { isTeamHost } from "@/lib/hosts";
+import { brand } from "@/brand";
 
 /**
  * 404 de l'application : URL inconnue (via [locale]/[...rest]) ou notFound().
@@ -14,7 +15,7 @@ export default async function NotFound() {
   const t = await getTranslations("notFound");
   const host = headers().get("x-forwarded-host") || headers().get("host") || "";
   const onTeam = isTeamHost(host);
-  const footer = `© ${new Date().getFullYear()} Odysseo Education — ${t("rights")}`;
+  const footer = `© ${new Date().getFullYear()} ${brand.name} — ${t("rights")}`;
 
   if (onTeam) {
     return (
@@ -84,7 +85,7 @@ export default async function NotFound() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 py-2.5 font-semibold hover:text-rouge"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#1FAF55]" /> {t("whatsapp")}
+                  <MessageCircle className="h-4 w-4 text-wa" /> {t("whatsapp")}
                 </a>
               </li>
             )}

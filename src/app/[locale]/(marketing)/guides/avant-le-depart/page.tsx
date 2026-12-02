@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { DepartureChecklist } from "@/components/content/departure-checklist";
 import { getChecklist } from "@/lib/content/faq";
 import { SITE_URL, publicPageMetadata, toLocale } from "@/lib/seo";
+import { brand } from "@/brand";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("guide", params.locale);
@@ -48,7 +49,7 @@ export default async function DepartureGuidePage({ params }: { params: { locale:
       {/* En-tête imprimé uniquement : logo et titre. */}
       <div className="hidden print:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo/logo-full-black-tight.png" alt="Odysseo Education" className="h-[11mm] w-auto" />
+        <img src={brand.logo.full} alt={brand.name} className="h-[11mm] w-auto" />
         <h1 className="mt-4 border-b-[2pt] border-black pb-2 text-[17pt] font-extrabold text-black">{checklist.titre}</h1>
       </div>
 

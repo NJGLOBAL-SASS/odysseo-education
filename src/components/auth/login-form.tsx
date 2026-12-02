@@ -9,6 +9,7 @@ import { Chrome, Eye, EyeOff, Lock, Mail, AlertCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { brand } from "@/brand";
 
 export function LoginForm() {
   const t = useTranslations("auth.login");
@@ -84,7 +85,7 @@ export function LoginForm() {
     <div className="wrap py-12 sm:py-16">
       <div className="card animate-fade-up p-6 sm:p-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo/logo-mark-black-tight.png" alt="" className="mb-5 h-10 w-auto" />
+        <img src={brand.logo.icon} alt="" className="mb-5 h-10 w-auto" />
         <h1 className="text-2xl font-extrabold tracking-tight">{t("title")}</h1>
         <p className="mb-6 text-sm text-gris">{t("subtitle")}</p>
 
@@ -105,7 +106,7 @@ export function LoginForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
                 className="field-input pl-9 disabled:opacity-60"
-                placeholder="prenom@odysseo-education.com"
+                placeholder={`prenom@${brand.domain}`}
               />
             </div>
           </div>

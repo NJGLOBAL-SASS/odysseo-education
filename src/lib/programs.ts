@@ -1,3 +1,4 @@
+import { brand } from "@/brand";
 /**
  * Cursus proposés (Langue chinoise, Bachelor, Master, Doctorat) — source unique
  * des pages /cursus et des brochures PDF (FR et EN, mêmes données que les grilles
@@ -147,8 +148,8 @@ export const PROGRAMS: Program[] = [
     },
     image: "/images/services/service-01-orientation-evaluation.jpg",
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Langue_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Language_2027_EN.pdf",
+      fr: `/brochures/${brand.shortName}_Education_Tarifs_Langue_2027.pdf`,
+      en: `/brochures/${brand.shortName}_Education_Fees_Language_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -201,8 +202,8 @@ export const PROGRAMS: Program[] = [
     },
     image: "/images/services/service-02-recherche-bourses.jpg",
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Bachelor_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Bachelor_2027_EN.pdf",
+      fr: `/brochures/${brand.shortName}_Education_Tarifs_Bachelor_2027.pdf`,
+      en: `/brochures/${brand.shortName}_Education_Fees_Bachelor_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -257,8 +258,8 @@ export const PROGRAMS: Program[] = [
     },
     image: "/images/services/service-04-gestion-candidatures.jpg",
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Master_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Master_2027_EN.pdf",
+      fr: `/brochures/${brand.shortName}_Education_Tarifs_Master_2027.pdf`,
+      en: `/brochures/${brand.shortName}_Education_Fees_Master_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {
@@ -314,8 +315,8 @@ export const PROGRAMS: Program[] = [
     },
     image: "/images/services/service-05-dossier-optimisation.jpg",
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_PhD_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_PhD_2027_EN.pdf",
+      fr: `/brochures/${brand.shortName}_Education_Tarifs_PhD_2027.pdf`,
+      en: `/brochures/${brand.shortName}_Education_Fees_PhD_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {

@@ -6,8 +6,7 @@ import { auth } from "@/lib/auth";
 import { syncCandidatePoints } from "@/lib/points";
 import { ALL_STAGES, PUBLIC_NOTE_MAX, appendStage, normalizeHistory } from "@/lib/tracking-stages";
 import { notifyPortalAccounts } from "@/lib/notifications";
-import fr from "@/i18n/messages/fr.json";
-import en from "@/i18n/messages/en.json";
+import { en, fr } from "@/i18n/branded-messages";
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();

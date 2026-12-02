@@ -59,7 +59,7 @@ export function KitSender({ kitId, rows: initial }: { kitId: string; rows: SendR
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-extrabold">{t("progress", { sent: sentCount, total: rows.length })}</p>
         {nextUnsent ? (
-          <button type="button" onClick={() => send(nextUnsent)} className="btn-sm inline-flex bg-[#1FAF55] text-white">
+          <button type="button" onClick={() => send(nextUnsent)} className="btn-sm inline-flex bg-wa text-white">
             <SkipForward className="h-4 w-4" /> {t("next")} · {nextUnsent.name}
           </button>
         ) : (
@@ -109,7 +109,7 @@ export function KitSender({ kitId, rows: initial }: { kitId: string; rows: SendR
                 </p>
               </div>
               <div className="ml-6 flex flex-shrink-0 flex-wrap gap-2 sm:ml-0">
-                <button type="button" disabled={!r.wa} onClick={() => send(r)} className="btn-sm inline-flex bg-[#1FAF55] text-white disabled:opacity-40">
+                <button type="button" disabled={!r.wa} onClick={() => send(r)} className="btn-sm inline-flex bg-wa text-white disabled:opacity-40">
                   <MessageCircle className="h-4 w-4" /> {t("send")}
                 </button>
                 <button type="button" onClick={() => copy(r)} className="btn-sm-ghost">

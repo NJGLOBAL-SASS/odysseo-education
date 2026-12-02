@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { ServiceWorkerRegister } from "@/components/dashboard/service-worker-register";
 import { teamAppMetadata, teamAppViewport } from "@/lib/pwa/metadata";
+import { brand } from "@/brand";
 
 // La connexion fait partie de l'application installable (même manifest que le dashboard).
 export const metadata = teamAppMetadata;
@@ -19,7 +20,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="wrap-site">
           <Link href="/dashboard">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo/logo-full-white-tight.png" alt="Odysseo" className="h-7 w-auto" />
+            <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-7 w-auto" />
           </Link>
         </div>
       </header>

@@ -14,17 +14,18 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import { parseRich } from "./rich";
+import { brand } from "@/brand";
 
 const ROOT = process.cwd();
 const FONT_REGULAR = path.join(ROOT, "src/assets/fonts/Inter-Regular.ttf");
 const FONT_BOLD = path.join(ROOT, "src/assets/fonts/Inter-ExtraBold.ttf");
 
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
-const ROSE = "#FDE7E7";
-const GRIS = "#6B6B75";
-const GRIS_FOND = "#F1F1F3";
-const BORD = "#DADADF";
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
+const ROSE = brand.pdf.colors.tint;
+const GRIS = brand.pdf.colors.muted;
+const GRIS_FOND = brand.pdf.colors.bgSoft;
+const BORD = brand.pdf.colors.border;
 
 const W = 595.28;
 const H = 841.89;
@@ -96,7 +97,7 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
     margins: { top: TOP, bottom: H - BOTTOM, left: M, right: M },
     bufferPages: true,
     autoFirstPage: false,
-    info: { Title: `Rapport d'admissibilité ${c.code}`, Author: "Odysseo Education", Subject: "Rapport d'admissibilité" },
+    info: { Title: `Rapport d'admissibilité ${c.code}`, Author: brand.name, Subject: "Rapport d'admissibilité" },
   });
   doc.registerFont("R", FONT_REGULAR);
   doc.registerFont("B", FONT_BOLD);
@@ -108,8 +109,8 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
   doc.on("pageAdded", () => {
     doc.rect(0, 0, W, 78).fill(NOIR);
     doc.rect(0, 78, W, 4).fill(ROUGE);
-    doc.font("B").fontSize(26).fillColor("#FFFFFF").text("ODYSSEO", M, 26, { lineBreak: false });
-    const wOdy = doc.widthOfString("ODYSSEO");
+    doc.font("B").fontSize(26).fillColor("#FFFFFF").text(brand.upperName, M, 26, { lineBreak: false });
+    const wOdy = doc.widthOfString(brand.upperName);
     doc.font("B").fontSize(12).fillColor(ROUGE).text("EDUCATION", M + wOdy + 8, 38, { lineBreak: false });
     doc.font("B").fontSize(12).fillColor("#FFFFFF").text("RAPPORT D'ADMISSIBILITÉ", M, 26, { width: CW, align: "right" });
     doc.font("R").fontSize(11).fillColor("#FFFFFF").text(`Dossier ${c.code} · émis le ${emitted}`, M, 44, { width: CW, align: "right" });
@@ -342,7 +343,7 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
     doc.page.margins.bottom = 0; // le pied de page est sous la marge : sans cela, pdfkit ajoute une page
     const y = H - 44;
     doc.moveTo(M, y - 6).lineTo(M + CW, y - 6).lineWidth(0.8).strokeColor(BORD).stroke();
-    doc.font("R").fontSize(9).fillColor(GRIS).text("L'équipe Odysseo · WhatsApp +86 131 7946 8571 · contact.odysseo@gmail.com", M, y, { width: CW, lineBreak: false });
+    doc.font("R").fontSize(9).fillColor(GRIS).text([`L'équipe ${brand.shortName}`, `WhatsApp ${brand.contacts.whatsappDisplay}`, brand.contacts.email].filter(Boolean).join(" · "), M, y, { width: CW, lineBreak: false });
     doc.text(`Page ${i + 1}/${range.count}`, M, y, { width: CW, align: "right", lineBreak: false });
   }
   doc.end();

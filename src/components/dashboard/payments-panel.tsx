@@ -6,6 +6,8 @@ import { upload } from "@vercel/blob/client";
 import { CheckCircle2, Download, Eye, Mail, MessageCircle, Plus, XCircle } from "lucide-react";
 
 import { METHOD_LABELS, PAYMENT_METHODS, type PaymentMethod, whatsappLink } from "@/lib/payments/rules";
+import { brand } from "@/brand";
+import { usdSuffix } from "@/brand/price";
 
 type Payment = {
   id: string;
@@ -75,7 +77,7 @@ export function PaymentsPanel({ candidateId, code, whatsapp, firstName, spaceUrl
   };
 
   const waText = (p: Payment) =>
-    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA. Votre reçu Odysseo ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
+    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA${usdSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
 
   if (!data) return <div className="skeleton h-24 rounded-brand" />;
   const pending = data.payments.filter((p) => p.status === "en_verification");
@@ -156,7 +158,7 @@ export function PaymentsPanel({ candidateId, code, whatsapp, firstName, spaceUrl
                       <Download className="h-4 w-4" /> {t("receipt", { number: p.receiptNumber ?? "" })}
                     </a>
                     {wa && (
-                      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-sm inline-flex bg-[#1FAF55] text-white">
+                      <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-sm inline-flex bg-wa text-white">
                         <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
                       </a>
                     )}

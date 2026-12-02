@@ -8,6 +8,7 @@ import { publicKit } from "@/lib/kits/server";
 import { KitActions } from "@/components/kits/kit-actions";
 import { KitVideoList } from "@/components/kits/kit-video-list";
 import { prisma } from "@/lib/prisma";
+import { brand } from "@/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const ctx = await publicKit(params.slug, decodeURIComponent(params.code).toUpperCase());
   if (!ctx) return { robots: { index: false, follow: false } };
   const og = `${publicSiteUrl()}/api/kit/${encodeURIComponent(ctx.kit.slug)}/${encodeURIComponent(ctx.partner.referralCode)}/og.jpg?v=${ctx.kit.imageVersion}`;
-  const title = `Kit Odysseo – ${ctx.kit.title}`;
+  const title = `Kit ${brand.shortName} – ${ctx.kit.title}`;
   const description = `Visuel et texte prêts à poster, avec ton QR code ${ctx.partner.referralCode}.`;
   return {
     title: { absolute: title },
@@ -47,7 +48,7 @@ export default async function KitPage({ params }: { params: Params }) {
     <div className="min-h-screen bg-fond">
       <header className="bg-noir">
         <div className="mx-auto flex h-14 max-w-[560px] items-center px-4">
-          <Image src="/images/logo/logo-full-white-tight.png" alt="Odysseo Education" width={860} height={310} priority className="h-6 w-auto" />
+          <Image src={brand.logo.fullWhite} alt={brand.name} width={860} height={310} priority className="h-6 w-auto" />
         </div>
         <div className="h-[4px] bg-rouge" />
       </header>
@@ -67,7 +68,7 @@ export default async function KitPage({ params }: { params: Params }) {
           imageUrl={src}
           downloadUrl={`${src}&download=1`}
           text={ctx.text}
-          fileName={`odysseo-${ctx.kit.slug}-${ctx.partner.referralCode}.jpg`}
+          fileName={`${brand.storagePrefix}-${ctx.kit.slug}-${ctx.partner.referralCode}.jpg`}
         />
         {videos.length > 0 && <KitVideoList slug={ctx.kit.slug} code={ctx.partner.referralCode} videos={videos} />}
         <p className="text-center text-xs text-gris">Garde le lien dans ton texte, c&apos;est lui qui t&apos;attribue tes étudiants.</p>

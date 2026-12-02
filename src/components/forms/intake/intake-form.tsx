@@ -16,13 +16,14 @@ import { Spinner } from "@/components/ui/spinner";
 import { getAttributionClient, looksLikeOfferRef } from "@/lib/attribution";
 import { getMetaBrowserIds, hasMarketingConsent } from "@/lib/tracking/meta-pixel";
 import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events";
+import { brandKey } from "@/brand";
 
 const STEP_COUNT = 4;
 
-const REF_STORAGE_KEY = "odysseo_ref";
+const REF_STORAGE_KEY = brandKey("ref");
 
 /** Brouillon du formulaire (PACK-01) : restauré au retour, vidé après l'envoi. Jamais le consentement. */
-const DRAFT_STORAGE_KEY = "odysseo_form_draft";
+const DRAFT_STORAGE_KEY = brandKey("form_draft");
 
 type StoredDraft = { step: number; data: Partial<IntakeDraft> };
 
@@ -90,7 +91,7 @@ function readReferralCode() {
   }
 }
 
-const OFFER_STORAGE_KEY = "odysseo_offer";
+const OFFER_STORAGE_KEY = brandKey("offer");
 const URL_LEVELS: Record<string, string> = {
   language: "language",
   licence: "licence",

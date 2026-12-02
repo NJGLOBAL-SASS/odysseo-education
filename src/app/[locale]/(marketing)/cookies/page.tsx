@@ -4,19 +4,20 @@ import { setRequestLocale } from "next-intl/server";
 import { LegalPageShell, LegalSection } from "@/components/legal/legal-page-shell";
 import { ManageCookiesButton } from "@/components/cookies/manage-cookies-button";
 import { legalPageMetadata } from "@/lib/seo";
+import { brandKey } from "@/brand";
 
 const LAST_UPDATED = { fr: "5 novembre 2026", en: "November 5, 2026" };
 
 const ROWS = [
   {
-    name: "odysseo_cookie_consent",
+    name: brandKey("cookie_consent"),
     type: { fr: "Stockage local (localStorage)", en: "Local storage" },
     purpose: { fr: "Mémorise vos choix de cookies", en: "Remembers your cookie choices" },
     duration: { fr: "Jusqu'à modification", en: "Until changed" },
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo_anon_id",
+    name: brandKey("anon_id"),
     type: { fr: "Stockage local (localStorage)", en: "Local storage" },
     purpose: {
       fr: "Identifiant anonyme pour la preuve de consentement",
@@ -26,7 +27,7 @@ const ROWS = [
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo_ref",
+    name: brandKey("ref"),
     type: { fr: "Cookie (site public)", en: "Cookie (public site)" },
     purpose: {
       fr: "Mémorise le partenaire dont vous avez suivi le lien, pour lui attribuer votre dossier si vous revenez plus tard",
@@ -36,7 +37,7 @@ const ROWS = [
     category: { fr: "Programme de parrainage", en: "Referral program" },
   },
   {
-    name: "odysseo_ref",
+    name: brandKey("ref"),
     type: { fr: "Stockage de session (sessionStorage)", en: "Session storage" },
     purpose: {
       fr: "Pré-remplit le parrainage dans le formulaire, le temps de la visite",
@@ -46,7 +47,7 @@ const ROWS = [
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo_attribution",
+    name: brandKey("attribution"),
     type: { fr: "Stockage local (localStorage)", en: "Local storage" },
     purpose: {
       fr: "Mémorise d'où vient votre première visite (publicité, campagne, référence d'offre — paramètres utm, ref) pour l'associer à votre dossier. Aucune donnée personnelle",
@@ -76,7 +77,7 @@ const ROWS = [
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo_2fa_pending",
+    name: brandKey("2fa_pending"),
     type: { fr: "Cookie (domaine de l'équipe uniquement)", en: "Cookie (team domain only)" },
     purpose: {
       fr: "Étape intermédiaire de la double authentification",
@@ -86,7 +87,7 @@ const ROWS = [
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo-dashboard · odysseo-pages / odysseo-static",
+    name: `${brandKey("dashboard", "-")} · ${brandKey("pages", "-")} / ${brandKey("static", "-")}`,
     type: { fr: "IndexedDB et cache du service worker (équipe)", en: "IndexedDB and service-worker cache (team)" },
     purpose: {
       fr: "Consultation hors-ligne du tableau de bord ; effacés à la déconnexion",
@@ -96,7 +97,7 @@ const ROWS = [
     category: { fr: "Nécessaire", en: "Necessary" },
   },
   {
-    name: "odysseo_install_banner_dismissed",
+    name: brandKey("install_banner_dismissed"),
     type: { fr: "Stockage local (équipe)", en: "Local storage (team)" },
     purpose: {
       fr: "Retient que vous avez masqué la proposition d'installer l'application",

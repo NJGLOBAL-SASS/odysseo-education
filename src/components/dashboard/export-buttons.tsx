@@ -8,6 +8,7 @@ import { toCsv } from "@/lib/export/csv";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import type { ExportColumn, ExportFormat, ExportResource } from "@/lib/export/types";
+import { brand } from "@/brand";
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -47,7 +48,7 @@ export function ExportButtons<T>({
     const csv = "﻿" + toCsv(offlineColumns, offlineRows);
     saveBlob(
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
-      `odysseo-${resource}-hors-ligne-${new Date().toISOString().slice(0, 10)}.csv`
+      `${brand.storagePrefix}-${resource}-hors-ligne-${new Date().toISOString().slice(0, 10)}.csv`
     );
   }
 
@@ -60,7 +61,7 @@ export function ExportButtons<T>({
       const disposition = res.headers.get("Content-Disposition") ?? "";
       const filename =
         /filename="?([^"]+)"?/.exec(disposition)?.[1] ??
-        `odysseo-${resource}-${new Date().toISOString().slice(0, 10)}.${format}`;
+        `${brand.storagePrefix}-${resource}-${new Date().toISOString().slice(0, 10)}.${format}`;
       saveBlob(await res.blob(), filename);
     } catch {
       toast({ tone: "error", title: t("failed"), description: tc("retry") });

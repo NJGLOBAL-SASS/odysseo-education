@@ -26,6 +26,7 @@ import { ReportPanel } from "@/components/dashboard/report/report-panel";
 import { listOffers } from "@/lib/matching/catalogue";
 import { portalUrl } from "@/lib/portal/host";
 import { retentionExpired } from "@/lib/admission/retention";
+import { brand } from "@/brand";
 
 function Row({ label, value }: { label: string; value?: string | number | null }) {
   if (value === null || value === undefined || value === "") return null;
@@ -48,7 +49,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const CHANNEL_ICONS = { EMAIL: Mail, WHATSAPP: Smartphone, PUSH: BellRing, TELEGRAM: Send };
 const LOG_STATUS = {
-  SENT: "bg-[#E1F6EA] text-ok",
+  SENT: "bg-wa-pale text-ok",
   SKIPPED: "bg-fond text-gris",
   FAILED: "bg-erreur-fond text-erreur",
   PENDING: "bg-[#FFF3D6] text-[#8A6200]",
@@ -138,7 +139,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             href={`https://wa.me/${candidate.whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-sm bg-[#1FAF55] text-white hover:bg-[#1A9A4A]"
+            className="btn-sm bg-wa text-white hover:bg-wa-fonce"
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
@@ -353,7 +354,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                   placeholder: t("portalMessages.placeholder"),
                   send: t("portalMessages.send"),
                   failed: t("portalMessages.failed"),
-                  you: "Odysseo",
+                  you: brand.shortName,
                   read: t("portalMessages.read"),
                 }}
               />

@@ -18,7 +18,7 @@ import {
 } from "@/components/dashboard/notification-settings";
 
 const LOG_STATUS = {
-  SENT: "bg-[#E1F6EA] text-ok",
+  SENT: "bg-wa-pale text-ok",
   SKIPPED: "bg-fond text-gris",
   FAILED: "bg-erreur-fond text-erreur",
   PENDING: "bg-[#FFF3D6] text-[#8A6200]",

@@ -155,7 +155,7 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
       {pendingRequests > 0 && (
         <Link
           href="/dashboard/partenaires?onglet=demandes"
-          className="flex items-center gap-3 rounded-brand border border-rouge/25 bg-[#FFF6F6] px-4 py-3 text-sm transition-colors hover:bg-[#FFEDED]"
+          className="flex items-center gap-3 rounded-brand border border-rouge/25 bg-rouge-50 px-4 py-3 text-sm transition-colors hover:bg-rouge-100"
         >
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-rouge text-white">
             <Inbox className="h-4 w-4" />

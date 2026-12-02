@@ -54,7 +54,7 @@ export function DocumentsPanel() {
       ) : (
         <p className="rounded-[10px] bg-fond p-3 text-[14px] text-gris">{t("storage")}</p>
       )}
-      {notice && <p className="rounded-[10px] bg-[#E1F6EA] p-3 text-[14px] font-semibold text-ok">{notice}</p>}
+      {notice && <p className="rounded-[10px] bg-wa-pale p-3 text-[14px] font-semibold text-ok">{notice}</p>}
 
       {folders === null && <div className="skeleton h-24 rounded-brand" />}
       {folders?.length === 0 && <p className="card p-5 text-center text-[15px] text-gris">{t("empty")}</p>}

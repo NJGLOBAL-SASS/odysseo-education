@@ -73,7 +73,7 @@ export function PortalAccess({ candidateId, accounts, prefill }: { candidateId: 
                 <span
                   className={cn(
                     "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                    status === "active" ? "bg-[#E1F6EA] text-ok" : status === "disabled" ? "bg-erreur-fond text-erreur" : "bg-[#FFF3D6] text-[#8A6200]",
+                    status === "active" ? "bg-wa-pale text-ok" : status === "disabled" ? "bg-erreur-fond text-erreur" : "bg-[#FFF3D6] text-[#8A6200]",
                   )}
                 >
                   {t(`status.${status}`)}

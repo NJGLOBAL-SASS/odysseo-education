@@ -53,7 +53,7 @@ function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
         tone === "neutral" && "bg-fond text-gris",
-        tone === "ok" && "bg-[#E1F6EA] text-ok",
+        tone === "ok" && "bg-wa-pale text-ok",
         tone === "warn" && "bg-[#FFF3D6] text-[#8A6200]",
         tone === "dark" && "bg-noir text-white"
       )}

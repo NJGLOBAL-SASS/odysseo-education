@@ -19,7 +19,7 @@ const ICONS = {
 };
 
 const TONES = {
-  UPLOAD: "bg-[#E1F6EA] text-ok",
+  UPLOAD: "bg-wa-pale text-ok",
   VIEW: "bg-[#E3F0FF] text-[#0B5FA5]",
   DOWNLOAD: "bg-[#F1E6FF] text-[#6A2DBF]",
   UPDATE: "bg-[#FFF3D6] text-[#8A6200]",

@@ -15,7 +15,7 @@ export type LinkItem = {
 
 const VARIANTS: Record<LinkItem["variant"], string> = {
   primary: "btn-primary w-full min-h-[60px] text-[17px] shadow-[0_6px_18px_-6px_rgba(255,0,0,.55)] hover:bg-rouge-fonce",
-  whatsapp: "btn-wa hover:bg-[#1A9A4B] active:bg-[#1A9A4B]",
+  whatsapp: "btn-wa hover:bg-wa-sombre active:bg-wa-sombre",
   ghost: "btn-ghost w-full hover:bg-fond",
 };
 

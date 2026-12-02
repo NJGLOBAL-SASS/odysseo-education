@@ -6,6 +6,7 @@ import {
   LegalSection,
 } from "@/components/legal/legal-page-shell";
 import { legalPageMetadata } from "@/lib/seo";
+import { brand } from "@/brand";
 
 const LAST_UPDATED = { fr: "27 octobre 2026", en: "October 27, 2026" };
 // const PLACEHOLDER_NOTICE_FR =
@@ -37,15 +38,15 @@ export default function LegalNoticePage({
 
         <LegalSection title="1. Website publisher">
           <ul>
-            <li>Name: Odysseo Education</li>
+            <li>Name: {brand.name}</li>
             <li>Legal form: WOEF </li>
             <li>Registered address: Zhenjiang -Dantu -212002</li>
             {/* <li>Business registration number: [to complete]</li> */}
             <li>Publication director: Dr Jiresse NGUETSA </li>
             <li>
               Contact:{" "}
-              <a href="mailto:contact.odysseo@gmail.com">
-                contact.odysseo@gmail.com
+              <a href={`mailto:${brand.contacts.email}`}>
+                {brand.contacts.email}
               </a>
             </li>
           </ul>
@@ -66,23 +67,23 @@ export default function LegalNoticePage({
 
         <LegalSection title="3. Intellectual property">
           <p>
-            The Odysseo Education name, logo and visual identity, as well as the
-            content published on this site, are the property of Odysseo
-            Education and may not be reproduced without prior written consent.
+            The {brand.name} name, logo and visual identity, as well as the
+            content published on this site, are the property of {brand.name}{" "}
+            and may not be reproduced without prior written consent.
           </p>
         </LegalSection>
 
         <LegalSection title="4. Hyperlinks">
           <p>
             This site may contain links to third-party sites (e.g. WhatsApp,
-            university websites). Odysseo Education is not responsible for the
+            university websites). {brand.name} is not responsible for the
             content or practices of these third-party sites.
           </p>
         </LegalSection>
 
         <LegalSection title="5. Liability">
           <p>
-            Odysseo Education makes every effort to ensure the accuracy of the
+            {brand.name} makes every effort to ensure the accuracy of the
             information published on this site but cannot guarantee it is
             complete, accurate or up to date at all times.
           </p>
@@ -102,15 +103,15 @@ export default function LegalNoticePage({
 
       <LegalSection title="1. Éditeur du site">
         <ul>
-          <li>Nom : Odysseo Education</li>
+          <li>Nom : {brand.name}</li>
           <li>Forme juridique : WOEF</li>
           <li>Siège social : Zhenjiang -Dantu -212002</li>
           {/* <li>Numéro d'immatriculation (RCCM ou équivalent) : [à compléter]</li> */}
           <li>Directeur de la publication : Dr. Jiresse NGUETSA </li>
           <li>
             Contact :{" "}
-            <a href="mailto:contact.odysseo@gmail.com">
-              contact.odysseo@gmail.com
+            <a href={`mailto:${brand.contacts.email}`}>
+              {brand.contacts.email}
             </a>
           </li>
         </ul>
@@ -131,23 +132,23 @@ export default function LegalNoticePage({
 
       <LegalSection title="3. Propriété intellectuelle">
         <p>
-          Le nom, le logo et l'identité visuelle Odysseo Education, ainsi que
-          les contenus publiés sur ce site, sont la propriété d'Odysseo
-          Education et ne peuvent être reproduits sans accord écrit préalable.
+          Le nom, le logo et l'identité visuelle {brand.name}, ainsi que
+          les contenus publiés sur ce site, sont la propriété d'{brand.name}{" "}
+          et ne peuvent être reproduits sans accord écrit préalable.
         </p>
       </LegalSection>
 
       <LegalSection title="4. Liens hypertextes">
         <p>
           Ce site peut contenir des liens vers des sites tiers (WhatsApp, sites
-          d'universités, etc.). Odysseo Education n'est pas responsable du
+          d'universités, etc.). {brand.name} n'est pas responsable du
           contenu ni des pratiques de ces sites tiers.
         </p>
       </LegalSection>
 
       <LegalSection title="5. Responsabilité">
         <p>
-          Odysseo Education s'efforce d'assurer l'exactitude des informations
+          {brand.name} s'efforce d'assurer l'exactitude des informations
           publiées sur ce site, sans pouvoir garantir qu'elles soient complètes,
           exactes ou à jour à tout moment.
         </p>

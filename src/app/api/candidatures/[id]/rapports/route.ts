@@ -29,6 +29,7 @@ import {
   resumeFollowUp,
   stopReminders,
 } from "@/lib/report/server";
+import { usdSuffix } from "@/brand/price";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -102,6 +103,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
           nb_offres: draftRefs.length || null,
           rentree: optionLabel("targetIntake", c.targetIntake) || null,
           premier_versement: installment ? formatFcfa(installment) : null,
+          premier_versement_usd: installment ? usdSuffix(installment) : null,
           date_validite: "{date_validite}",
         }),
       ]),

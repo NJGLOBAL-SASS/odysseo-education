@@ -3,6 +3,7 @@
  * numéros, position du badge (QR + code) sur le flyer. Fonctions pures, testées.
  */
 import { z } from "zod";
+import { brand } from "@/brand";
 
 export const QR_POSITIONS = ["bas-droite", "bas-gauche", "bas-centre", "haut-droite"] as const;
 export type QrPosition = (typeof QR_POSITIONS)[number];
@@ -64,7 +65,7 @@ export function renderTemplate(template: string, v: { firstName: string; link: s
 /** Message WhatsApp complet envoyé au partenaire (spec ODY-14 §4). */
 export function whatsappMessage(v: { firstName: string; kitUrl: string; text: string }) {
   return [
-    `Salut ${v.firstName} 👋 Nouveau kit Odysseo prêt à poster !`,
+    `Salut ${v.firstName} 👋 Nouveau kit ${brand.shortName} prêt à poster !`,
     "",
     `📥 Ton visuel (avec ton QR code) : ${v.kitUrl}`,
     "",

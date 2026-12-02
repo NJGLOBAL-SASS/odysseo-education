@@ -1,3 +1,4 @@
+import { brand, brandKey } from "@/brand";
 /**
  * Liens de parrainage. Un partenaire reçoit à sa création un code unique
  * (ex. AUDY-012) et un lien court /r/AUDY-012 : c'est ce lien qui attribue
@@ -7,12 +8,12 @@
  */
 
 /** Cookie posé par /r/CODE, relu à la soumission si le navigateur a perdu le sessionStorage. */
-export const REFERRAL_COOKIE = "odysseo_ref";
+export const REFERRAL_COOKIE = brandKey("ref");
 export const REFERRAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 jours
 
 /** URL du site public : les liens doivent y pointer, jamais vers team.odysseo-education.com. */
 export function publicSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://odysseo-education.com").replace(/\/+$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || `https://${brand.domain}`).replace(/\/+$/, "");
 }
 
 export function referralLink(code: string) {

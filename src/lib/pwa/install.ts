@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/brand";
 /**
  * Proposition d'installation de la PWA. L'événement `beforeinstallprompt`
  * (Chrome, Edge, Android) arrive souvent avant que le bouton soit affiché :
@@ -70,6 +71,6 @@ export async function clearOfflineData() {
   await navigator.clearAppBadge?.().catch(() => {});
   if ("caches" in window) {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith("odysseo-pages-")).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith(`${brand.storagePrefix}-pages-`)).map((k) => caches.delete(k)));
   }
 }

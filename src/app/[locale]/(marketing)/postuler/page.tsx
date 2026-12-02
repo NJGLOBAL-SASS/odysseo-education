@@ -3,6 +3,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { IntakeForm } from "@/components/forms/intake/intake-form";
 import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { publicPageMetadata } from "@/lib/seo";
+import { brand } from "@/brand";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("apply", params.locale);
@@ -18,7 +19,7 @@ export default async function PostulerPage({ params }: { params: { locale: strin
       <div className="relative overflow-hidden bg-noir py-7 text-center text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/logo/logo-mark-white.png"
+          src={brand.logo.markWhite}
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 top-1/2 w-72 -translate-y-1/2 opacity-[0.08]"

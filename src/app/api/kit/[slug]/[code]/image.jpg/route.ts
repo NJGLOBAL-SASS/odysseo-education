@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isLinkPreviewBot } from "@/lib/referral";
 import { loadFlyer, partnerFlyer } from "@/lib/kits/image";
 import { asPosition, publicKit } from "@/lib/kits/server";
+import { brand } from "@/brand";
 
 export const runtime = "nodejs";
 
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     headers: {
       "Content-Type": "image/jpeg",
       "Cache-Control": download ? "private, no-store" : "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400",
-      ...(download && { "Content-Disposition": `attachment; filename="odysseo-${ctx.kit.slug}-${ctx.partner.referralCode}.jpg"` }),
+      ...(download && { "Content-Disposition": `attachment; filename="${brand.storagePrefix}-${ctx.kit.slug}-${ctx.partner.referralCode}.jpg"` }),
     },
   });
 }

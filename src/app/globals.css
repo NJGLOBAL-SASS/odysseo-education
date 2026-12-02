@@ -2,10 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --noir: #0b0b0d;
-  --rouge: #ff0000;
-}
+/* Variables de couleur de la marque : générées par tailwind.config.ts (src/brand). */
 
 html {
   -webkit-text-size-adjust: 100%;

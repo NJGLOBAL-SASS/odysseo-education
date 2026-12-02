@@ -3,27 +3,30 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import { brand } from "@/brand";
+import { usdSuffix } from "@/brand/price";
 
 const ROOT = process.cwd();
 const FONT_REGULAR = path.join(ROOT, "src/assets/fonts/Inter-Regular.ttf");
 const FONT_BOLD = path.join(ROOT, "src/assets/fonts/Inter-ExtraBold.ttf");
-const LOGO = path.join(ROOT, "public/images/logo/logo-full-black-tight.png");
-const STAMP = path.join(ROOT, "content/contrats/cachet_odysseo.png");
-const SIGNATURE = path.join(ROOT, "content/contrats/signature_fondateur.png");
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
-const GRIS = "#5B5B66";
-const BORD = "#D9D9DE";
-const FOND = "#F4F4F6";
+const LOGO = path.join(ROOT, "public", brand.logo.full);
+// Cachet et signature : chemins de la marque (vides = non imprimés).
+const STAMP = brand.legal.stamp ? path.join(ROOT, brand.legal.stamp) : "";
+const SIGNATURE = brand.legal.signature ? path.join(ROOT, brand.legal.signature) : "";
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
+const GRIS = brand.colors.muted;
+const BORD = brand.colors.border;
+const FOND = brand.colors.bg;
 
-/** Identité d'Odysseo sur le reçu (mêmes mentions que le contrat partenaire et les mentions légales). */
+/** Identité de la marque sur le reçu (mêmes mentions que le contrat partenaire et les mentions légales). */
 export const RECEIPT_ISSUER = {
-  name: "Odysseo Education",
-  status: "Marque en cours d'immatriculation, représentée par son fondateur, Dr Jiresse Nguetsa Kuate Loïc",
-  address: "Siège : Zhenjiang – Dantu – 212002",
-  office: "Bureau de paiement (Cameroun) : Douala – Mboppi, après Ecobank et CBC Bank, immeuble Jadever, bureau RT Services (escalier en fer)",
-  contact: "WhatsApp +86 131 7946 8571 · contact.odysseo@gmail.com",
-  founder: "Dr Jiresse Nguetsa Kuate Loïc, fondateur",
+  name: brand.legalName,
+  status: brand.legal.status,
+  address: brand.legal.address,
+  office: brand.legal.office,
+  contact: [`WhatsApp ${brand.contacts.whatsappDisplay}`, brand.contacts.email].filter(Boolean).join(" · "),
+  founder: brand.legal.founder,
 };
 
 export type ReceiptInput = {
@@ -46,7 +49,7 @@ const fcfa = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/�
 
 /** Reçu Odysseo (A4, une page) : généré à la confirmation du paiement par l'équipe. */
 export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
-  const doc = new PDFDocument({ size: "A4", margins: { top: 50, bottom: 50, left: 56, right: 56 }, info: { Title: `Reçu ${r.number}`, Author: "Odysseo Education" } });
+  const doc = new PDFDocument({ size: "A4", margins: { top: 50, bottom: 50, left: 56, right: 56 }, info: { Title: `Reçu ${r.number}`, Author: brand.name } });
   doc.registerFont("R", FONT_REGULAR);
   doc.registerFont("B", FONT_BOLD);
   const chunks: Buffer[] = [];
@@ -83,19 +86,19 @@ export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
   y = doc.y + 18;
   doc.roundedRect(left, y, width, 64, 8).fillColor(FOND).fill();
   doc.font("R").fontSize(9).fillColor(GRIS).text("Montant reçu", left + 18, y + 14);
-  doc.font("B").fontSize(24).fillColor(NOIR).text(`${fcfa(r.amount)} FCFA`, left + 18, y + 28);
-  doc.font("B").fontSize(9).fillColor("#0F7B3F").text("PAIEMENT CONFIRMÉ", left, y + 26, { width: width - 18, align: "right" });
+  doc.font("B").fontSize(24).fillColor(NOIR).text(`${fcfa(r.amount)} FCFA${usdSuffix(r.amount)}`, left + 18, y + 28);
+  doc.font("B").fontSize(9).fillColor(brand.colors.success).text("PAIEMENT CONFIRMÉ", left, y + 26, { width: width - 18, align: "right" });
 
   // Détails
   y += 84;
   const rows: [string, string][] = [
-    ["Objet", r.stepLabel ? `Accompagnement Odysseo – ${r.stepLabel}` : "Accompagnement Odysseo"],
+    ["Objet", r.stepLabel ? `Accompagnement ${brand.shortName} – ${r.stepLabel}` : `Accompagnement ${brand.shortName}`],
     ["Moyen de paiement", r.methodNote ? `${r.methodLabel} (${r.methodNote})` : r.methodLabel],
     ["Date du paiement", r.paidOn],
     ...(r.totalDue != null && r.totalPaid != null
       ? ([
-          ["Total réglé à ce jour", `${fcfa(r.totalPaid)} FCFA sur ${fcfa(r.totalDue)} FCFA`],
-          ["Reste à régler", `${fcfa(Math.max(0, r.totalDue - r.totalPaid))} FCFA`],
+          ["Total réglé à ce jour", `${fcfa(r.totalPaid)} FCFA sur ${fcfa(r.totalDue)} FCFA${usdSuffix(r.totalDue)}`],
+          ["Reste à régler", `${fcfa(Math.max(0, r.totalDue - r.totalPaid))} FCFA${usdSuffix(Math.max(0, r.totalDue - r.totalPaid))}`],
         ] as [string, string][])
       : []),
   ];
@@ -110,8 +113,8 @@ export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
   y += 18;
   const boxW = 220;
   const bx = left + width - boxW;
-  doc.font("B").fontSize(8.5).fillColor(ROUGE).text("POUR ODYSSEO", bx, y, { width: boxW });
-  doc.font("R").fontSize(8.5).fillColor(GRIS).text(r.confirmedBy ? `Paiement vérifié par ${r.confirmedBy}` : "Paiement vérifié par l'équipe Odysseo", bx, y + 12, { width: boxW });
+  doc.font("B").fontSize(8.5).fillColor(ROUGE).text(`POUR ${brand.upperName}`, bx, y, { width: boxW });
+  doc.font("R").fontSize(8.5).fillColor(GRIS).text(r.confirmedBy ? `Paiement vérifié par ${r.confirmedBy}` : `Paiement vérifié par l'équipe ${brand.shortName}`, bx, y + 12, { width: boxW });
   const size = 96;
   const cx = bx + boxW / 2;
   const cy = y + 40 + size / 2;
@@ -130,8 +133,8 @@ export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
   const footY = doc.page.height - doc.page.margins.bottom - 34;
   doc.moveTo(left, footY).lineTo(left + width, footY).strokeColor(BORD).lineWidth(0.5).stroke();
   doc.font("R").fontSize(7.5).fillColor(GRIS).text(
-    "Ce reçu atteste qu'Odysseo Education a reçu et vérifié le paiement ci-dessus. Il est aussi disponible dans votre espace «\u00a0Mon dossier\u00a0». " +
-      "Ne payez jamais sur un numéro qui ne vous a pas été communiqué par votre conseiller Odysseo.",
+    `Ce reçu atteste qu'${brand.name} a reçu et vérifié le paiement ci-dessus. Il est aussi disponible dans votre espace «\u00a0Mon dossier\u00a0». ` +
+      `Ne payez jamais sur un numéro qui ne vous a pas été communiqué par votre conseiller ${brand.shortName}.`,
     left,
     footY + 6,
     { width, align: "center" },

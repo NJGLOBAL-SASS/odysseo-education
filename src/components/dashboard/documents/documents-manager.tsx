@@ -503,7 +503,7 @@ function SharingControl({ folder, onChange }: { folder: DocumentFolderView; onCh
       <span
         className={cn(
           "inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
-          folder.visibleToCandidate ? "bg-[#E1F6EA] text-ok" : "bg-fond text-gris",
+          folder.visibleToCandidate ? "bg-wa-pale text-ok" : "bg-fond text-gris",
         )}
         title={folder.visibleToCandidate && folder.approvedBy ? t("approvedBy", { name: folder.approvedBy.name || folder.approvedBy.email }) : undefined}
       >

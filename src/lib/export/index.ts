@@ -2,6 +2,7 @@ import { toCsv } from "./csv";
 import { buildExcelBuffer } from "./excel";
 import { buildPdfBuffer } from "./pdf";
 import type { ExportColumn, ExportFormat } from "./types";
+import { brand } from "@/brand";
 
 function slugify(value: string) {
   return value
@@ -25,7 +26,7 @@ export async function buildExport<T>({
 }) {
   const generatedAt = new Date();
   const datePart = generatedAt.toISOString().slice(0, 10);
-  const baseName = `odysseo-${slugify(title)}-${datePart}`;
+  const baseName = `${brand.storagePrefix}-${slugify(title)}-${datePart}`;
 
   if (format === "csv") {
     // BOM UTF-8 pour un affichage correct des accents dans Excel.

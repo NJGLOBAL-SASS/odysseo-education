@@ -6,6 +6,7 @@ import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOp
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDashboardCounts, type DashboardCounts } from "./dashboard-counts";
+import { brand } from "@/brand";
 
 const NAV: { href: string; icon: typeof Users; key: string; count?: keyof DashboardCounts }[] = [
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
@@ -48,7 +49,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <div className="flex h-16 items-center justify-between px-5">
           <Link href="/dashboard" onClick={onClose}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/logo/logo-full-white-tight.png" alt="Odysseo" className="h-8 w-auto" />
+            <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-8 w-auto" />
           </Link>
           <button
             onClick={onClose}
@@ -120,12 +121,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         <div className="relative m-3 overflow-hidden rounded-brand border border-white/10 bg-white/[0.04] p-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo/logo-mark-white-tight.png"
+            src={brand.logo.iconWhite}
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-3 -right-3 w-20 opacity-10"
           />
-          <p className="text-xs font-semibold">Odysseo Education</p>
+          <p className="text-xs font-semibold">{brand.name}</p>
           <p className="mt-0.5 text-[11px] text-[#9A9AA6]">{tRoot("version")}</p>
         </div>
       </aside>

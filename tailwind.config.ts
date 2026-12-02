@@ -1,4 +1,11 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+
+import { brand } from "./src/brand";
+
+// Couleurs de la marque active (NEXT_PUBLIC_BRAND, figée au build) : voir src/brand/brands.ts.
+// Les noms historiques (rouge, noir…) sont des rôles : chez Audy, « rouge » est le bordeaux.
+const c = brand.colors;
 
 const config: Config = {
   darkMode: "class",
@@ -6,21 +13,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        noir: "#0B0B0D",
+        noir: c.ink,
         rouge: {
-          DEFAULT: "#FF0000",
-          fonce: "#D60000",
+          DEFAULT: c.primary,
+          fonce: c.primaryDark,
+          ...c.primaryScale,
         },
-        fond: "#F4F4F6",
-        carte: "#FFFFFF",
-        texte: "#0B0B0D",
-        gris: "#5B5B66",
-        bord: "#D9D9DE",
+        or: c.accent,
+        fond: c.bg,
+        carte: c.surface,
+        texte: c.ink,
+        gris: c.muted,
+        bord: c.border,
         erreur: {
-          DEFAULT: "#D60000",
-          fond: "#FFF1F1",
+          DEFAULT: c.error,
+          fond: c.errorBg,
         },
-        ok: "#0F7B3F",
+        ok: c.success,
+        wa: c.whatsapp,
       },
       fontFamily: {
         sans: [
@@ -63,7 +73,26 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Variables CSS de la marque (styles en ligne, SVG) : --brand-primary, --brand-ink…
+    plugin(({ addBase }) => {
+      addBase({
+        ":root": {
+          "--noir": c.ink,
+          "--rouge": c.primary,
+          "--brand-primary": c.primary,
+          "--brand-primary-dark": c.primaryDark,
+          "--brand-accent": c.accent,
+          "--brand-ink": c.ink,
+          "--brand-muted": c.muted,
+          "--brand-bg": c.bg,
+          "--brand-surface": c.surface,
+          "--brand-tint": c.primaryScale[100],
+          "--brand-success": c.success,
+        },
+      });
+    }),
+  ],
 };
 
 export default config;

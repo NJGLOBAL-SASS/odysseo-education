@@ -14,6 +14,7 @@ import { MAX_REMINDERS, waLink, withReportLink } from "@/lib/report/reminders";
 import type { CheckedOffer } from "@/lib/report/offers-check";
 import { ReportBadge } from "./report-badge";
 import { useReturnConfirm } from "./use-return-confirm";
+import { brand } from "@/brand";
 
 type Doc = {
   id: string;
@@ -205,7 +206,7 @@ export function ReportPanel({ candidateId, code, firstName }: { candidateId: str
       )}
 
       {data.status === "premier_versement_recu" && <p className="rounded-brand bg-noir px-3 py-2 text-sm font-semibold text-white">{t("paid")}</p>}
-      {data.ouiAt && <p className="rounded-brand bg-[#E1F6EA] px-3 py-2 text-sm font-semibold text-ok">{t("ouiDone", { date: fmtDate(data.ouiAt), name: data.ouiByName ?? "" })}</p>}
+      {data.ouiAt && <p className="rounded-brand bg-wa-pale px-3 py-2 text-sm font-semibold text-ok">{t("ouiDone", { date: fmtDate(data.ouiAt), name: data.ouiByName ?? "" })}</p>}
       {data.status === "sans_suite" && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-brand bg-fond px-3 py-2 text-sm">
           <span>
@@ -311,7 +312,7 @@ function MissingInfo({ data, busy, onReceived }: { data: Data; busy: boolean; on
       <p className="whitespace-pre-line rounded-brand bg-fond p-3">{data.missingMessage}</p>
       <div className="flex flex-wrap gap-2">
         {data.whatsappNumber && (
-          <a href={waLink(data.whatsappNumber, data.missingMessage)} target="_blank" rel="noopener noreferrer" className="btn-sm bg-[#1FAF55] text-white">
+          <a href={waLink(data.whatsappNumber, data.missingMessage)} target="_blank" rel="noopener noreferrer" className="btn-sm bg-wa text-white">
             <MessageCircle className="h-4 w-4" /> {t("missingAsk")}
           </a>
         )}
@@ -369,7 +370,7 @@ function DepositForm({
     if (file) {
       setUploading(true);
       try {
-        const name = `Rapport_Odysseo_${safe(firstName) || code}.pdf`;
+        const name = `Rapport_${brand.shortName}_${safe(firstName) || code}.pdf`;
         const blob = await upload(`documents/equipe/rapports/${code}/${name}`, file, { access: "private", handleUploadUrl: uploadUrl, contentType: "application/pdf" });
         uploaded = { url: blob.url, name };
       } catch {
@@ -491,12 +492,12 @@ function ReadyBlock({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => onSendStart({ docId: doc.id, mode: "whatsapp_lien", message: final })}
-            className="btn-sm !min-h-[48px] justify-center bg-[#1FAF55] text-white hover:bg-[#1A9A4A]"
+            className="btn-sm !min-h-[48px] justify-center bg-wa text-white hover:bg-wa-fonce"
           >
             <MessageCircle className="h-4 w-4" /> {t("sendWhatsapp")}
           </a>
         ) : (
-          <button type="button" disabled className="btn-sm !min-h-[48px] justify-center bg-[#1FAF55]/40 text-white">
+          <button type="button" disabled className="btn-sm !min-h-[48px] justify-center bg-wa/40 text-white">
             <MessageCircle className="h-4 w-4" /> {t("sendWhatsapp")}
           </button>
         )}
@@ -573,7 +574,7 @@ function SentBlock({
   const message = doc.sentMessage ?? doc.message;
   return (
     <div className="space-y-3">
-      <div className="rounded-brand bg-[#E1F6EA] px-3 py-2 text-sm text-ok">
+      <div className="rounded-brand bg-wa-pale px-3 py-2 text-sm text-ok">
         <p className="font-bold">
           {t("sentBox", { date: fmtDate(doc.sentAt!), time: fmtTime(doc.sentAt!), name: doc.sentByName ?? "" })} {doc.sendMode ? t(`sentMode.${doc.sendMode}`) : ""}
           {doc.version > 1 ? ` · v${doc.version}` : ""}

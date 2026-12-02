@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { recordSchema } from "@/lib/payments/rules";
 import { confirmPayment, programSteps, proofPrefix, publicPayment, sendReceipt, verifyProof } from "@/lib/payments/server";
+import { brand } from "@/brand";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -29,7 +30,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
-  const who = session.user.name || session.user.email || "Équipe Odysseo";
+  const who = session.user.name || session.user.email || `Équipe ${brand.shortName}`;
   const body = recordSchema.safeParse(await req.json().catch(() => null));
   if (!body.success) return bad("invalid");
   const d = body.data;

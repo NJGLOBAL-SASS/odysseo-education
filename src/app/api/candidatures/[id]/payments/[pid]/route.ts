@@ -5,6 +5,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notifyPortalAccounts } from "@/lib/notifications";
 import { confirmPayment, publicPayment, sendReceipt } from "@/lib/payments/server";
+import { brand } from "@/brand";
+import { usdSuffix } from "@/brand/price";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -18,7 +20,7 @@ const schema = z.discriminatedUnion("action", [
 export async function POST(req: NextRequest, { params }: { params: { id: string; pid: string } }) {
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
-  const who = session.user.name || session.user.email || "Équipe Odysseo";
+  const who = session.user.name || session.user.email || `Équipe ${brand.shortName}`;
   const body = schema.safeParse(await req.json().catch(() => null));
   if (!body.success) return bad("invalid");
   const existing = await prisma.payment.findFirst({ where: { id: params.pid, candidateId: params.id } });
@@ -48,8 +50,8 @@ export async function POST(req: NextRequest, { params }: { params: { id: string;
     existing.candidateId,
     "report",
     {
-      fr: `Votre paiement de ${amount} FCFA n'a pas pu être confirmé : ${reason}. Votre conseiller reste disponible dans la messagerie.`,
-      en: `Your payment of ${amount} FCFA could not be confirmed: ${reason}. Your advisor is available in the messages.`,
+      fr: `Votre paiement de ${amount} FCFA${usdSuffix(existing.amount)} n'a pas pu être confirmé : ${reason}. Votre conseiller reste disponible dans la messagerie.`,
+      en: `Your payment of ${amount} FCFA${usdSuffix(existing.amount, "en")} could not be confirmed: ${reason}. Your advisor is available in the messages.`,
     },
     "/espace",
   ).catch((err) => console.error("[paiements] alerte refus :", err));

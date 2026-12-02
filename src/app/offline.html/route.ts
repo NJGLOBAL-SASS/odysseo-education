@@ -1,20 +1,30 @@
-<!doctype html>
+import { brand } from "@/brand";
+
+/**
+ * Page de secours hors-ligne de l'application équipe (mise en cache par public/sw.js).
+ * Ancien fichier public/offline.html, désormais aux couleurs de la marque.
+ */
+export const dynamic = "force-static";
+
+export function GET() {
+  const c = brand.colors;
+  const html = `<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B0B0D" />
-    <title>Hors-ligne — Odysseo</title>
-    <link rel="icon" href="/images/logo/favicon-64.png" />
+    <meta name="theme-color" content="${c.ink}" />
+    <title>Hors-ligne — ${brand.shortName}</title>
+    <link rel="icon" href="${brand.logo.favicon}" />
     <style>
       * { box-sizing: border-box; }
       html, body { margin: 0; height: 100%; }
       body {
-        display: flex; flex-direction: column; background: #f4f4f6; color: #0b0b0d;
+        display: flex; flex-direction: column; background: ${c.bg}; color: ${c.ink};
         font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
-      header { background: #0b0b0d; padding: 16px 20px; padding-top: max(16px, env(safe-area-inset-top)); }
+      header { background: ${c.ink}; padding: 16px 20px; padding-top: max(16px, env(safe-area-inset-top)); }
       header img { height: 28px; width: auto; display: block; }
       main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
       .card {
@@ -22,23 +32,23 @@
         box-shadow: 0 1px 2px rgba(11, 11, 13, .04), 0 0 0 1px rgba(11, 11, 13, .05);
       }
       .badge {
-        width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: #0b0b0d; color: #fff;
+        width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: ${c.ink}; color: #fff;
         display: flex; align-items: center; justify-content: center;
       }
-      .bar { width: 40px; height: 3px; border-radius: 999px; background: #ff0000; margin: 0 auto 16px; }
+      .bar { width: 40px; height: 3px; border-radius: 999px; background: ${c.primary}; margin: 0 auto 16px; }
       h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.01em; }
-      p { margin: 0 0 8px; color: #5b5b66; font-size: 15px; line-height: 1.5; }
+      p { margin: 0 0 8px; color: ${c.muted}; font-size: 15px; line-height: 1.5; }
       .hint { font-size: 13px; }
       button {
-        margin-top: 20px; width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: #ff0000; color: #fff;
+        margin-top: 20px; width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: ${c.primary}; color: #fff;
         font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
       }
-      button:active { background: #d60000; }
-      .status { margin-top: 12px; font-size: 13px; color: #5b5b66; }
+      button:active { background: ${c.primaryDark}; }
+      .status { margin-top: 12px; font-size: 13px; color: ${c.muted}; }
     </style>
   </head>
   <body>
-    <header><img src="/images/logo/logo-full-white-tight.png" alt="Odysseo Education" /></header>
+    <header><img src="${brand.logo.fullWhite}" alt="${brand.name}" /></header>
     <main>
       <div class="card">
         <div class="badge" aria-hidden="true">
@@ -65,3 +75,6 @@
     </script>
   </body>
 </html>
+`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}

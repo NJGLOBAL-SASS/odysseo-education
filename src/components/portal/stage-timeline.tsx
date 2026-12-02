@@ -14,7 +14,7 @@ export async function StageTimeline({ stage, history, locale }: { stage: string;
 
   if (isParallelStage(stage)) {
     return (
-      <div className="rounded-brand border-l-[5px] border-rouge bg-[#FFEDED] p-5">
+      <div className="rounded-brand border-l-[5px] border-rouge bg-rouge-100 p-5">
         <p className="text-[13px] font-bold uppercase tracking-wide text-rouge-fonce">{t(`${stage as "clos"}.label`)}</p>
         <p className="mt-1 text-[17px] font-extrabold">{next}</p>
       </div>
@@ -47,7 +47,7 @@ export async function StageTimeline({ stage, history, locale }: { stage: string;
                   className={cn(
                     "relative z-[1] flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold",
                     done && "bg-noir text-white",
-                    isCurrent && "bg-rouge text-white ring-4 ring-[#FFD6D6]",
+                    isCurrent && "bg-rouge text-white ring-4 ring-rouge-250",
                     !done && !isCurrent && "border-[1.5px] border-bord bg-white text-gris",
                   )}
                 >

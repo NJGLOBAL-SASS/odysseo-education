@@ -7,9 +7,10 @@
  * - Aucune donnée personnelle (nom, email, téléphone) n'est envoyée par le navigateur.
  */
 import { getStoredCookieConsent } from "@/lib/cookie-consent";
+import { brandKey } from "@/brand";
 
 export const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
-const SCRIPT_ID = "odysseo-meta-pixel";
+const SCRIPT_ID = brandKey("meta-pixel", "-");
 
 type Fbq = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;

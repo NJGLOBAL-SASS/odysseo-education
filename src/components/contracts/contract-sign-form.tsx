@@ -113,7 +113,7 @@ export function ContractSignForm({ token, expectedName, otpMinutes, contract }: 
             href={`https://wa.me/?text=${encodeURIComponent(t("shareMessage", { link: done.link }))}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-sm mt-3 inline-flex bg-[#1FAF55] text-white"
+            className="btn-sm mt-3 inline-flex bg-wa text-white"
           >
             <MessageCircle className="h-4 w-4" /> {t("share")}
           </a>

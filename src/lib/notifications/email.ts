@@ -1,4 +1,5 @@
 import { publicSiteUrl } from "@/lib/referral";
+import { brand } from "@/brand";
 
 /**
  * Envoi d'email via l'API transactionnelle Brevo (ex-Sendinblue).
@@ -29,8 +30,8 @@ export async function sendEmail(
     },
     body: JSON.stringify({
       sender: {
-        email: process.env.BREVO_SENDER_EMAIL || "no-reply@odysseo-education.com",
-        name: process.env.BREVO_SENDER_NAME || "Odysseo Education",
+        email: process.env.BREVO_SENDER_EMAIL || brand.contacts.senderEmail,
+        name: process.env.BREVO_SENDER_NAME || brand.name,
       },
       to: [{ email: to }],
       subject,
@@ -88,7 +89,7 @@ export function emailLayout({
   intro,
   bodyHtml,
   cta,
-  footer = "Odysseo Education — message automatique, merci de ne pas y répondre directement.",
+  footer = `${brand.name} — message automatique, merci de ne pas y répondre directement.`,
 }: {
   title: string;
   intro?: string;
@@ -96,16 +97,16 @@ export function emailLayout({
   cta?: { label: string; url: string };
   footer?: string;
 }) {
-  const logo = `${publicSiteUrl()}/images/logo/logo-full-white-tight.png`;
+  const logo = `${publicSiteUrl()}${brand.logo.fullWhite}`;
   return `<!doctype html>
-<html lang="fr"><body style="margin:0;padding:0;background:#F4F4F6;font-family:Inter,Segoe UI,Arial,sans-serif;color:#0B0B0D">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F4F6;padding:24px 12px">
+<html lang="fr"><body style="margin:0;padding:0;background:${brand.colors.bg};font-family:Inter,Segoe UI,Arial,sans-serif;color:${brand.colors.ink}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${brand.colors.bg};padding:24px 12px">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:12px;overflow:hidden">
-        <tr><td style="background:#0B0B0D;padding:18px 24px">
-          <img src="${logo}" alt="Odysseo Education" height="28" style="display:block;height:28px;width:auto" />
+        <tr><td style="background:${brand.colors.ink};padding:18px 24px">
+          <img src="${logo}" alt="${brand.name}" height="28" style="display:block;height:28px;width:auto" />
         </td></tr>
-        <tr><td style="height:3px;background:#FF0000;line-height:3px;font-size:0">&nbsp;</td></tr>
+        <tr><td style="height:3px;background:${brand.colors.primary};line-height:3px;font-size:0">&nbsp;</td></tr>
         <tr><td style="padding:24px">
           <h1 style="margin:0 0 8px;font-size:20px;font-weight:800">${escapeHtml(title)}</h1>
           ${intro ? `<p style="margin:0 0 16px;font-size:15px;color:#5B5B66">${escapeHtml(intro)}</p>` : ""}
@@ -116,7 +117,7 @@ export function emailLayout({
               : ""
           }
         </td></tr>
-        <tr><td style="padding:14px 24px;border-top:1px solid #E3E3E8;font-size:12px;color:#5B5B66">
+        <tr><td style="padding:14px 24px;border-top:1px solid #E3E3E8;font-size:12px;color:${brand.colors.muted}">
           ${escapeHtml(footer)}
         </td></tr>
       </table>
@@ -131,7 +132,7 @@ export function emailRows(rows: [string, string | number | null | undefined][]) 
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid #EFEFF2;color:#5B5B66;font-size:14px;width:42%">${escapeHtml(label)}</td><td style="padding:8px 0;border-bottom:1px solid #EFEFF2;font-size:14px;font-weight:600">${escapeHtml(value)}</td></tr>`
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #EFEFF2;color:${brand.colors.muted};font-size:14px;width:42%">${escapeHtml(label)}</td><td style="padding:8px 0;border-bottom:1px solid #EFEFF2;font-size:14px;font-weight:600">${escapeHtml(value)}</td></tr>`
     )
     .join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cells}</table>`;
@@ -141,19 +142,19 @@ export function emailRows(rows: [string, string | number | null | undefined][]) 
 export function textToHtml(text: string) {
   return escapeHtml(text.trim())
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#0B0B0D">${p.replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${brand.colors.ink}">${p.replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
 /** Mise en forme e-mail du HTML (déjà nettoyé) produit par l'éditeur du dashboard. */
 export function styleRichHtml(html: string) {
   return html
-    .replace(/<p>/g, '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#0B0B0D">')
-    .replace(/<div>/g, '<div style="font-size:15px;line-height:1.6;color:#0B0B0D">')
+    .replace(/<p>/g, `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${brand.colors.ink}">`)
+    .replace(/<div>/g, `<div style="font-size:15px;line-height:1.6;color:${brand.colors.ink}">`)
     .replace(/<h2>/g, '<h2 style="margin:18px 0 8px;font-size:18px;font-weight:800">')
     .replace(/<h3>/g, '<h3 style="margin:16px 0 6px;font-size:16px;font-weight:700">')
     .replace(/<ul>/g, '<ul style="margin:0 0 12px;padding-left:22px;font-size:15px;line-height:1.6">')
     .replace(/<ol>/g, '<ol style="margin:0 0 12px;padding-left:22px;font-size:15px;line-height:1.6">')
-    .replace(/<blockquote>/g, '<blockquote style="margin:0 0 12px;padding:8px 14px;border-left:3px solid #FF0000;background:#F4F4F6;color:#5B5B66">')
-    .replace(/<a href=/g, '<a style="color:#D60000;font-weight:600" href=');
+    .replace(/<blockquote>/g, `<blockquote style="margin:0 0 12px;padding:8px 14px;border-left:3px solid ${brand.colors.primary};background:${brand.colors.bg};color:${brand.colors.muted}">`)
+    .replace(/<a href=/g, `<a style="color:${brand.colors.primaryDark};font-weight:600" href=`);
 }

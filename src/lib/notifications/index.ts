@@ -9,6 +9,8 @@ import { sendWhatsAppMessage } from "./whatsapp";
 import { sendPush } from "./push";
 import { sendTelegram } from "./telegram";
 import { portalUrl } from "@/lib/portal/host";
+import { brand } from "@/brand";
+import { usdSuffix } from "@/brand/price";
 
 type ChannelResult = { sent: boolean | number; reason?: string };
 
@@ -45,7 +47,7 @@ async function deliver(
 
 /** Destinataires email des alertes équipe : NOTIFY_ADMIN_EMAILS + préférences individuelles. */
 async function staffEmailRecipients() {
-  const fromEnv = (process.env.NOTIFY_ADMIN_EMAILS || "admin@odysseo-education.com")
+  const fromEnv = (process.env.NOTIFY_ADMIN_EMAILS || `admin@${brand.domain}`)
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
@@ -109,7 +111,7 @@ export async function notifyNewCandidate(candidate: Candidate & { partner?: Part
       ? deliver(
           "WHATSAPP",
           adminWhatsApp,
-          () => sendWhatsAppMessage(adminWhatsApp, `Nouveau dossier Odysseo : ${summary} (${candidate.code})`),
+          () => sendWhatsAppMessage(adminWhatsApp, `Nouveau dossier ${brand.shortName} : ${summary} (${candidate.code})`),
           { candidateId: candidate.id }
         )
       : Promise.resolve(),
@@ -140,7 +142,7 @@ export async function notifyTeamAlert(a: { subject: string; text: string; path: 
   const html = emailLayout({
     title: a.subject,
     intro: "",
-    bodyHtml: `<p style="margin:0;font-size:15px;color:#0B0B0D;white-space:pre-line">${escapeHtml(a.text)}</p>`,
+    bodyHtml: `<p style="margin:0;font-size:15px;color:${brand.colors.ink};white-space:pre-line">${escapeHtml(a.text)}</p>`,
     cta: { label: a.cta ?? "Ouvrir le tableau de bord", url },
   });
   const recipients = await staffEmailRecipients();
@@ -154,7 +156,7 @@ export async function notifyTeamAlert(a: { subject: string; text: string; path: 
 export async function notifyPartnerWelcome(partner: Partner) {
   const link = referralLink(partner.referralCode);
   const portal = `${publicSiteUrl()}/fr/espace-partenaire/${partner.referralCode}`;
-  const subject = "Votre lien de parrainage Odysseo Education";
+  const subject = `Votre lien de parrainage ${brand.name}`;
 
   const html = emailLayout({
     title: `Bienvenue dans le programme partenaires, ${partner.fullName.split(/\s+/)[0]} !`,
@@ -164,8 +166,8 @@ export async function notifyPartnerWelcome(partner: Partner) {
       ["Votre code", partner.referralCode],
       ["Votre lien", link],
     ])}
-      <p style="margin:16px 0 0;font-size:14px;color:#5B5B66">Suivez vos dossiers et vos points dans votre espace partenaire :
-      <a href="${escapeHtml(portal)}" style="color:#0B0B0D;font-weight:700">${escapeHtml(portal)}</a></p>`,
+      <p style="margin:16px 0 0;font-size:14px;color:${brand.colors.muted}">Suivez vos dossiers et vos points dans votre espace partenaire :
+      <a href="${escapeHtml(portal)}" style="color:${brand.colors.ink};font-weight:700">${escapeHtml(portal)}</a></p>`,
     cta: { label: "Ouvrir mon lien", url: link },
   });
 
@@ -178,7 +180,7 @@ export async function sendTestNotification(
   user: { id: string; email: string }
 ) {
   if (channel === "EMAIL") {
-    const subject = "Test de notification — Odysseo";
+    const subject = `Test de notification — ${brand.shortName}`;
     const html = emailLayout({
       title: "Les emails fonctionnent ✔",
       intro: "Ceci est un email de test envoyé depuis les paramètres du tableau de bord.",
@@ -193,7 +195,7 @@ export async function sendTestNotification(
       user.email,
       () =>
         sendPush(
-          { title: "Test Odysseo", body: "Les notifications push fonctionnent sur cet appareil.", url: "/fr/dashboard" },
+          { title: `Test ${brand.shortName}`, body: "Les notifications push fonctionnent sur cet appareil.", url: "/fr/dashboard" },
           { userId: user.id }
         ),
       { subject: "Test" }
@@ -202,7 +204,7 @@ export async function sendTestNotification(
 
   const to = process.env.WHATSAPP_ADMIN_NUMBER || "";
   return deliver("WHATSAPP", to || "—", async () =>
-    to ? sendWhatsAppMessage(to, "Test Odysseo : les alertes WhatsApp fonctionnent.") : { sent: false, reason: "WHATSAPP_ADMIN_NUMBER manquant" }
+    to ? sendWhatsAppMessage(to, `Test ${brand.shortName} : les alertes WhatsApp fonctionnent.`) : { sent: false, reason: "WHATSAPP_ADMIN_NUMBER manquant" }
   );
 }
 
@@ -230,12 +232,12 @@ export async function notifyCandidateConfirmation(candidate: Candidate) {
       ["WhatsApp", candidate.whatsapp],
       ["Email", candidate.email],
     ])}
-      <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#0B0B0D;background:#F4F4F6;border-left:3px solid #FF0000;padding:12px 14px;border-radius:0 8px 8px 0">${
+      <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:${brand.colors.ink};background:${brand.colors.bg};border-left:3px solid ${brand.colors.primary};padding:12px 14px;border-radius:0 8px 8px 0">${
         en
           ? "<b>Your contact channels:</b> all information about your application (progress, documents to provide, proposals) will be sent to you only on the WhatsApp number and email address above. If one of them is wrong, reply to us on WhatsApp."
           : "<b>Vos canaux de contact :</b> toutes les informations liées à votre procédure (avancement du dossier, documents à fournir, propositions) vous seront communiquées uniquement sur le numéro WhatsApp et l'adresse email ci-dessus. Si l'un d'eux est erroné, signalez-le-nous sur WhatsApp."
       }</p>
-      <p style="margin:16px 0 0;font-size:14px;color:#5B5B66">${
+      <p style="margin:16px 0 0;font-size:14px;color:${brand.colors.muted}">${
         en
           ? "Next step: our team reviews your profile and gets back to you within 48 hours."
           : "Prochaine étape : notre équipe étudie votre profil et revient vers vous sous 48 heures."
@@ -250,12 +252,12 @@ export async function notifyCandidateConfirmation(candidate: Candidate) {
 
 /** Lien de réinitialisation du mot de passe (valable 1 heure, usage unique). */
 export async function sendPasswordResetEmail(user: { email: string; name: string | null }, link: string) {
-  const subject = "Réinitialisation de votre mot de passe — Odysseo";
+  const subject = `Réinitialisation de votre mot de passe — ${brand.shortName}`;
   const html = emailLayout({
     title: "Réinitialiser votre mot de passe",
     intro: `Bonjour${user.name ? ` ${user.name.split(/\s+/)[0]}` : ""}, une demande de réinitialisation a été faite pour votre compte de l'espace équipe.`,
-    bodyHtml: `<p style="margin:0;font-size:14px;color:#5B5B66">Ce lien est valable <b>1 heure</b> et ne peut servir qu'une seule fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe actuel reste inchangé.</p>
-      <p style="margin:16px 0 0;font-size:12px;color:#5B5B66;word-break:break-all">Lien direct : ${escapeHtml(link)}</p>`,
+    bodyHtml: `<p style="margin:0;font-size:14px;color:${brand.colors.muted}">Ce lien est valable <b>1 heure</b> et ne peut servir qu'une seule fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe actuel reste inchangé.</p>
+      <p style="margin:16px 0 0;font-size:12px;color:${brand.colors.muted};word-break:break-all">Lien direct : ${escapeHtml(link)}</p>`,
     cta: { label: "Choisir un nouveau mot de passe", url: link },
   });
   return deliver("EMAIL", user.email, () => sendEmail(user.email, subject, html), { subject });
@@ -263,11 +265,11 @@ export async function sendPasswordResetEmail(user: { email: string; name: string
 
 /** Alerte de sécurité après un changement de mot de passe. */
 export async function sendPasswordChangedEmail(user: { email: string }) {
-  const subject = "Votre mot de passe a été modifié — Odysseo";
+  const subject = `Votre mot de passe a été modifié — ${brand.shortName}`;
   const html = emailLayout({
     title: "Mot de passe modifié",
     intro: `Le mot de passe de votre compte a été modifié le ${new Date().toLocaleString("fr-FR", { timeZone: APP_TIME_ZONE })}.`,
-    bodyHtml: `<p style="margin:0;font-size:14px;color:#5B5B66">Si vous n'êtes pas à l'origine de ce changement, contactez immédiatement un administrateur.</p>`,
+    bodyHtml: `<p style="margin:0;font-size:14px;color:${brand.colors.muted}">Si vous n'êtes pas à l'origine de ce changement, contactez immédiatement un administrateur.</p>`,
     cta: { label: "Se connecter", url: teamUrl("/fr/login") },
   });
   return deliver("EMAIL", user.email, () => sendEmail(user.email, subject, html), { subject });
@@ -280,13 +282,13 @@ export async function sendTeamInvitationEmail(
   link: string,
   loginUrl: string
 ) {
-  const subject = "Invitation à l'espace équipe Odysseo Education";
+  const subject = `Invitation à l'espace équipe ${brand.name}`;
   const html = emailLayout({
     title: `Bienvenue dans l'équipe${invitee.name ? `, ${invitee.name.split(/\s+/)[0]}` : ""} !`,
-    intro: `${invitedBy} vous a ajouté(e) à l'espace équipe d'Odysseo Education (suivi des candidatures et des partenaires).`,
-    bodyHtml: `<p style="margin:0;font-size:14px;color:#5B5B66">Pour activer votre compte, choisissez votre mot de passe avec le bouton ci-dessous. Ce lien est valable <b>7 jours</b> et ne sert qu'une fois.</p>
-      <p style="margin:12px 0 0;font-size:14px;color:#5B5B66">Vous pouvez aussi vous connecter directement avec <b>Google</b> si ${escapeHtml(invitee.email)} est une adresse Google, depuis ${escapeHtml(loginUrl)}.</p>
-      <p style="margin:16px 0 0;font-size:12px;color:#5B5B66;word-break:break-all">Lien direct : ${escapeHtml(link)}</p>`,
+    intro: `${invitedBy} vous a ajouté(e) à l'espace équipe d'${brand.name} (suivi des candidatures et des partenaires).`,
+    bodyHtml: `<p style="margin:0;font-size:14px;color:${brand.colors.muted}">Pour activer votre compte, choisissez votre mot de passe avec le bouton ci-dessous. Ce lien est valable <b>7 jours</b> et ne sert qu'une fois.</p>
+      <p style="margin:12px 0 0;font-size:14px;color:${brand.colors.muted}">Vous pouvez aussi vous connecter directement avec <b>Google</b> si ${escapeHtml(invitee.email)} est une adresse Google, depuis ${escapeHtml(loginUrl)}.</p>
+      <p style="margin:16px 0 0;font-size:12px;color:${brand.colors.muted};word-break:break-all">Lien direct : ${escapeHtml(link)}</p>`,
     cta: { label: "Activer mon compte", url: link },
   });
   return deliver("EMAIL", invitee.email, () => sendEmail(invitee.email, subject, html), { subject });
@@ -316,8 +318,8 @@ export async function notifyPartnerApplication(app: PartnerApplication) {
   const ackHtml = emailLayout({
     title: en ? `Thank you ${firstName}!` : `Merci ${firstName} !`,
     intro: en
-      ? "Your request to join the Odysseo Education partner program has been received. Our team checks it within 48 hours and sends you your contract on WhatsApp and by email."
-      : "Votre demande pour rejoindre le programme partenaires d'Odysseo Education est bien enregistrée. Notre équipe la vérifie sous 48 h et vous envoie votre contrat sur WhatsApp et par e-mail.",
+      ? `Your request to join the ${brand.name} partner program has been received. Our team checks it within 48 hours and sends you your contract on WhatsApp and by email.`
+      : `Votre demande pour rejoindre le programme partenaires d'${brand.name} est bien enregistrée. Notre équipe la vérifie sous 48 h et vous envoie votre contrat sur WhatsApp et par e-mail.`,
     bodyHtml: emailRows([
       [en ? "Name" : "Nom", app.fullName],
       ["WhatsApp", app.whatsapp],
@@ -382,9 +384,9 @@ export async function sendPartnerApplicationDecision(
       bodyHtml: `${noteHtml}${emailRows([
         [en ? "Your code" : "Votre code", partner.referralCode],
         [en ? "Your link" : "Votre lien", link],
-      ])}<p style="margin:16px 0 0;font-size:14px;color:#5B5B66">${
+      ])}<p style="margin:16px 0 0;font-size:14px;color:${brand.colors.muted}">${
         en ? "Track your referrals and points in your partner area:" : "Suivez vos dossiers et vos points dans votre espace partenaire :"
-      } <a href="${escapeHtml(portal)}" style="color:#0B0B0D;font-weight:700">${escapeHtml(portal)}</a></p>`,
+      } <a href="${escapeHtml(portal)}" style="color:${brand.colors.ink};font-weight:700">${escapeHtml(portal)}</a></p>`,
       cta: { label: en ? "Open my link" : "Ouvrir mon lien", url: link },
     });
     return deliver("EMAIL", app.email, () => sendEmail(app.email, subject, html), { subject });
@@ -394,8 +396,8 @@ export async function sendPartnerApplicationDecision(
   const html = emailLayout({
     title: en ? `Hello ${firstName},` : `Bonjour ${firstName},`,
     intro: en
-      ? "Thank you for your interest in the Odysseo Education partner program. After review, we are unable to accept your request at this time."
-      : "Merci pour l'intérêt que vous portez au programme partenaires d'Odysseo Education. Après étude, nous ne pouvons pas donner suite à votre demande pour le moment.",
+      ? `Thank you for your interest in the ${brand.name} partner program. After review, we are unable to accept your request at this time.`
+      : `Merci pour l'intérêt que vous portez au programme partenaires d'${brand.name}. Après étude, nous ne pouvons pas donner suite à votre demande pour le moment.`,
     bodyHtml: noteHtml,
   });
   return deliver("EMAIL", app.email, () => sendEmail(app.email, subject, html), { subject });
@@ -414,8 +416,8 @@ export async function sendCandidateEmail(
     bodyHtml: styleRichHtml(message.html),
     footer:
       candidate.locale === "en"
-        ? `Odysseo Education — ${sender.name ?? "the team"}. You can reply directly to this email.`
-        : `Odysseo Education — ${sender.name ?? "l'équipe"}. Vous pouvez répondre directement à cet email.`,
+        ? `${brand.name} — ${sender.name ?? "the team"}. You can reply directly to this email.`
+        : `${brand.name} — ${sender.name ?? "l'équipe"}. Vous pouvez répondre directement à cet email.`,
   });
 
   let error: string | undefined;
@@ -444,29 +446,29 @@ export async function sendCandidateEmail(
 
 type PortalRecipient = { id: string; email: string; name: string; locale: string; role: "STUDENT" | "PARENT" };
 const firstWord = (name: string) => name.trim().split(/\s+/)[0] || "";
-const PORTAL_ICON = "/icons/portal-192.png";
+const PORTAL_ICON = brand.icons.portal192;
 
 /** Invitation : lien pour choisir son mot de passe (valable 14 jours) ; Google possible aussi. */
 export async function sendPortalInvitation(account: PortalRecipient, candidateCode: string, link: string) {
   const en = account.locale === "en";
   const parent = account.role === "PARENT";
-  const subject = en ? "Your personal Odysseo Education space" : "Votre espace personnel Odysseo Education";
+  const subject = en ? `Your personal ${brand.name} space` : `Votre espace personnel ${brand.name}`;
   const html = emailLayout({
     title: en ? `Welcome, ${firstWord(account.name)}!` : `Bienvenue, ${firstWord(account.name)} !`,
     intro: en
-      ? `Your Odysseo advisor has opened ${parent ? "a parent access to" : "your personal space for"} application ${candidateCode}.`
-      : `Votre conseiller Odysseo a ouvert ${parent ? "un accès parent au" : "votre espace personnel pour le"} dossier ${candidateCode}.`,
-    bodyHtml: `<p style="margin:0;font-size:14px;color:#5B5B66">${
+      ? `Your ${brand.shortName} advisor has opened ${parent ? "a parent access to" : "your personal space for"} application ${candidateCode}.`
+      : `Votre conseiller ${brand.shortName} a ouvert ${parent ? "un accès parent au" : "votre espace personnel pour le"} dossier ${candidateCode}.`,
+    bodyHtml: `<p style="margin:0;font-size:14px;color:${brand.colors.muted}">${
       en
         ? "Follow every step of the application, exchange documents and write to the team. Choose your password with the button below (link valid for <b>14 days</b>, single use)."
         : "Suivez chaque étape du dossier, échangez vos documents et écrivez à l'équipe. Choisissez votre mot de passe avec le bouton ci-dessous (lien valable <b>14 jours</b>, à usage unique)."
     }</p>
-      <p style="margin:12px 0 0;font-size:14px;color:#5B5B66">${
+      <p style="margin:12px 0 0;font-size:14px;color:${brand.colors.muted}">${
         en
           ? `You can also sign in with <b>Google</b> if ${escapeHtml(account.email)} is a Google address.`
           : `Vous pouvez aussi vous connecter avec <b>Google</b> si ${escapeHtml(account.email)} est une adresse Google.`
       }</p>
-      <p style="margin:16px 0 0;font-size:12px;color:#5B5B66;word-break:break-all">${en ? "Direct link" : "Lien direct"} : ${escapeHtml(link)}</p>`,
+      <p style="margin:16px 0 0;font-size:12px;color:${brand.colors.muted};word-break:break-all">${en ? "Direct link" : "Lien direct"} : ${escapeHtml(link)}</p>`,
     cta: { label: en ? "Activate my space" : "Activer mon espace", url: link },
   });
   return deliver("EMAIL", account.email, () => sendEmail(account.email, subject, html), { subject });
@@ -474,15 +476,15 @@ export async function sendPortalInvitation(account: PortalRecipient, candidateCo
 
 export async function sendPortalPasswordReset(account: PortalRecipient, link: string) {
   const en = account.locale === "en";
-  const subject = en ? "Reset your password — Odysseo" : "Réinitialisation de votre mot de passe — Odysseo";
+  const subject = en ? `Reset your password — ${brand.shortName}` : `Réinitialisation de votre mot de passe — ${brand.shortName}`;
   const html = emailLayout({
     title: en ? "Reset your password" : "Réinitialiser votre mot de passe",
     intro: en ? `Hello ${firstWord(account.name)}, a password reset was requested for your personal space.` : `Bonjour ${firstWord(account.name)}, une réinitialisation a été demandée pour votre espace personnel.`,
-    bodyHtml: `<p style="margin:0;font-size:14px;color:#5B5B66">${
+    bodyHtml: `<p style="margin:0;font-size:14px;color:${brand.colors.muted}">${
       en
         ? "This link is valid for <b>2 hours</b> and can be used once. If you did not ask for it, ignore this email."
         : "Ce lien est valable <b>2 heures</b> et ne sert qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
-    }</p><p style="margin:16px 0 0;font-size:12px;color:#5B5B66;word-break:break-all">${escapeHtml(link)}</p>`,
+    }</p><p style="margin:16px 0 0;font-size:12px;color:${brand.colors.muted};word-break:break-all">${escapeHtml(link)}</p>`,
     cta: { label: en ? "Choose a new password" : "Choisir un nouveau mot de passe", url: link },
   });
   return deliver("EMAIL", account.email, () => sendEmail(account.email, subject, html), { subject });
@@ -507,10 +509,10 @@ export async function notifyPortalAccounts(
   const accounts = (await portalRecipients(candidateId)).filter((a) => a.id !== exceptAccountId);
   if (accounts.length === 0) return;
   const titles = {
-    message: { fr: "Nouveau message de l'équipe Odysseo", en: "New message from the Odysseo team" },
+    message: { fr: `Nouveau message de l'équipe ${brand.shortName}`, en: `New message from the ${brand.shortName} team` },
     document: { fr: "Nouveau document dans votre espace", en: "New document in your space" },
     stage: { fr: "Votre dossier avance", en: "Your application is moving forward" },
-    report: { fr: "Votre dossier Odysseo", en: "Your Odysseo application" },
+    report: { fr: `Votre dossier ${brand.shortName}`, en: `Your ${brand.shortName} application` },
   }[kind];
   await Promise.all([
     ...accounts.map((a) => {
@@ -519,7 +521,7 @@ export async function notifyPortalAccounts(
       const html = emailLayout({
         title: subject,
         intro: en ? `Hello ${firstWord(a.name)},` : `Bonjour ${firstWord(a.name)},`,
-        bodyHtml: `<p style="margin:0;font-size:15px;color:#0B0B0D">${escapeHtml(en ? detail.en : detail.fr)}</p>`,
+        bodyHtml: `<p style="margin:0;font-size:15px;color:${brand.colors.ink}">${escapeHtml(en ? detail.en : detail.fr)}</p>`,
         cta: { label: en ? "Open my space" : "Ouvrir mon espace", url: portalUrl(`/${en ? "en" : "fr"}${path}`) },
       });
       return deliver("EMAIL", a.email, () => sendEmail(a.email, subject, html), { subject, candidateId });
@@ -550,7 +552,7 @@ export async function notifyTeamFromPortal(
   const html = emailLayout({
     title: TITLES.title,
     intro: `${authorName} · dossier ${candidate.code}`,
-    bodyHtml: `<p style="margin:0;font-size:15px;color:#0B0B0D;white-space:pre-line">${escapeHtml(preview.slice(0, 600))}</p>`,
+    bodyHtml: `<p style="margin:0;font-size:15px;color:${brand.colors.ink};white-space:pre-line">${escapeHtml(preview.slice(0, 600))}</p>`,
     cta: { label: "Ouvrir le dossier", url: teamUrl(detailPath) },
   });
   const recipients = await staffEmailRecipients();
@@ -574,13 +576,13 @@ export async function notifyRetentionList(
   const rows = list
     .map(
       (c) =>
-        `<li style="margin:0 0 6px"><a href="${teamUrl(`/fr/dashboard/candidatures/${c.id}`)}" style="color:#0B0B0D">${escapeHtml(c.fullName)} (${c.code})</a> — terminé le ${c.stageUpdatedAt?.toLocaleDateString("fr-FR") ?? "?"}</li>`,
+        `<li style="margin:0 0 6px"><a href="${teamUrl(`/fr/dashboard/candidatures/${c.id}`)}" style="color:${brand.colors.ink}">${escapeHtml(c.fullName)} (${c.code})</a> — terminé le ${c.stageUpdatedAt?.toLocaleDateString("fr-FR") ?? "?"}</li>`,
     )
     .join("");
   const html = emailLayout({
     title: "Documents à supprimer",
     intro: `Ces dossiers sont terminés depuis plus de ${months} mois. Ouvrez chaque fiche et utilisez « Supprimer tous les documents du dossier » (administrateur).`,
-    bodyHtml: `<ul style="margin:0;padding-left:18px;font-size:15px;color:#0B0B0D">${rows}</ul>`,
+    bodyHtml: `<ul style="margin:0;padding-left:18px;font-size:15px;color:${brand.colors.ink}">${rows}</ul>`,
     cta: { label: "Ouvrir les candidatures", url: teamUrl("/fr/dashboard/candidatures") },
   });
   const recipients = await staffEmailRecipients();
@@ -593,13 +595,13 @@ export async function notifyRetentionList(
 export async function sendPartnerContractLink(app: PartnerApplication, link: string, note = "") {
   const en = app.locale === "en";
   const firstName = app.firstName || app.fullName.trim().split(/\s+/)[0] || "";
-  const subject = en ? "Your Odysseo partnership contract" : "Votre contrat de partenariat Odysseo";
+  const subject = en ? `Your ${brand.shortName} partnership contract` : `Votre contrat de partenariat ${brand.shortName}`;
   const html = emailLayout({
     title: en ? `Welcome, ${firstName}! 🎉` : `Bienvenue, ${firstName} ! 🎉`,
     intro: en
       ? "Your partnership request has been accepted. Read and sign your contract online (2 minutes): your referral link is activated as soon as it is signed."
       : "Votre demande de partenariat est acceptée. Lisez et signez votre contrat en ligne (2 minutes) : votre lien de parrainage est activé dès la signature.",
-    bodyHtml: `${note.trim() ? textToHtml(note) : ""}<p style="margin:16px 0 0;font-size:12px;color:#5B5B66;word-break:break-all">${en ? "Direct link" : "Lien direct"} : ${escapeHtml(link)}</p>`,
+    bodyHtml: `${note.trim() ? textToHtml(note) : ""}<p style="margin:16px 0 0;font-size:12px;color:${brand.colors.muted};word-break:break-all">${en ? "Direct link" : "Lien direct"} : ${escapeHtml(link)}</p>`,
     cta: { label: en ? "Read and sign my contract" : "Lire et signer mon contrat", url: link },
   });
   return deliver("EMAIL", app.email, () => sendEmail(app.email, subject, html), { subject });
@@ -611,8 +613,8 @@ export async function sendContractOtp(email: string, code: string, minutes: numb
   const subject = en ? `Your signing code: ${code}` : `Votre code de signature : ${code}`;
   const html = emailLayout({
     title: en ? "Your signing code" : "Votre code de signature",
-    intro: en ? `Enter this code to sign your Odysseo partnership contract. It is valid for ${minutes} minutes.` : `Saisissez ce code pour signer votre contrat de partenariat Odysseo. Il est valable ${minutes} minutes.`,
-    bodyHtml: `<p style="margin:8px 0;font-size:32px;font-weight:800;letter-spacing:6px;color:#0B0B0D">${escapeHtml(code)}</p><p style="margin:0;font-size:13px;color:#5B5B66">${
+    intro: en ? `Enter this code to sign your ${brand.shortName} partnership contract. It is valid for ${minutes} minutes.` : `Saisissez ce code pour signer votre contrat de partenariat ${brand.shortName}. Il est valable ${minutes} minutes.`,
+    bodyHtml: `<p style="margin:8px 0;font-size:32px;font-weight:800;letter-spacing:6px;color:${brand.colors.ink}">${escapeHtml(code)}</p><p style="margin:0;font-size:13px;color:${brand.colors.muted}">${
       en ? "If you did not request it, ignore this email." : "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
     }</p>`,
   });
@@ -625,8 +627,8 @@ export async function sendPartnerSpaceCode(email: string, code: string, minutes:
   const subject = en ? `Your partner space code: ${code}` : `Votre code d'accès à l'espace partenaire : ${code}`;
   const html = emailLayout({
     title: en ? "Your access code" : "Votre code d'accès",
-    intro: en ? `Enter this code to open your Odysseo partner space. It is valid for ${minutes} minutes.` : `Saisissez ce code pour ouvrir votre espace partenaire Odysseo. Il est valable ${minutes} minutes.`,
-    bodyHtml: `<p style="margin:8px 0;font-size:32px;font-weight:800;letter-spacing:6px;color:#0B0B0D">${escapeHtml(code)}</p><p style="margin:0;font-size:13px;color:#5B5B66">${
+    intro: en ? `Enter this code to open your ${brand.shortName} partner space. It is valid for ${minutes} minutes.` : `Saisissez ce code pour ouvrir votre espace partenaire ${brand.shortName}. Il est valable ${minutes} minutes.`,
+    bodyHtml: `<p style="margin:8px 0;font-size:32px;font-weight:800;letter-spacing:6px;color:${brand.colors.ink}">${escapeHtml(code)}</p><p style="margin:0;font-size:13px;color:${brand.colors.muted}">${
       en ? "If you did not request it, ignore this email: nobody can open your space without this code." : "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : personne ne peut ouvrir votre espace sans ce code."
     }</p>`,
   });
@@ -647,11 +649,11 @@ export async function sendSignedContract(partner: Partner, number: string, pdf: 
     bodyHtml: `${emailRows([
       [en ? "Your code" : "Votre code", partner.referralCode],
       [en ? "Your link" : "Votre lien", link],
-    ])}<p style="margin:16px 0 0;font-size:14px;color:#5B5B66">${en ? "Your partner area:" : "Votre espace partenaire :"} <a href="${escapeHtml(portal)}" style="color:#0B0B0D;font-weight:700">${escapeHtml(portal)}</a></p>`,
+    ])}<p style="margin:16px 0 0;font-size:14px;color:${brand.colors.muted}">${en ? "Your partner area:" : "Votre espace partenaire :"} <a href="${escapeHtml(portal)}" style="color:${brand.colors.ink};font-weight:700">${escapeHtml(portal)}</a></p>`,
     cta: { label: en ? "Open my link" : "Ouvrir mon lien", url: link },
   });
   const attachments = [{ name: `Contrat_${number}.pdf`, content: pdf.toString("base64") }];
-  const copyTo = process.env.CONTRACT_COPY_EMAIL || "contact.odysseo@gmail.com";
+  const copyTo = process.env.CONTRACT_COPY_EMAIL || brand.contacts.email;
   return Promise.all([
     deliver("EMAIL", partner.email, () => sendEmail(partner.email, subject, html, { attachments }), { subject }),
     deliver("EMAIL", copyTo, () => sendEmail(copyTo, `[Copie] Contrat ${number} signé — ${partner.fullName}`, html, { attachments }), { subject }),
@@ -683,14 +685,14 @@ export async function notifyPaymentConfirmed(p: { candidateId: string; receiptNu
   const results = await Promise.all(
     accounts.map((a) => {
       const en = a.locale === "en";
-      const subject = en ? `Your Odysseo receipt ${p.receiptNumber}` : `Votre reçu Odysseo ${p.receiptNumber}`;
+      const subject = en ? `Your ${brand.shortName} receipt ${p.receiptNumber}` : `Votre reçu ${brand.shortName} ${p.receiptNumber}`;
       const html = emailLayout({
         title: en ? "Payment confirmed" : "Paiement confirmé",
         intro: en ? `Hello ${firstWord(a.name)},` : `Bonjour ${firstWord(a.name)},`,
-        bodyHtml: `<p style="margin:0;font-size:15px;color:#0B0B0D">${escapeHtml(
+        bodyHtml: `<p style="margin:0;font-size:15px;color:${brand.colors.ink}">${escapeHtml(
           en
-            ? `We have received and checked your payment of ${amount} FCFA. Your receipt ${p.receiptNumber} is attached and stays available in your space.`
-            : `Nous avons bien reçu et vérifié votre paiement de ${amount} FCFA. Votre reçu ${p.receiptNumber} est joint à cet e-mail et reste disponible dans votre espace.`,
+            ? `We have received and checked your payment of ${amount} FCFA${usdSuffix(p.amount, "en")}. Your receipt ${p.receiptNumber} is attached and stays available in your space.`
+            : `Nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${usdSuffix(p.amount)}. Votre reçu ${p.receiptNumber} est joint à cet e-mail et reste disponible dans votre espace.`,
         )}</p>`,
         cta: { label: en ? "Open my space" : "Ouvrir mon espace", url: portalUrl(`/${en ? "en" : "fr"}/espace`) },
       });
@@ -700,7 +702,7 @@ export async function notifyPaymentConfirmed(p: { candidateId: string; receiptNu
   await deliver(
     "PUSH",
     "espace étudiant",
-    () => sendPush({ title: "Paiement confirmé", body: `Reçu ${p.receiptNumber} : ${amount} FCFA`, url: "/fr/espace", icon: PORTAL_ICON }, { portalAccountIds: accounts.map((a) => a.id) }),
+    () => sendPush({ title: "Paiement confirmé", body: `Reçu ${p.receiptNumber} : ${amount} FCFA${usdSuffix(p.amount)}`, url: "/fr/espace", icon: PORTAL_ICON }, { portalAccountIds: accounts.map((a) => a.id) }),
     { candidateId: p.candidateId },
   );
   return results.filter(Boolean).length;

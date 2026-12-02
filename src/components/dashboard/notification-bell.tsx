@@ -200,7 +200,7 @@ export function NotificationBell() {
                       <Link
                         href={item.href}
                         onClick={() => setOpen(false)}
-                        className={cn("flex gap-3 px-4 py-3 transition-colors hover:bg-fond", item.unread && "bg-[#FFF6F6]")}
+                        className={cn("flex gap-3 px-4 py-3 transition-colors hover:bg-fond", item.unread && "bg-rouge-50")}
                       >
                         <span
                           className={cn(

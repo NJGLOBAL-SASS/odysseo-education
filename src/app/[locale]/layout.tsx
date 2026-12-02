@@ -7,6 +7,7 @@ import { Inter } from "next/font/google";
 import { locales } from "@/i18n/config";
 import { WebAnalytics } from "@/components/tracking/web-analytics";
 import { PAGE_SEO, SITE_NAME, SITE_URL, fullTitle, toLocale } from "@/lib/seo";
+import { brand } from "@/brand";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -24,7 +25,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
     title: { default: fullTitle(home.title), template: `%s · ${SITE_NAME}` },
     description: home.description,
     applicationName: SITE_NAME,
-    icons: { icon: "/images/logo/favicon-64.png" },
+    icons: { icon: brand.logo.favicon },
     openGraph: {
       siteName: SITE_NAME,
       locale: locale === "fr" ? "fr_FR" : "en_US",

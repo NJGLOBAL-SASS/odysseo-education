@@ -5,6 +5,7 @@ import { locales } from "@/i18n/config";
 import { PROGRAMS, getProgram, type Locale } from "@/lib/programs";
 import { ProgramBody, ClosingCta } from "@/components/programs/program-sections";
 import { BrochurePaginator } from "@/components/programs/brochure-paginator";
+import { brand } from "@/brand";
 
 /**
  * Mise en page A4 des brochures, imprimée en PDF par scripts/generate-brochures.mjs
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
   const t = await getTranslations({ locale, namespace: "programs.brochure" });
   return {
     // Repris comme titre du PDF par Chrome (ex. « Odysseo Education – Bachelor fee schedule »).
-    title: { absolute: `Odysseo Education – ${program ? t("header", { name: program.short[locale] }) : ""}` },
+    title: { absolute: `${brand.name} – ${program ? t("header", { name: program.short[locale] }) : ""}` },
     robots: { index: false, follow: false },
   };
 }
@@ -43,7 +44,7 @@ export default async function BrochurePrintPage({ params }: { params: { locale: 
         <div className="absolute inset-y-0 left-[47%] w-[31%] bg-gradient-to-r from-noir from-60% to-transparent" />
         <div className="brochure-gutter relative pb-5 pt-[10mm]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo/logo-full-white-tight.png" alt="Odysseo" className="h-[17mm] w-auto" />
+          <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-[17mm] w-auto" />
           <p className="mt-5 max-w-[95mm] text-[21px] font-light leading-tight">{t("hero.banner")}</p>
           <p className="mt-3 inline-block bg-rouge px-4 py-2 text-[19px] font-bold">{t("hero.slogan")}</p>
           <p className="mt-7 text-[15px] font-extrabold uppercase text-rouge">{t("hero.label", { name: program.short[locale] })}</p>

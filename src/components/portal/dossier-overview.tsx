@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { formatFcfa, type Locale } from "@/lib/programs";
 import type { NextAction, ScheduleLine } from "@/lib/portal/next-action";
 import { Zh } from "@/components/ui/zh";
+import { usdSuffix } from "@/brand/price";
 
 /** « Votre prochaine action » : une seule chose à faire, avec un bouton. */
 export async function NextActionCard({
@@ -126,7 +127,7 @@ export async function PaymentsCard({
               </span>
             </span>
             <span className="flex-shrink-0 text-right">
-              <b className="block whitespace-nowrap tabular-nums">{fcfa(l.amount)} FCFA</b>
+              <b className="block whitespace-nowrap tabular-nums">{fcfa(l.amount)} FCFA{usdSuffix(l.amount, locale)}</b>
               <span className={`text-[12px] font-bold ${l.status === "paid" ? "text-ok" : "text-gris"}`}>
                 {l.status === "paid" ? t("paid") : t("upcoming")}
               </span>

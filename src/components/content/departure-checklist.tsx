@@ -6,8 +6,9 @@ import { Check, Printer, RotateCcw } from "lucide-react";
 
 import type { ChecklistSection } from "@/lib/content/faq";
 import { cn } from "@/lib/utils";
+import { brandKey } from "@/brand";
 
-export const CHECKLIST_STORAGE_KEY = "odysseo_checklist_depart";
+export const CHECKLIST_STORAGE_KEY = brandKey("checklist_depart");
 
 function readChecked(): Set<string> {
   try {

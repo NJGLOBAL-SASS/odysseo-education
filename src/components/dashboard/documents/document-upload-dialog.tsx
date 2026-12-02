@@ -262,7 +262,7 @@ export function DocumentUploadDialog({
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
           className={cn(
             "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-brand border-2 border-dashed px-4 py-6 text-center transition-colors",
-            dragOver ? "border-rouge bg-[#FFF5F5]" : "border-bord hover:border-gris hover:bg-fond",
+            dragOver ? "border-rouge bg-rouge-60" : "border-bord hover:border-gris hover:bg-fond",
             busy && "pointer-events-none opacity-60"
           )}
         >

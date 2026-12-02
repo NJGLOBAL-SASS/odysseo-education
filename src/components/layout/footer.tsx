@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { ManageCookiesButton } from "@/components/cookies/manage-cookies-button";
 import { AdvisorCard } from "@/components/trust/advisor-card";
+import { brand } from "@/brand";
 
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -24,7 +25,7 @@ export async function Footer() {
         <div className="wrap-site grid gap-8 py-8 sm:grid-cols-2 sm:gap-10 sm:py-10 lg:grid-cols-4">
           <div>
             <Image
-              src="/images/logo/logo-full-black-tight.png"
+              src={brand.logo.full}
               alt={tNav("brand")}
               width={860}
               height={310}
@@ -147,14 +148,16 @@ export async function Footer() {
                   </a>
                 </li>
               )}
-              <li>
-                <a
-                  href="mailto:contact.odysseo@gmail.com"
-                  className="flex items-center gap-2 text-texte hover:text-rouge"
-                >
-                  <Mail className="h-4 w-4" /> contact.odysseo@gmail.com
-                </a>
-              </li>
+              {brand.contacts.email && (
+                <li>
+                  <a
+                    href={`mailto:${brand.contacts.email}`}
+                    className="flex items-center gap-2 text-texte hover:text-rouge"
+                  >
+                    <Mail className="h-4 w-4" /> {brand.contacts.email}
+                  </a>
+                </li>
+              )}
             </ul>
             <AdvisorCard locale={locale} className="mt-4" />
           </div>
@@ -163,7 +166,7 @@ export async function Footer() {
 
       <div className="wrap-site flex flex-col items-center gap-2 border-t border-bord pb-24 pt-5 sm:py-5 text-center text-[12.5px] text-gris sm:flex-row sm:justify-between">
         <p>
-          © {year} Odysseo Education · {t("rights")}
+          © {year} {brand.name} · {t("rights")}
         </p>
       </div>
     </footer>

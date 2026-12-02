@@ -11,6 +11,7 @@ import { SignJWT, jwtVerify } from "jose";
 
 import { prisma } from "@/lib/prisma";
 import { PORTAL_COOKIE } from "./host";
+import { brandKey } from "@/brand";
 
 /** Session longue (« accès sans contrainte ») : 90 jours, renouvelée à chaque connexion. */
 const SESSION_DAYS = 90;
@@ -19,7 +20,7 @@ function secretKey() {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET manquant.");
   // Clé dérivée : un jeton de l'espace étudiant ne peut jamais servir ailleurs.
-  return createHash("sha256").update(`odysseo-portal:${secret}`).digest();
+  return createHash("sha256").update(`${brandKey("portal", "-")}:${secret}`).digest();
 }
 
 export async function createSessionToken(account: { id: string; sessionVersion: number }) {
@@ -28,7 +29,7 @@ export async function createSessionToken(account: { id: string; sessionVersion: 
     .setSubject(account.id)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`)
-    .setAudience("odysseo-portal")
+    .setAudience(brandKey("portal", "-"))
     .sign(secretKey());
 }
 
@@ -53,7 +54,7 @@ export function endPortalSession() {
 export async function verifySessionToken(token: string | undefined) {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secretKey(), { audience: "odysseo-portal" });
+    const { payload } = await jwtVerify(token, secretKey(), { audience: brandKey("portal", "-") });
     return payload.sub ? { accountId: payload.sub, version: Number(payload.v ?? 0) } : null;
   } catch {
     return null;

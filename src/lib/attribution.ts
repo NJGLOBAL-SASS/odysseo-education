@@ -9,8 +9,9 @@
  * Utilisable côté client et serveur (aucune dépendance navigateur hors des fonctions *Client*).
  */
 import { z } from "zod";
+import { brandKey } from "@/brand";
 
-export const ATTRIBUTION_STORAGE_KEY = "odysseo_attribution";
+export const ATTRIBUTION_STORAGE_KEY = brandKey("attribution");
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const str = z.string().trim().max(200).optional();

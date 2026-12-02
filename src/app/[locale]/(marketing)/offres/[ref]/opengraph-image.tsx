@@ -4,10 +4,11 @@ import { locales } from "@/i18n/config";
 import { renderOgImage } from "@/lib/og-image";
 import { getPublicOffer, publicOfferSlugs } from "@/lib/offers/public-catalogue";
 import { OG_IMAGE_SIZE, toLocale } from "@/lib/seo";
+import { brand } from "@/brand";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
-export const alt = "Odysseo Education";
+export const alt = brand.name;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => publicOfferSlugs().map((ref) => ({ locale, ref })));

@@ -163,7 +163,7 @@ export function NewsletterPanel({ locale, isAdmin }: { locale: string; isAdmin: 
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 text-xs font-semibold",
-                        s.confirmed ? "bg-[#E1F6EA] text-ok" : "bg-fond text-gris"
+                        s.confirmed ? "bg-wa-pale text-ok" : "bg-fond text-gris"
                       )}
                     >
                       {s.confirmed ? tc("yes") : tc("no")}

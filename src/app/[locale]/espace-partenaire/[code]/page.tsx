@@ -63,7 +63,7 @@ export default async function PartnerStatsPage({
 
       {/* PACK-11 : lien inactif tant que le contrat n'est pas signé. */}
       {(partner.contractStatus === "contrat_envoye" || partner.contractStatus === "lien_expire") && (
-        <p className="mb-6 rounded-brand border-l-[4px] border-rouge bg-[#FFEDED] p-4 text-[15px] font-semibold">
+        <p className="mb-6 rounded-brand border-l-[4px] border-rouge bg-rouge-100 p-4 text-[15px] font-semibold">
           {t(partner.contractStatus === "contrat_envoye" ? "contract.contractPending" : "contract.contractExpired")}
         </p>
       )}
@@ -144,7 +144,7 @@ export default async function PartnerStatsPage({
                         <li key={s} className="flex flex-1 items-center last:flex-none" title={tStage(`${s}.label`)}>
                           <span
                             className={`relative flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full ${
-                              current ? "bg-rouge ring-4 ring-[#FFD6D6]" : done ? "bg-noir" : "border border-bord bg-white"
+                              current ? "bg-rouge ring-4 ring-rouge-250" : done ? "bg-noir" : "border border-bord bg-white"
                             }`}
                           >
                             {paid && <Coins className={`h-2.5 w-2.5 ${current || done ? "text-[#FFD24D]" : "text-[#C9A227]"}`} />}

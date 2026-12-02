@@ -8,6 +8,7 @@ import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { LocaleSwitcher } from "./locale-switcher";
+import { brand } from "@/brand";
 
 const LINKS = [
   { href: "/", key: "home" },
@@ -71,7 +72,7 @@ export function MobileNav() {
           <div className="wrap-site flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10">
             <Link href="/" className="flex items-center gap-2">
               <Image
-                src="/images/logo/logo-full-white-tight.png"
+                src={brand.logo.fullWhite}
                 alt={t("brand")}
                 width={860}
                 height={310}

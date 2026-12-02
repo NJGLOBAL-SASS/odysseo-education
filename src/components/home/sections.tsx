@@ -8,6 +8,7 @@ import { getFaqPicks } from "@/lib/content/faq";
 import { AdvisorCard } from "@/components/trust/advisor-card";
 import { Zh } from "@/components/ui/zh";
 import { getSitePhoto } from "@/lib/content/trust";
+import { usdSuffix } from "@/brand/price";
 
 /** Images des cursus (photos du site sous licence libre), à défaut l'image du cursus. */
 export const CURSUS_PHOTO = { "langue-chinoise": "cursus-langue", bachelor: "cursus-licence", master: "cursus-master", doctorat: "cursus-doctorat" } as const;
@@ -74,6 +75,7 @@ export async function ProgramsStrip({ locale }: { locale: Locale }) {
                     <p className="text-xs text-gris">{t("from")}</p>
                     <p className="text-lg font-extrabold tabular-nums">
                       {formatFcfa(p.price, locale)} <span className="text-xs font-bold">FCFA</span>
+                      {usdSuffix(p.price, locale)}
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-sm font-bold group-hover:text-rouge">

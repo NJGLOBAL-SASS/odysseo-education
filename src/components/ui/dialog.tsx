@@ -71,7 +71,7 @@ export function Dialog({
               className={cn(
                 "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full",
                 tone === "danger" && "bg-erreur-fond text-erreur",
-                tone === "success" && "bg-[#E1F6EA] text-ok",
+                tone === "success" && "bg-wa-pale text-ok",
                 tone === "default" && "bg-fond text-noir"
               )}
             >

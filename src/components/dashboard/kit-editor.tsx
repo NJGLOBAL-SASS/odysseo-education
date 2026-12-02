@@ -18,6 +18,7 @@ import {
   whatsappMessage,
   type QrPosition,
 } from "@/lib/kits/rules";
+import { brand } from "@/brand";
 
 export type EditableKit = {
   id: string;
@@ -32,7 +33,7 @@ export type EditableKit = {
 };
 
 const DEFAULT_TEMPLATE =
-  "🎓 Étudier en Chine avec une bourse ? Odysseo t'accompagne de A à Z : choix de l'université, dossier, visa.\n\n👉 Analyse gratuite de ton profil : {LIEN}";
+  `🎓 Étudier en Chine avec une bourse ? ${brand.shortName} t'accompagne de A à Z : choix de l'université, dossier, visa.\n\n👉 Analyse gratuite de ton profil : {LIEN}`;
 const stamp = () => new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
 const SAMPLE = { firstName: "Exemple", code: "ODY-000" };
 

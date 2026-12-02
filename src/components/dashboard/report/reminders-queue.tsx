@@ -112,7 +112,7 @@ export function RemindersQueue({ onChange }: { onChange?: () => void }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => confirm.start({ id: row.id, message })}
-            className="btn-sm !min-h-[52px] justify-center bg-[#1FAF55] text-base text-white hover:bg-[#1A9A4A] sm:col-span-2"
+            className="btn-sm !min-h-[52px] justify-center bg-wa text-base text-white hover:bg-wa-fonce sm:col-span-2"
           >
             <MessageCircle className="h-5 w-5" /> {t("queue.relaunch")}
           </a>

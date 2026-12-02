@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyTwoFactorToken } from "@/lib/auth-2fa";
 import { verifyPendingToken, signAssertionToken } from "@/lib/pending-2fa-token";
+import { brandKey } from "@/brand";
 
-const PENDING_COOKIE = "odysseo_2fa_pending";
+const PENDING_COOKIE = brandKey("2fa_pending");
 
 /**
  * 2e facteur : vérifie le code TOTP à 6 chiffres contre le cookie "pending"
