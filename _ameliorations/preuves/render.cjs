@@ -1,15 +1,15 @@
 const { chromium } = require(process.argv[2]);
 const fs = require('fs');
-const [,, , dir, outDir, logoPath, orderJson, startArg] = process.argv;
+const [,, , dir, outDir, logoPath, orderJson, startArg, markText = 'ODYSSEO EDUCATION', markColor = 'rgba(255,0,0,0.14)'] = process.argv;
 const start = Number(startArg || 1); // numéro de la première image (suite des lettres déjà publiées)
 const boxes = JSON.parse(fs.readFileSync(dir + '/boxes.json'));
 const order = JSON.parse(orderJson);
 const logo = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base64');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const p = await b.newPage();
   for (const [i, id] of order.entries()) {
     const src = 'data:image/png;base64,' + fs.readFileSync(`${dir}/${id}.png`).toString('base64');
-    const res = await p.evaluate(async ({ src, logo, bx }) => {
+    const res = await p.evaluate(async ({ src, logo, bx, markText, markColor }) => {
       const load = (u) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.src = u; });
       const img = await load(src), lg = await load(logo);
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -24,11 +24,11 @@ const logo = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base
         x.save(); x.imageSmoothingEnabled = false; x.filter = 'blur(3px)'; x.drawImage(t, 0, 0, t.width, t.height, rx, ry, rw, rh); x.restore();
         x.fillStyle = 'rgba(214,214,222,0.55)'; x.fillRect(rx, ry, rw, rh);
       }
-      // Filigrane (variante B validée le 2026-11-15) : texte diagonal répété (14 %) + grand logo au centre (22 %).
+      // Filigrane (variante B validée le 2026-11-15), texte et couleur selon la marque : texte diagonal répété (14 %) + grand logo au centre (22 %).
       x.save(); x.translate(c.width / 2, c.height / 2); x.rotate(-Math.PI / 6);
-      x.font = `800 ${Math.round(c.width * 0.05)}px Inter, Arial, sans-serif`; x.fillStyle = 'rgba(255,0,0,0.14)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = `800 ${Math.round(c.width * 0.05)}px Inter, Arial, sans-serif`; x.fillStyle = markColor; x.textAlign = 'center'; x.textBaseline = 'middle';
       const step = c.width * 0.05 * 4.2;
-      for (let yy = -c.height; yy < c.height; yy += step) for (let xx = -c.width; xx < c.width; xx += c.width * 0.75) x.fillText('ODYSSEO EDUCATION', xx + (Math.round(yy / step) % 2 ? c.width * 0.375 : 0), yy);
+      for (let yy = -c.height; yy < c.height; yy += step) for (let xx = -c.width; xx < c.width; xx += c.width * 0.75) x.fillText(markText, xx + (Math.round(yy / step) % 2 ? c.width * 0.375 : 0), yy);
       const cw = c.width * 0.62, ch = cw * lg.height / lg.width; x.globalAlpha = 0.22; x.drawImage(lg, -cw / 2, -ch / 2, cw, ch); x.globalAlpha = 1;
       x.restore();
       // Logo + mention en bas à droite.
@@ -43,7 +43,7 @@ const logo = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base
       let q = 0.8, url = o.toDataURL('image/webp', q);
       while (url.length * 0.75 > 145 * 1024 && q > 0.4) { q -= 0.05; url = o.toDataURL('image/webp', q); }
       return { url, q };
-    }, { src, logo, bx: boxes[id] || [] });
+    }, { src, logo, bx: boxes[id] || [], markText, markColor });
     const name = `admission-${String(start + i).padStart(2, '0')}.webp`;
     const buf = Buffer.from(res.url.split(',')[1], 'base64');
     fs.writeFileSync(`${outDir}/${name}`, buf);
