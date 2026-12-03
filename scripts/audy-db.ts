@@ -3,6 +3,7 @@
  * de l'équipe (D9). Aucun étudiant, aucun partenaire, aucune donnée d'Odysseo.
  *
  *   npm run audy:db -- push    → applique prisma/schema.prisma à la base Audy (vide)
+ *     (ajouter --accept-data-loss seulement si la base est vide, ex. après un push interrompu)
  *   npm run audy:db -- seed    → crée les comptes de l'équipe + liens d'activation (7 jours)
  *
  * Réglages dans .env.audy.local (jamais commité : .env*.local est dans .gitignore) :
@@ -97,7 +98,9 @@ async function main() {
   const cmd = process.argv[2];
   guard();
   if (cmd === "push") {
-    execSync("npx prisma db push --skip-generate", { stdio: "inherit", env: { ...process.env, DATABASE_URL: audyUrl } });
+    // Option transmise à Prisma : --accept-data-loss (seulement si la base est vérifiée vide, ex. après un push interrompu).
+    const extra = process.argv.includes("--accept-data-loss") ? " --accept-data-loss" : "";
+    execSync(`npx prisma db push --skip-generate${extra}`, { stdio: "inherit", env: { ...process.env, DATABASE_URL: audyUrl } });
   } else if (cmd === "seed") {
     await seed();
   } else {
