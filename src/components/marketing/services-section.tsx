@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { brand } from "@/brand";
 
 const SERVICES = [
-  { key: "orientation", image: "/images/services/service-01-orientation-evaluation.jpg" },
-  { key: "bourses", image: "/images/services/service-02-recherche-bourses.jpg" },
-  { key: "dossier", image: "/images/services/service-05-dossier-optimisation.jpg" },
-  { key: "candidatures", image: "/images/services/service-04-gestion-candidatures.jpg" },
+  { key: "orientation", image: brand.images.services.orientation },
+  { key: "bourses", image: brand.images.services.bourses },
+  { key: "dossier", image: brand.images.services.dossier },
+  { key: "candidatures", image: brand.images.services.candidatures },
 ] as const;
 
 export async function ServicesSection() {

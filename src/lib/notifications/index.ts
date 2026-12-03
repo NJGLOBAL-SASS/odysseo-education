@@ -10,7 +10,7 @@ import { sendPush } from "./push";
 import { sendTelegram } from "./telegram";
 import { portalUrl } from "@/lib/portal/host";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 type ChannelResult = { sent: boolean | number; reason?: string };
 
@@ -691,8 +691,8 @@ export async function notifyPaymentConfirmed(p: { candidateId: string; receiptNu
         intro: en ? `Hello ${firstWord(a.name)},` : `Bonjour ${firstWord(a.name)},`,
         bodyHtml: `<p style="margin:0;font-size:15px;color:${brand.colors.ink}">${escapeHtml(
           en
-            ? `We have received and checked your payment of ${amount} FCFA${usdSuffix(p.amount, "en")}. Your receipt ${p.receiptNumber} is attached and stays available in your space.`
-            : `Nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${usdSuffix(p.amount)}. Votre reçu ${p.receiptNumber} est joint à cet e-mail et reste disponible dans votre espace.`,
+            ? `We have received and checked your payment of ${amount} FCFA${equivSuffix(p.amount, "en")}. Your receipt ${p.receiptNumber} is attached and stays available in your space.`
+            : `Nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${equivSuffix(p.amount)}. Votre reçu ${p.receiptNumber} est joint à cet e-mail et reste disponible dans votre espace.`,
         )}</p>`,
         cta: { label: en ? "Open my space" : "Ouvrir mon espace", url: portalUrl(`/${en ? "en" : "fr"}/espace`) },
       });
@@ -702,7 +702,7 @@ export async function notifyPaymentConfirmed(p: { candidateId: string; receiptNu
   await deliver(
     "PUSH",
     "espace étudiant",
-    () => sendPush({ title: "Paiement confirmé", body: `Reçu ${p.receiptNumber} : ${amount} FCFA${usdSuffix(p.amount)}`, url: "/fr/espace", icon: PORTAL_ICON }, { portalAccountIds: accounts.map((a) => a.id) }),
+    () => sendPush({ title: "Paiement confirmé", body: `Reçu ${p.receiptNumber} : ${amount} FCFA${equivSuffix(p.amount)}`, url: "/fr/espace", icon: PORTAL_ICON }, { portalAccountIds: accounts.map((a) => a.id) }),
     { candidateId: p.candidateId },
   );
   return results.filter(Boolean).length;

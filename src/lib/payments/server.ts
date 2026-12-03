@@ -16,7 +16,7 @@ import { deleteBlobs, verifyUploadedFiles } from "@/lib/documents-server";
 import { sniffFileType } from "@/lib/admission/file-type";
 import { PROOF_MAX_MB } from "./rules";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 const PROOF_SNIFFED = new Set(["pdf", "jpg", "png", "heic", "webp"]);
 const SNIFFED_MIME: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png", heic: "image/heic", webp: "image/webp" };
@@ -173,5 +173,5 @@ export async function sendReceipt(payment: Payment, firstPayment: boolean) {
 /** Message WhatsApp prêt à envoyer à l'étudiant après confirmation. */
 export function receiptWhatsappText(p: { receiptNumber: string; amount: number; firstName: string }, spaceUrl: string) {
   const amount = new Intl.NumberFormat("fr-FR").format(p.amount);
-  return `Bonjour ${p.firstName}, nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${usdSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
+  return `Bonjour ${p.firstName}, nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
 }

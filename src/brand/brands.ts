@@ -26,6 +26,8 @@ export interface BrandColors {
   primary: Hex;
   /** Survol / appui des boutons principaux, erreurs. Classe « rouge-fonce ». */
   primaryDark: Hex;
+  /** Mise en avant sur fond sombre (surtitres, mots soulignés, coches). Classe « rouge-vif ». */
+  primaryOnDark: Hex;
   /** Nuances de la couleur principale (fonds teintés, anneaux, badges). Classes « rouge-50 » à « rouge-900 ». */
   primaryScale: { 50: Hex; 60: Hex; 100: Hex; 150: Hex; 200: Hex; 250: Hex; 900: Hex };
   /** Petites touches (filets). Jamais en grande surface. */
@@ -69,7 +71,8 @@ export interface Brand {
   /** Espace équipe : hôte par défaut quand TEAM_HOSTNAME est absent. */
   teamHostname: string;
   colors: BrandColors;
-  fonts: { heading: string; body: string };
+  /** Polices. headingSrc : fichier de la police des titres (public/), chargé seulement si elle diffère du texte. */
+  fonts: { heading: string; body: string; headingSrc?: string };
   logo: {
     /** Logo complet sur fond clair / sombre. */
     full: string;
@@ -83,6 +86,24 @@ export interface Brand {
     watermark: string;
     favicon: string;
   };
+  /**
+   * Photos de la marque (public/). Les photos sous licence libre sont créditées dans
+   * content/photos-site.json (+ content/brands/<id>/photos-site.json) et sur /credits-photos.
+   */
+  images: {
+    /** Grande bannière de l'accueil (null = uniquement les photos créditées de heroSlides). */
+    heroBanner: { src: string; position: string } | null;
+    /** Identifiants des photos créditées ajoutées au diaporama de l'accueil. */
+    heroSlides: string[];
+    /** Fond des en-têtes de pages (cursus, brochures). */
+    pageBanner: string;
+    /** Dossier des lettres d'admission floutées, au filigrane de la marque (mêmes noms de fichiers). */
+    proofsDir: string;
+    servicesCover: string;
+    services: { orientation: string; bourses: string; dossier: string; candidatures: string };
+  };
+  /** Formes de l'interface : arrondi des cartes et ombre (Tailwind « rounded-brand », « shadow-card »). */
+  ui: { radius: string; cardShadow: string };
   /** Icônes d'application (PWA équipe et espace étudiant), chemins dans public/ (voir iconSet). */
   icons: ReturnType<typeof iconSet>;
   contacts: {
@@ -94,12 +115,15 @@ export interface Brand {
     /** Adresse d'expédition des e-mails automatiques (repli si BREVO_SENDER_EMAIL est vide). */
     senderEmail: string;
     tiktok: string;
+    /** Pseudo TikTok affiché (« @audy50044 »), vide = non affiché. */
+    tiktokHandle: string;
     facebook: string;
     whatsappChannel: string;
     whatsappGroup: string;
     city: string;
   };
-  currency: { primary: "XAF"; secondary: null | "USD"; usdRate: number; usdRound: number };
+  /** Devise secondaire affichée entre parenthèses après les prix FCFA (null = aucune). rate = FCFA pour 1 unité. */
+  currency: { primary: "XAF"; secondary: null | "EUR" | "USD"; rate: number; round: number };
   features: {
     /** Programme partenaires (pages, contrat, espace, kits, /r/CODE). ODY-51 : false pour Audy. */
     partners: boolean;
@@ -107,7 +131,13 @@ export interface Brand {
     liveTracking: boolean;
   };
   /** Rapport PDF : nuances propres au gabarit (en plus de colors.primary / colors.ink). */
-  pdf: { watermarkText: string; footer: string; colors: { tint: Hex; muted: Hex; bgSoft: Hex; border: Hex } };
+  pdf: {
+    /** Gabarit : « odysseo » (bandeau noir, titres rouges numérotés) ou « audy » (bandeau bordeaux, encadré RÉSULTAT, frise). */
+    style: "odysseo" | "audy";
+    watermarkText: string;
+    footer: string;
+    colors: { tint: Hex; muted: Hex; bgSoft: Hex; border: Hex };
+  };
   /**
    * Identité juridique (reçus de paiement). Chemins relatifs à la racine du dépôt.
    * Audy : [À CONFIRMER] (étape B) ; un champ vide n'est pas imprimé.
@@ -156,6 +186,7 @@ export const BRANDS: Record<BrandId, Brand> = {
     colors: {
       primary: "#FF0000",
       primaryDark: "#D60000",
+      primaryOnDark: "#FF0000",
       primaryScale: { 50: "#FFF6F6", 60: "#FFF5F5", 100: "#FFEDED", 150: "#FFE4E4", 200: "#FFD9D9", 250: "#FFD6D6", 900: "#B00000" },
       accent: "#FF0000",
       ink: "#0B0B0D",
@@ -179,20 +210,36 @@ export const BRANDS: Record<BrandId, Brand> = {
       favicon: "/images/logo/favicon-64.png",
     },
     icons: iconSet("/icons"),
+    ui: { radius: "12px", cardShadow: "0 1px 2px rgba(11,11,13,.04), 0 0 0 1px rgba(11,11,13,.05)" },
+    images: {
+      heroBanner: { src: "/images/hero/hero-banner-home.jpg", position: "object-[70%_center] sm:object-right" },
+      heroSlides: ["hero-pekin", "hero-sun-yat-sen"],
+      pageBanner: "/images/hero/hero-banner-home.jpg",
+      proofsDir: "/images/preuves",
+      servicesCover: "/images/services/service-00-cover-nos-services.jpg",
+      services: {
+        orientation: "/images/services/service-01-orientation-evaluation.jpg",
+        bourses: "/images/services/service-02-recherche-bourses.jpg",
+        dossier: "/images/services/service-05-dossier-optimisation.jpg",
+        candidatures: "/images/services/service-04-gestion-candidatures.jpg",
+      },
+    },
     contacts: {
       whatsapp: "8613179468571",
       whatsappDisplay: "+86 131 7946 8571",
       email: "contact.odysseo@gmail.com",
       senderEmail: "no-reply@odysseo-education.com",
       tiktok: "https://www.tiktok.com/@odysseo.cn",
+      tiktokHandle: "@odysseo.cn",
       facebook: "https://www.facebook.com/share/1EUkka21iQ/",
       whatsappChannel: "https://whatsapp.com/channel/0029Vb9Aike1CYoOiBhjgL0M",
       whatsappGroup: "https://chat.whatsapp.com/KiK1e7WXWhG98uE9hpCKaO",
       city: "Zhenjiang",
     },
-    currency: { primary: "XAF", secondary: null, usdRate: 604, usdRound: 10 },
+    currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
     features: { partners: true, liveTracking: false },
     pdf: {
+      style: "odysseo",
       watermarkText: "Odysseo Education",
       footer: "Odysseo Education",
       colors: { tint: "#FDE7E7", muted: "#6B6B75", bgSoft: "#F1F1F3", border: "#DADADF" },
@@ -231,6 +278,8 @@ export const BRANDS: Record<BrandId, Brand> = {
     colors: {
       primary: "#7E2E3B",
       primaryDark: "#5E1F2B",
+      // Le bordeaux manque de contraste sur l'anthracite : l'or prend le relais sur fond sombre.
+      primaryOnDark: "#C4A265",
       primaryScale: { 50: "#FAF3F4", 60: "#FAF3F4", 100: "#F4E8EA", 150: "#EFDDE0", 200: "#E9D3D7", 250: "#E9D3D7", 900: "#5E1F2B" },
       accent: "#C4A265",
       ink: "#2B2325",
@@ -244,7 +293,8 @@ export const BRANDS: Record<BrandId, Brand> = {
       // Charte Audy (ODY-50 §9.1) : pas de vert WhatsApp, boutons en bordeaux.
       whatsapp: { DEFAULT: "#7E2E3B", pale: "#F4E8EA", fonce: "#5E1F2B", sombre: "#5E1F2B" },
     },
-    fonts: { heading: "Playfair Display", body: "Inter" },
+    // Playfair Display : licence SIL OFL (public/brand/audy/fonts/OFL.txt).
+    fonts: { heading: "Playfair Display", body: "Inter", headingSrc: "/brand/audy/fonts/PlayfairDisplay-Bold.ttf" },
     logo: {
       full: "/brand/audy/logo-full.png",
       fullWhite: "/brand/audy/logo-full-white.png",
@@ -255,20 +305,40 @@ export const BRANDS: Record<BrandId, Brand> = {
       favicon: "/brand/audy/favicon-64.png",
     },
     icons: iconSet("/brand/audy/icons"),
+    // Style éditorial : angles plus nets, filet fin au lieu d'une ombre.
+    ui: { radius: "6px", cardShadow: "0 0 0 1px rgba(43,35,37,.10)" },
+    // Photos sous licence libre (Wikimedia Commons), créditées dans content/brands/audy/photos-site.json.
+    images: {
+      heroBanner: null,
+      heroSlides: ["audy-hero-xiamen", "audy-services-cover"],
+      pageBanner: "/brand/audy/photos/hero-xiamen.jpg",
+      // Mêmes lettres qu'Odysseo (accords signés), refaites au filigrane « AUDY CONSULTING » (_ameliorations/preuves).
+      proofsDir: "/brand/audy/preuves",
+      servicesCover: "/brand/audy/photos/services-cover.jpg",
+      services: {
+        orientation: "/brand/audy/photos/service-orientation.jpg",
+        bourses: "/brand/audy/photos/service-bourses.jpg",
+        dossier: "/brand/audy/photos/service-dossier.jpg",
+        candidatures: "/brand/audy/photos/service-candidatures.jpg",
+      },
+    },
     contacts: {
       whatsapp: "8613005158051",
       whatsappDisplay: "+86 130 0515 8051",
       email: "",
       senderEmail: "",
       tiktok: "https://www.tiktok.com/@audy50044",
+      tiktokHandle: "@audy50044",
       facebook: "",
       whatsappChannel: "",
       whatsappGroup: "",
       city: "",
     },
-    currency: { primary: "XAF", secondary: "USD", usdRate: 604, usdRound: 10 },
+    // Euro (décision du 02/12/2026, remplace le dollar de ODY-50 D7) : parité fixe 1 € = 655,957 FCFA.
+    currency: { primary: "XAF", secondary: "EUR", rate: 655.957, round: 10 },
     features: { partners: false, liveTracking: true },
     pdf: {
+      style: "audy",
       watermarkText: "Audy Consulting",
       footer: "Audy Consulting",
       colors: { tint: "#F4E8EA", muted: "#8F8587", bgSoft: "#F8F6F3", border: "#E4DCDD" },

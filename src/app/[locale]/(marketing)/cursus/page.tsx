@@ -9,7 +9,8 @@ import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { publicPageMetadata } from "@/lib/seo";
 import { getSitePhoto } from "@/lib/content/trust";
 import { CURSUS_PHOTO } from "@/components/home/sections";
-import { usdSuffix } from "@/brand/price";
+import { EquivNote } from "@/components/ui/equiv-note";
+import { brand } from "@/brand";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("programs", params.locale);
@@ -24,7 +25,7 @@ export default async function ProgramsIndexPage({ params }: { params: { locale: 
     <div className="relative isolate">
       <BrandWatermark />
       <section className="relative overflow-hidden bg-noir text-white">
-        <Image src="/images/hero/hero-banner-home.jpg" alt="" fill priority className="object-cover object-right opacity-40" />
+        <Image src={brand.images.pageBanner} alt="" fill priority className="object-cover object-right opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/85 to-transparent" />
         <div className="wrap-site relative py-14 sm:py-20">
           <p className="mb-2 text-sm font-extrabold uppercase tracking-wide text-rouge">{t("index.eyebrow")}</p>
@@ -61,7 +62,7 @@ export default async function ProgramsIndexPage({ params }: { params: { locale: 
                 <div className="mt-5 border-t border-bord pt-4">
                   <p className="text-2xl font-extrabold tabular-nums">
                     {formatFcfa(p.price, locale)} <span className="text-sm font-bold">FCFA</span>
-                    {usdSuffix(p.price, locale)}
+                    <EquivNote fcfa={p.price} locale={locale} />
                   </p>
                   <p className="text-xs text-gris">{t("index.from")}</p>
                 </div>

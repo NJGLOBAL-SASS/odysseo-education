@@ -89,8 +89,8 @@ export interface MessageVars {
   nb_offres?: number | null;
   rentree?: string | null;
   premier_versement?: string | null;
-  /** « (≈ 330 USD) » pour une marque qui affiche les dollars (Audy), sinon vide. */
-  premier_versement_usd?: string | null;
+  /** « (≈ 300 €) » pour une marque qui affiche une devise secondaire (Audy : euro), sinon vide. */
+  premier_versement_equiv?: string | null;
   date_validite?: string | null;
   liste_infos?: string | null;
 }
@@ -107,7 +107,7 @@ export function fillTemplate(text: string, v: MessageVars) {
     nb_offres: v.nb_offres ? String(v.nb_offres) : "",
     rentree: v.rentree ?? "",
     premier_versement: v.premier_versement ?? "",
-    premier_versement_usd: v.premier_versement_usd ?? "",
+    premier_versement_equiv: v.premier_versement_equiv ?? "",
     date_validite: v.date_validite ?? "",
     liste_infos: v.liste_infos ?? "",
   };

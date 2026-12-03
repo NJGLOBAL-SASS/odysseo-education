@@ -13,6 +13,7 @@ import { LinkClicksCard } from "@/components/dashboard/link-clicks-card";
 import { ReportStatsCard } from "@/components/dashboard/report/report-stats-card";
 import { ReportBadge } from "@/components/dashboard/report/report-badge";
 import { listInclude, summarize } from "@/lib/report/server";
+import { brand } from "@/brand";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PIPELINE = Object.keys(STATUS_LABELS_FR);
@@ -152,7 +153,7 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
         </Link>
       </div>
 
-      {pendingRequests > 0 && (
+      {brand.features.partners && pendingRequests > 0 && (
         <Link
           href="/dashboard/partenaires?onglet=demandes"
           className="flex items-center gap-3 rounded-brand border border-rouge/25 bg-rouge-50 px-4 py-3 text-sm transition-colors hover:bg-rouge-100"
@@ -274,39 +275,41 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
           </ul>
         </section>
 
-        <Card
-          title={t("topPartners")}
-          action={
-            <Link href="/dashboard/partenaires" className="text-xs font-semibold text-gris hover:text-noir">
-              {tc("manage")}
-            </Link>
-          }
-        >
-          {topPartners.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gris">{t("noPartners")}</p>
-          ) : (
-            <ol className="space-y-3">
-              {topPartners.map((p, i) => (
-                <li key={p.id} className="flex items-center gap-3 text-sm">
-                  <span
-                    className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      i === 0 ? "bg-rouge text-white" : "bg-fond text-gris"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{p.fullName}</span>
-                    <span className="block font-mono text-[11px] text-gris">
-                      {t("partnerFiles", { code: p.referralCode, count: p._count.candidates })}
+        {brand.features.partners && (
+          <Card
+            title={t("topPartners")}
+            action={
+              <Link href="/dashboard/partenaires" className="text-xs font-semibold text-gris hover:text-noir">
+                {tc("manage")}
+              </Link>
+            }
+          >
+            {topPartners.length === 0 ? (
+              <p className="py-6 text-center text-sm text-gris">{t("noPartners")}</p>
+            ) : (
+              <ol className="space-y-3">
+                {topPartners.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-3 text-sm">
+                    <span
+                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        i === 0 ? "bg-rouge text-white" : "bg-fond text-gris"
+                      }`}
+                    >
+                      {i + 1}
                     </span>
-                  </span>
-                  <span className="font-bold tabular-nums">{t("pts", { count: p.pointsBalance })}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{p.fullName}</span>
+                      <span className="block font-mono text-[11px] text-gris">
+                        {t("partnerFiles", { code: p.referralCode, count: p._count.candidates })}
+                      </span>
+                    </span>
+                    <span className="font-bold tabular-nums">{t("pts", { count: p.pointsBalance })}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+        )}
       </div>
     </div>
   );

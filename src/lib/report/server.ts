@@ -17,7 +17,7 @@ import { appendStage, firstNameOf, normalizeHistory, stagePosition, type Stage }
 import { isClosed, isPreSend, reportBadge, reportStatus, type ReportStatus, type SendMode } from "./status";
 import { MAX_REMINDERS, isDueToday, planReminders, postponedDate, reminderMessage, validUntilFrom } from "./reminders";
 import { checkOffers, needsRecheck, nearestDeadline, type SnapshotOffer } from "./offers-check";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 export type Actor = { id?: string | null; name: string };
@@ -402,7 +402,7 @@ export async function remindersDueToday(now = new Date()) {
         nb_offres: doc?.nbOffres ?? null,
         rentree: optionLabel("targetIntake", c.targetIntake) || null,
         premier_versement: doc?.firstInstallment ? new Intl.NumberFormat("fr-FR").format(doc.firstInstallment).replace(/ | /g, " ") : null,
-        premier_versement_usd: doc?.firstInstallment ? usdSuffix(doc.firstInstallment) : null,
+        premier_versement_equiv: doc?.firstInstallment ? equivSuffix(doc.firstInstallment) : null,
       },
     });
     return {

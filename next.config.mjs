@@ -2,12 +2,35 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// Marque du build (src/brand). Audy : pas de programme partenaires (ODY-51 §1,
+// features.partners = false dans src/brand/brands.ts) et logos propres pour les PDF.
+const BRAND = (process.env.NEXT_PUBLIC_BRAND || "odysseo").trim().toLowerCase();
+const PARTNERS_OFF = BRAND === "audy";
+
 const CONTRACT_FILES = [
   "./content/contrats/**/*",
   "./src/assets/fonts/*.ttf",
   "./public/images/logo/logo-full-black-tight.png",
   "./node_modules/pdfkit/js/data/**/*",
+  ...(BRAND === "audy" ? ["./public/brand/audy/*.png"] : []),
 ];
+
+/** Pages et API du programme partenaires, renvoyées en 404 quand il est désactivé. */
+const PARTNER_REWRITES = [
+  "/:locale(fr|en)/partenaires",
+  "/:locale(fr|en)/partenaires/:path*",
+  "/:locale(fr|en)/espace-partenaire",
+  "/:locale(fr|en)/espace-partenaire/:path*",
+  "/:locale(fr|en)/kit/:path*",
+  "/:locale(fr|en)/dashboard/partenaires",
+  "/:locale(fr|en)/dashboard/partenaires/:path*",
+  "/:locale(fr|en)/dashboard/kits",
+  "/:locale(fr|en)/dashboard/kits/:path*",
+].map((source) => ({ source, destination: "/:locale/__route-indisponible-sur-ce-domaine" }));
+const PARTNER_API_REWRITES = ["partners", "partner-applications", "partner-contract", "partner-contracts", "partner-space", "kits", "kit", "referral"].map((p) => ({
+  source: `/api/${p}/:path*`,
+  destination: "/api/__desactive",
+}));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -19,6 +42,24 @@ const nextConfig = {
   // PWA : le service worker et le manifest ne doivent jamais rester en cache
   // navigateur, sinon les mises à jour de l'application n'arrivent pas.
   // Ancienne page Parents (retirée du site public) : les liens déjà partagés mènent à l'accueil.
+  ...(PARTNERS_OFF
+    ? {
+        async rewrites() {
+          return {
+            beforeFiles: [
+              ...PARTNER_REWRITES,
+              ...PARTNER_API_REWRITES,
+              { source: "/api/partners", destination: "/api/__desactive" },
+              { source: "/api/kits", destination: "/api/__desactive" },
+              { source: "/api/partner-applications", destination: "/api/__desactive" },
+              { source: "/r/:code", destination: "/fr/__route-indisponible-sur-ce-domaine" },
+            ],
+            afterFiles: [],
+            fallback: [],
+          };
+        },
+      }
+    : {}),
   async redirects() {
     return [
       { source: "/:locale(fr|en)/parents", destination: "/:locale", permanent: false },

@@ -18,6 +18,8 @@ const LINKS = [
   { href: "/partenaires", key: "partners" },
   { href: "/faq", key: "faq" },
 ] as const;
+// ODY-51 : pas de programme partenaires pour certaines marques (Audy).
+const VISIBLE_LINKS = LINKS.filter((l) => brand.features.partners || l.href !== "/partenaires");
 
 /**
  * Menu du site public sur mobile (< md) : bouton burger qui ouvre un panneau
@@ -91,7 +93,7 @@ export function MobileNav() {
 
           <nav className="wrap-site flex-1 overflow-y-auto py-4">
             <ul className="divide-y divide-white/10">
-              {LINKS.map(({ href, key }) => (
+              {VISIBLE_LINKS.map(({ href, key }) => (
                 <li key={href}>
                   <Link
                     href={href}

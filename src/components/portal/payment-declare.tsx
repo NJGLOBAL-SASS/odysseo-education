@@ -7,7 +7,7 @@ import { upload } from "@vercel/blob/client";
 import { Camera, CheckCircle2, Clock3, Download, Paperclip, Plus, XCircle } from "lucide-react";
 
 import { METHOD_LABELS, PAYMENT_METHODS, PAYMENT_OFFICE, PROOF_MAX_MB, type PaymentMethod } from "@/lib/payments/rules";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 export type PortalPaymentItem = {
   id: string;
@@ -131,7 +131,7 @@ export function PaymentDeclare({ code, steps, payments }: { code: string; steps:
               <select className={field} value={stepIndex ?? ""} onChange={(e) => chooseStep(e.target.value)}>
                 {steps.map((s) => (
                   <option key={s.index} value={s.index}>
-                    {s.label} · {nf.format(s.amount)} FCFA{usdSuffix(s.amount, locale)}
+                    {s.label} · {nf.format(s.amount)} FCFA{equivSuffix(s.amount, locale)}
                   </option>
                 ))}
                 <option value="">{t("declare.otherStep")}</option>
@@ -203,7 +203,7 @@ export function PaymentDeclare({ code, steps, payments }: { code: string; steps:
               <li key={p.id} className="flex flex-col gap-1 p-3 text-[14px]">
                 <div className="flex items-start justify-between gap-3">
                   <span>
-                    <b className="whitespace-nowrap">{nf.format(p.amount)} FCFA{usdSuffix(p.amount, locale)}</b>
+                    <b className="whitespace-nowrap">{nf.format(p.amount)} FCFA{equivSuffix(p.amount, locale)}</b>
                     <span className="block text-[13px] text-gris">
                       {[p.stepLabel, METHOD_LABELS[p.method as PaymentMethod]?.[locale], dateFmt.format(new Date(p.paidOn))].filter(Boolean).join(" · ")}
                     </span>

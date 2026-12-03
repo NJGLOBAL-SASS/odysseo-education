@@ -7,7 +7,7 @@
  */
 import { formatFcfa } from "@/lib/pricing/tarifs";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 export interface MessageOffer {
   ref: string;
@@ -95,7 +95,7 @@ export function reportWhatsAppMessage(i: ReportMessageInput) {
   const price =
     i.firstInstallment == null
       ? ["Votre devis personnalisé suit dans un prochain message."]
-      : [`Pour lancer votre dossier : ouverture de ${formatFcfa(i.firstInstallment)} FCFA${usdSuffix(i.firstInstallment)}. Vous ne réglez la totalité qu'une fois votre visa obtenu.`];
+      : [`Pour lancer votre dossier : ouverture de ${formatFcfa(i.firstInstallment)} FCFA${equivSuffix(i.firstInstallment)}. Vous ne réglez la totalité qu'une fois votre visa obtenu.`];
   const dates = [
     deadline ? `⏳ Première date limite : ${frDate(deadline)}.` : "",
     i.expiresAt ? `Rapport valable jusqu'au ${frDate(i.expiresAt)}.` : "",
@@ -120,7 +120,7 @@ export function reportWhatsAppMessage(i: ReportMessageInput) {
 
 export function spaceOpeningMessage(prenom: string, code: string, montant: number, lien: string) {
   return [
-    `Merci ${prenom} ! Votre versement de ${formatFcfa(montant)} FCFA${usdSuffix(montant)} est bien reçu ✅`,
+    `Merci ${prenom} ! Votre versement de ${formatFcfa(montant)} FCFA${equivSuffix(montant)} est bien reçu ✅`,
     `Votre dossier ${code} est ouvert. Suivez chaque étape et déposez vos documents ici : ${lien}`,
     "(Pour la première connexion, on vous demandera les 4 derniers chiffres de votre numéro WhatsApp.)",
     `L'équipe ${brand.shortName}`,

@@ -40,7 +40,7 @@ export default async function BrochurePrintPage({ params }: { params: { locale: 
       <section data-cover className="brochure-bleed relative mb-7 overflow-hidden bg-noir !px-0 text-white">
         {/* Seul le portrait (à droite de l'image) est gardé : le grand logo en filigrane gênait la lecture. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/hero/hero-banner-home.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover object-right" />
+        <img src={brand.images.pageBanner} alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover object-right" />
         <div className="absolute inset-y-0 left-[47%] w-[31%] bg-gradient-to-r from-noir from-60% to-transparent" />
         <div className="brochure-gutter relative pb-5 pt-[10mm]">
           {/* eslint-disable-next-line @next/next/no-img-element */}

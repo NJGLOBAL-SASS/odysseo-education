@@ -64,16 +64,20 @@ export async function Footer() {
                   {tNav("apply")}
                 </Link>
               </li>
-              <li>
-                <Link href="/partenaires" className="text-texte hover:text-rouge">
-                  {tNav("partners")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/espace-partenaire" className="text-texte hover:text-rouge">
-                  {tNav("partnerSpace")}
-                </Link>
-              </li>
+              {brand.features.partners && (
+                <>
+                  <li>
+                    <Link href="/partenaires" className="text-texte hover:text-rouge">
+                      {tNav("partners")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/espace-partenaire" className="text-texte hover:text-rouge">
+                      {tNav("partnerSpace")}
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/faq" className="text-texte hover:text-rouge">
                   {tNav("faq")}

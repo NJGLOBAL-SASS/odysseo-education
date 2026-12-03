@@ -6,13 +6,21 @@ import { CookieConsentBanner } from "@/components/cookies/cookie-consent-banner"
 import { SiteTracking } from "@/components/tracking/site-tracking";
 import { FloatingWhatsapp } from "@/components/trust/floating-whatsapp";
 import { floatingWhatsappNumber } from "@/lib/content/trust";
+import { brand } from "@/brand";
+import { AudyHeader } from "@/components/audy/header";
+import { AudyFooter } from "@/components/audy/footer";
+import { RevealObserver } from "@/components/audy/reveal";
+
+/** Marque « portail » (Audy) : en-tête, pied de page et animations propres (structure distincte d'Odysseo). */
+const PORTAIL = brand.homeVariant === "portail";
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      {PORTAIL ? <AudyHeader /> : <Header />}
       <main className="flex-1">{children}</main>
-      <Footer />
+      {PORTAIL ? <AudyFooter /> : <Footer />}
+      {PORTAIL && <RevealObserver />}
       <CookieConsentBanner />
       <SiteTracking />
       <FloatingWhatsapp number={floatingWhatsappNumber()} />

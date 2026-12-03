@@ -61,7 +61,8 @@ export const FIXTURE_REPORT: ReportContent = {
       title: "Votre dossier : nous faisons le plus gros",
       provide: ["**Passeport** : à demander dès maintenant", "Diplôme et relevés du bac", "Acte de naissance", "Photo 4×4 fond blanc"],
       weDo: ["Lettres de recommandation, grâce à notre réseau d'enseignants", "Lettre de motivation et plan d'études", "Niveau d'anglais exigé par l'université", "Traduction en anglais", "Suivi auprès des 3 universités"],
-      meet: "**Rencontrons-nous :** vous êtes à Douala, venez nous rencontrer à notre bureau (quartier Mboppi). Prenez rendez-vous sur WhatsApp.",
+      // Bureau de Douala : seulement pour une marque qui en a un (Odysseo).
+      meet: brand.legal.office ? "**Rencontrons-nous :** vous êtes à Douala, venez nous rencontrer à notre bureau (quartier Mboppi). Prenez rendez-vous sur WhatsApp." : undefined,
     },
     {
       kind: "calendar",

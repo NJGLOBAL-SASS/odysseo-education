@@ -19,6 +19,7 @@ import { candidateColumns, type CandidateExportRow } from "@/lib/export/columns"
 import { optionLabel, optionEntries } from "@/lib/intake-labels";
 import { CASES } from "@/lib/report/status";
 import type { ReportSummary } from "@/lib/report/server";
+import { brand } from "@/brand";
 
 type Row = CandidateExportRow & {
   partner?: { referralCode: string; fullName?: string } | null;
@@ -181,7 +182,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
               </select>
               <select value={source} onChange={(e) => setSource(e.target.value as typeof source)} className="field-input !min-h-[42px] text-sm lg:w-40">
                 <option value="">{t("allSources")}</option>
-                <option value="partner">{t("viaPartner")}</option>
+                {brand.features.partners && <option value="partner">{t("viaPartner")}</option>}
                 <option value="direct">{t("direct")}</option>
               </select>
             </div>

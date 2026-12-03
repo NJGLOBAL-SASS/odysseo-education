@@ -1,7 +1,8 @@
 /**
  * Affichage des prix (ODY-50 §2.4, D7). Les montants sont toujours en FCFA (tarifs.json) ;
- * une marque avec currency.secondary = "USD" (Audy) ajoute l'équivalent en dollars :
- *   2 900 000 FCFA (≈ 4 800 USD)   — 1 USD = usdRate FCFA, arrondi à usdRound.
+ * une marque avec currency.secondary (Audy : « EUR », décision du fondateur du 02/12/2026,
+ * l'euro étant stable et le FCFA arrimé à l'euro) ajoute l'équivalent :
+ *   2 900 000 FCFA (≈ 4 420 €)   — 1 € = 655,957 FCFA (parité fixe), arrondi à `round`.
  * Odysseo (secondary = null) : rien n'est ajouté, l'affichage ne change pas.
  */
 import { brand as activeBrand, type Brand } from "./index";
@@ -14,20 +15,38 @@ export function formatMontant(n: number, locale: Locale = "fr") {
   return Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g, " ");
 }
 
-/** Équivalent en dollars arrondi (null si la marque n'affiche pas de dollars). */
-export function montantUsd(fcfa: number, b: Brand = activeBrand): number | null {
-  const { secondary, usdRate, usdRound } = b.currency;
-  if (secondary !== "USD" || !usdRate) return null;
-  return Math.round(fcfa / usdRate / usdRound) * usdRound;
+/** Équivalent arrondi dans la devise secondaire (null si la marque n'en affiche pas). */
+export function montantEquivalent(fcfa: number, b: Brand = activeBrand): number | null {
+  const { secondary, rate, round } = b.currency;
+  if (!secondary || !rate) return null;
+  return Math.round(fcfa / rate / round) * round;
 }
 
-/** « (≈ 4 800 USD) » précédé d'une espace, ou "" pour une marque sans dollars. */
-export function usdSuffix(fcfa: number, locale: Locale = "fr", b: Brand = activeBrand) {
-  const usd = montantUsd(fcfa, b);
-  return usd == null ? "" : ` (≈ ${formatMontant(usd, locale)} USD)`;
+/** « 4 420 € » (fr) / « €4,420 » (en) ; « 4 800 USD » pour le dollar. */
+function formatDevise(n: number, code: "EUR" | "USD", locale: Locale) {
+  if (code === "EUR") return locale === "en" ? `€${formatMontant(n, "en")}` : `${formatMontant(n, "fr")} €`;
+  return `${formatMontant(n, locale)} USD`;
 }
 
-/** « 2 900 000 FCFA » ou, chez Audy, « 2 900 000 FCFA (≈ 4 800 USD) ». */
+/** « (≈ 4 420 €) » précédé d'une espace, ou "" pour une marque sans devise secondaire. */
+export function equivSuffix(fcfa: number, locale: Locale = "fr", b: Brand = activeBrand) {
+  const v = montantEquivalent(fcfa, b);
+  return v == null || !b.currency.secondary ? "" : ` (≈ ${formatDevise(v, b.currency.secondary, locale)})`;
+}
+
+/**
+ * Ajoute l'équivalent après chaque montant « 2 900 000 FCFA » d'un texte (rapport PDF).
+ * Le gras **…** éventuel est conservé. Sans devise secondaire : texte inchangé.
+ */
+export function addEquivToText(text: string, b: Brand = activeBrand) {
+  if (!b.currency.secondary) return text;
+  return text.replace(/(\d{1,3}(?:[   ]\d{3})+|\d+)[  ]FCFA(\*\*)?(?! \(≈)/g, (m, n: string) => {
+    const fcfa = Number(n.replace(/\D/g, ""));
+    return fcfa ? `${m}${equivSuffix(fcfa, "fr", b)}` : m;
+  });
+}
+
+/** « 2 900 000 FCFA » ou, chez Audy, « 2 900 000 FCFA (≈ 4 420 €) ». */
 export function formatPrix(fcfa: number, locale: Locale = "fr", b: Brand = activeBrand) {
-  return `${formatMontant(fcfa, locale)} FCFA${usdSuffix(fcfa, locale, b)}`;
+  return `${formatMontant(fcfa, locale)} FCFA${equivSuffix(fcfa, locale, b)}`;
 }

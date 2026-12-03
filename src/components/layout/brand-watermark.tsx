@@ -16,7 +16,7 @@ export function BrandWatermark() {
         }}
       />
       {/* Fondu : le motif s'efface derrière la carte du formulaire pour ne pas gêner la lecture. */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_42%,#F4F4F6_35%,rgba(244,244,246,0.55)_70%,transparent_100%)]" />
+      <div className="brand-fade absolute inset-0" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={brand.logo.watermark}

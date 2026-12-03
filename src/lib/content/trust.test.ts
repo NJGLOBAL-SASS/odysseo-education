@@ -26,7 +26,7 @@ const MAX_IMAGE_BYTES = 150 * 1024;
 
 test("chaque image publiée existe dans public/ et pèse 150 Ko maximum", () => {
   for (const src of publishedImagePaths()) {
-    assert.ok(src.startsWith("/images/"), `chemin attendu sous /images/ : ${src}`);
+    assert.ok(/^\/(images|brand\/[a-z]+)\//.test(src), `chemin attendu sous /images/ ou /brand/<marque>/ : ${src}`);
     const file = path.join(process.cwd(), "public", src);
     assert.ok(existsSync(file), `image introuvable : public${src}`);
     const size = statSync(file).size;

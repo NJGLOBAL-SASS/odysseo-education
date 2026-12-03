@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 const ROOT = process.cwd();
 const FONT_REGULAR = path.join(ROOT, "src/assets/fonts/Inter-Regular.ttf");
@@ -86,7 +86,7 @@ export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
   y = doc.y + 18;
   doc.roundedRect(left, y, width, 64, 8).fillColor(FOND).fill();
   doc.font("R").fontSize(9).fillColor(GRIS).text("Montant reçu", left + 18, y + 14);
-  doc.font("B").fontSize(24).fillColor(NOIR).text(`${fcfa(r.amount)} FCFA${usdSuffix(r.amount)}`, left + 18, y + 28);
+  doc.font("B").fontSize(24).fillColor(NOIR).text(`${fcfa(r.amount)} FCFA${equivSuffix(r.amount)}`, left + 18, y + 28);
   doc.font("B").fontSize(9).fillColor(brand.colors.success).text("PAIEMENT CONFIRMÉ", left, y + 26, { width: width - 18, align: "right" });
 
   // Détails
@@ -97,8 +97,8 @@ export function renderReceiptPdf(r: ReceiptInput): Promise<Buffer> {
     ["Date du paiement", r.paidOn],
     ...(r.totalDue != null && r.totalPaid != null
       ? ([
-          ["Total réglé à ce jour", `${fcfa(r.totalPaid)} FCFA sur ${fcfa(r.totalDue)} FCFA${usdSuffix(r.totalDue)}`],
-          ["Reste à régler", `${fcfa(Math.max(0, r.totalDue - r.totalPaid))} FCFA${usdSuffix(Math.max(0, r.totalDue - r.totalPaid))}`],
+          ["Total réglé à ce jour", `${fcfa(r.totalPaid)} FCFA sur ${fcfa(r.totalDue)} FCFA${equivSuffix(r.totalDue)}`],
+          ["Reste à régler", `${fcfa(Math.max(0, r.totalDue - r.totalPaid))} FCFA${equivSuffix(Math.max(0, r.totalDue - r.totalPaid))}`],
         ] as [string, string][])
       : []),
   ];

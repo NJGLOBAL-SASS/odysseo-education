@@ -14,6 +14,17 @@ import chiffresJson from "../../../content/chiffres.json";
 import universitesJson from "../../../content/universites.json";
 import photosSiteJson from "../../../content/photos-site.json";
 import videosJson from "../../../content/videos.json";
+import audyPhotosJson from "../../../content/brands/audy/photos-site.json";
+import { brand } from "@/brand";
+
+/**
+ * Contenus propres à une marque (content/brands/<id>/) : remplacent (preuves) ou complètent
+ * (photos) les fichiers communs. Audy reprend les mêmes preuves qu'Odysseo (accords signés). Odysseo : aucun fichier propre, contenus communs inchangés.
+ */
+const BRAND_CONTENT: Partial<Record<typeof brand.id, { preuves?: unknown; photos?: unknown }>> = {
+  audy: { photos: audyPhotosJson },
+};
+const OWN = BRAND_CONTENT[brand.id] ?? {};
 
 import type { Locale, ProgramSlug } from "@/lib/programs";
 
@@ -61,7 +72,11 @@ export type Advisor = {
 };
 
 const RAW_TESTIMONIALS = (temoignagesJson as { temoignages: Testimonial[] }).temoignages;
-const RAW_PROOFS = (preuvesJson as { preuves: ProofDocument[] }).preuves;
+// Image de chaque lettre prise dans le dossier de la marque (filigrane propre à la marque).
+const RAW_PROOFS = ((OWN.preuves ?? preuvesJson) as { preuves: ProofDocument[] }).preuves.map((p) => ({
+  ...p,
+  image: p.image?.replace(/^\/images\/preuves\//, `${brand.images.proofsDir}/`),
+}));
 const RAW_ADVISORS = (conseillersJson as { conseillers: Advisor[] }).conseillers;
 
 export type Stat = {
@@ -200,7 +215,10 @@ export type SitePhoto = {
   licence_url?: string | null;
   source: string;
 };
-const RAW_SITE_PHOTOS = (photosSiteJson as { photos: SitePhoto[] }).photos;
+const RAW_SITE_PHOTOS = [
+  ...(photosSiteJson as { photos: SitePhoto[] }).photos,
+  ...((OWN.photos as { photos: SitePhoto[] } | undefined)?.photos ?? []),
+];
 
 /** Photos du site (bannière, cursus) : uniquement celles dont la licence et la source sont connues. */
 export function getSitePhotos(): SitePhoto[] {

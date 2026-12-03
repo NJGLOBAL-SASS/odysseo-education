@@ -19,6 +19,9 @@ const NAV: { href: string; icon: typeof Users; key: string; count?: keyof Dashbo
   { href: "/dashboard/parametres", icon: Settings, key: "settings" },
 ];
 
+/** Pages masquées quand la marque n'a pas de programme partenaires (ODY-51). */
+const PARTNER_PAGES = ["/dashboard/partenaires", "/dashboard/kits"];
+
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations("dashboard.nav");
   const tRoot = useTranslations("dashboard");
@@ -65,7 +68,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         </p>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
-          {NAV.map((item) => {
+          {NAV.filter((item) => brand.features.partners || !PARTNER_PAGES.includes(item.href)).map((item) => {
             const active = isActive(item.href);
             const count = item.count ? counts[item.count] : 0;
             return (

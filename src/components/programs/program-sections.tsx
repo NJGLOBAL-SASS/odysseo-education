@@ -5,7 +5,7 @@ import { Check, Plane, Car, Landmark, BedDouble, ArrowRight } from "lucide-react
 import { formatFcfa, ENGLISH_TEST_OPTION_PRICE, VISA_ADMISSION_REFUND_RATE, type Locale, type Program } from "@/lib/programs";
 import { cn } from "@/lib/utils";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -480,7 +480,7 @@ export async function PriceSection({
           </div>
           <div className="text-center sm:w-32 sm:border-l sm:border-rouge">
             <b className="block text-2xl text-rouge">{formatFcfa(ENGLISH_TEST_OPTION_PRICE, locale)}</b>
-            <span className="text-sm">FCFA{usdSuffix(ENGLISH_TEST_OPTION_PRICE, locale)}</span>
+            <span className="text-sm">FCFA{equivSuffix(ENGLISH_TEST_OPTION_PRICE, locale)}</span>
           </div>
         </div>
       )}
@@ -535,7 +535,7 @@ export async function PaymentSection({ program, locale }: { program: Program; lo
 async function VisaRefundSection({ program, locale }: { program: Program; locale: Locale }) {
   const t = await getTranslations("programs.refund.visa");
   const [, launch, admission, afterVisa] = program.payments;
-  const fcfa = (n: number) => `${formatFcfa(n, locale)} FCFA${usdSuffix(n, locale)}`;
+  const fcfa = (n: number) => `${formatFcfa(n, locale)} FCFA${equivSuffix(n, locale)}`;
   const rows: { situation: string; outcome: ReactNode; tone: "ok" | "neutral" | "info" }[] = [
     { situation: t("noAdmission"), outcome: t.rich("noAdmissionOutcome", { b, amount: fcfa(launch!.amount) }), tone: "ok" },
     {

@@ -35,7 +35,7 @@ body {
     @apply btn w-full bg-noir text-white;
   }
   .btn-wa {
-    @apply btn w-full bg-[#1FAF55] text-white;
+    @apply btn w-full bg-wa text-white;
   }
   .field-input {
     @apply min-h-[46px] w-full rounded-[10px] border-[1.5px] border-bord bg-white px-3 py-2 text-base text-texte placeholder:text-gris focus:border-noir focus:outline-none focus:ring-[3px] focus:ring-noir/10;

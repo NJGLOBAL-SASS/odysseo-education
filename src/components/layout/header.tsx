@@ -33,9 +33,11 @@ export async function Header() {
           <Link href="/services" className="hover:text-white">
             {t("services")}
           </Link>
-          <Link href="/partenaires" className="hover:text-white">
-            {t("partners")}
-          </Link>
+          {brand.features.partners && (
+            <Link href="/partenaires" className="hover:text-white">
+              {t("partners")}
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-4">

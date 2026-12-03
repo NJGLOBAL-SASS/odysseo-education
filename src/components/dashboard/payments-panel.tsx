@@ -7,7 +7,7 @@ import { CheckCircle2, Download, Eye, Mail, MessageCircle, Plus, XCircle } from 
 
 import { METHOD_LABELS, PAYMENT_METHODS, type PaymentMethod, whatsappLink } from "@/lib/payments/rules";
 import { brand } from "@/brand";
-import { usdSuffix } from "@/brand/price";
+import { equivSuffix } from "@/brand/price";
 
 type Payment = {
   id: string;
@@ -77,7 +77,7 @@ export function PaymentsPanel({ candidateId, code, whatsapp, firstName, spaceUrl
   };
 
   const waText = (p: Payment) =>
-    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA${usdSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
+    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
 
   if (!data) return <div className="skeleton h-24 rounded-brand" />;
   const pending = data.payments.filter((p) => p.status === "en_verification");
