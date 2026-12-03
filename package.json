@@ -14,6 +14,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "audy:db": "tsx --tsconfig tsconfig.json scripts/audy-db.ts",
     "db:studio": "prisma studio",
     "brochures": "tsx scripts/generate-brochures.ts",
     "telegram:chat-id": "node scripts/telegram-chat-id.mjs",
