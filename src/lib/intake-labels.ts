@@ -1,4 +1,7 @@
 import { en, fr } from "@/i18n/branded-messages";
+import { brand } from "@/brand";
+import { liveTexts } from "@/brand/audy/live-texts";
+import { DISCOVERY_OPTIONS, type DiscoveryOption } from "@/lib/live/sources";
 
 /**
  * Le formulaire enregistre des valeurs techniques ("self", "guardian", "master"...).
@@ -35,6 +38,10 @@ function fieldsFor(locale: string): Fields {
 /** Libellé lisible d'une valeur du formulaire ; renvoie la valeur brute si inconnue. */
 export function optionLabel(field: LabelledField, value: string | null | undefined, locale = "fr") {
   if (!value) return "";
+  // ODY-51 §2.3 : réponses de la question « Comment avez-vous connu… » des marques qui suivent leurs lives.
+  if (field === "discoverySource" && brand.features.liveTracking && (DISCOVERY_OPTIONS as readonly string[]).includes(value)) {
+    return liveTexts(locale).form.options[value as DiscoveryOption];
+  }
   const options = OPTION_GROUPS[field](fieldsFor(locale)) as Record<string, string>;
   return options[value] ?? value;
 }

@@ -11,6 +11,8 @@ import {
   parseDecimal,
 } from "@/lib/qualification";
 import type { IntakeDraft, StepErrors } from "./types";
+import { brand } from "@/brand";
+import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -114,9 +116,15 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
   }
 
   if (step === 3) {
-    req(data.referred.length > 0, "referred");
-    if (data.referred === "yes") {
-      req(data.partnerDeclared.trim().length > 0, "partnerDeclared");
+    if (brand.features.partners) {
+      req(data.referred.length > 0, "referred");
+      if (data.referred === "yes") {
+        req(data.partnerDeclared.trim().length > 0, "partnerDeclared");
+      }
+    }
+    // ODY-51 §2.3 : « Comment avez-vous connu… » obligatoire pour une marque qui suit ses lives.
+    if (brand.features.liveTracking) {
+      req((DISCOVERY_OPTIONS as readonly string[]).includes(data.discoverySource), "discoverySource");
     }
     if (!data.consentGiven) errors.consentGiven = m.consent;
   }

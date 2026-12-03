@@ -339,6 +339,12 @@ model Candidate {
   firstVisitAt     DateTime?
   marketingConsent Boolean   @default(false) // consentement cookies « marketing » au moment de l'envoi
 
+  // ODY-51 §2 (Audy) : provenance du lien utilisé (cookie 30 jours posé par /live, /v, /wa, /liens?src=)
+  // et rattachement au live TikTok en cours (ou terminé depuis moins de 3 h) à la réception du dossier.
+  source        String? // tiktok_live | tiktok_bio | tiktok_video | whatsapp | direct
+  liveSessionId String?
+  liveSession   LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+
   // Moteur « Vos 3 offres » (PACK-02) : offres proposées à l'envoi, références anonymes.
   recommendations Json? // [{ ref: "MA-26", role: "ambitieuse" | "cible" | "securite" }] (recommandations)
   matchingVersion String? // version du catalogue, ex. 2027.09-v2 (moteur_version)
@@ -370,7 +376,30 @@ model Candidate {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([liveSessionId])
   @@map("candidates")
+}
+
+// ============================================================
+// LIVES TIKTOK (ODY-51 §2.2, Audy)
+// ============================================================
+
+/// Un live TikTok démarré depuis le dashboard (« Démarrer le live » / « Terminer le live »).
+/// Les dossiers reçus pendant le live et jusqu'à 3 h après y sont rattachés.
+model LiveSession {
+  id            String    @id @default(cuid())
+  title         String?   @db.VarChar(80) // ex. « Live bourses Licence 03/12 »
+  startedAt     DateTime  @default(now())
+  endedAt       DateTime?
+  startedByName String?
+  endedByName   String?
+
+  candidates Candidate[]
+
+  createdAt DateTime @default(now())
+
+  @@index([startedAt])
+  @@map("live_sessions")
 }
 
 // ============================================================

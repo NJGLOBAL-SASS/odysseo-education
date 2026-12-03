@@ -24,6 +24,8 @@ import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
 import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue";
 import { brand } from "@/brand";
+import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
+import { attachableLiveId } from "@/lib/live/server";
 
 export async function POST(req: NextRequest) {
   const raw = await req.json();
@@ -45,6 +47,14 @@ export async function POST(req: NextRequest) {
   if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIdx) && !d.degreeField?.trim()) {
     return NextResponse.json(
       { error: "Données invalides.", issues: { fieldErrors: { degreeField: ["required"] } } },
+      { status: 400 }
+    );
+  }
+
+  // ODY-51 §2.3 : « Comment avez-vous connu… » obligatoire pour une marque qui suit ses lives.
+  if (brand.features.liveTracking && !(DISCOVERY_OPTIONS as readonly string[]).includes(d.discoverySource ?? "")) {
+    return NextResponse.json(
+      { error: "Données invalides.", issues: { fieldErrors: { discoverySource: ["required"] } } },
       { status: 400 }
     );
   }
@@ -106,6 +116,17 @@ export async function POST(req: NextRequest) {
     d.locale,
   );
 
+  // ODY-51 §2.1-2.2 : dernier lien suivi (cookie de 30 jours) et live en cours ou terminé depuis moins de 3 h.
+  const liveTracking = brand.features.liveTracking
+    ? {
+        source: parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? "direct",
+        liveSessionId: await attachableLiveId().catch((err) => {
+          console.error("[live] rattachement impossible :", err);
+          return null;
+        }),
+      }
+    : {};
+
   const candidate = await prisma.candidate.create({
     data: {
       code: generateCandidateCode(),
@@ -162,6 +183,7 @@ export async function POST(req: NextRequest) {
       // Recommandations (PACK-02) : références et rôles seulement ([] pour Langue / Licence).
       recommendations: matching.stored.map(({ ref, role }) => ({ ref, role })),
       matchingVersion: MOTEUR_VERSION,
+      ...liveTracking,
     },
   });
 
@@ -230,6 +252,8 @@ export async function GET(req: NextRequest) {
     take: 500,
     include: {
       partner: { select: { fullName: true, referralCode: true } },
+      // ODY-51 §2.5 : nom du live auquel le dossier est rattaché (colonne « Source »).
+      ...(brand.features.liveTracking && { liveSession: { select: { title: true } } }),
       // Messages de l'espace étudiant non lus par l'équipe (pastille dans la liste).
       _count: {
         select: {

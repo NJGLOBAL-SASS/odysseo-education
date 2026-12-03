@@ -14,6 +14,8 @@ import { ReportStatsCard } from "@/components/dashboard/report/report-stats-card
 import { ReportBadge } from "@/components/dashboard/report/report-badge";
 import { listInclude, summarize } from "@/lib/report/server";
 import { brand } from "@/brand";
+import { LiveControl } from "@/components/dashboard/live-control";
+import { currentLive } from "@/lib/live/server";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PIPELINE = Object.keys(STATUS_LABELS_FR);
@@ -117,6 +119,9 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
     prisma.partnerApplication.count({ where: { status: "PENDING" } }),
   ]);
 
+  // ODY-51 §2.2 : live TikTok en cours (marque qui suit ses lives).
+  const live = brand.features.liveTracking ? await currentLive() : null;
+
   const statusCount = new Map(byStatus.map((s) => [s.status as string, s._count]));
   const qualified = QUALIFIED.reduce((sum, s) => sum + (statusCount.get(s) ?? 0), 0);
   const admitted = (statusCount.get("ADMIS") ?? 0) + (statusCount.get("VISA_EN_COURS") ?? 0);
@@ -152,6 +157,13 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
           {t("viewCandidates")} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
+
+      {brand.features.liveTracking && (
+        <LiveControl
+          locale={locale}
+          initial={live ? { id: live.id, title: live.title, startedAt: live.startedAt.toISOString(), received: live.received } : null}
+        />
+      )}
 
       {brand.features.partners && pendingRequests > 0 && (
         <Link

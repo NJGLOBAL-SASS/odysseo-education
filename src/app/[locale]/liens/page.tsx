@@ -5,6 +5,7 @@ import { setRequestLocale } from "next-intl/server";
 import { LinkButtons, type LinkItem } from "@/components/links/link-buttons";
 import { buildPageMetadata, toLocale } from "@/lib/seo";
 import { brand } from "@/brand";
+import { WaSourceTag } from "@/components/tracking/wa-source-tag";
 
 /**
  * /liens — lien unique des bios TikTok et Facebook (v0.14.0).
@@ -96,6 +97,8 @@ export default function LiensPage({ params }: { params: { locale: string } }) {
           <p className="mt-2 text-xs">© {brand.name}</p>
         </footer>
       </main>
+      {/* ODY-51 §2.4 : étiquette de provenance des messages WhatsApp (bio TikTok → « je viens de TIKTOK »). */}
+      {brand.features.liveTracking && <WaSourceTag />}
     </div>
   );
 }

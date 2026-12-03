@@ -20,12 +20,20 @@ import { optionLabel, optionEntries } from "@/lib/intake-labels";
 import { CASES } from "@/lib/report/status";
 import type { ReportSummary } from "@/lib/report/server";
 import { brand } from "@/brand";
+import { liveTexts } from "@/brand/audy/live-texts";
+import { SOURCES, type Source } from "@/lib/live/sources";
 
 type Row = CandidateExportRow & {
   partner?: { referralCode: string; fullName?: string } | null;
   _count?: { portalMessages?: number; checklistItems?: number };
   report?: ReportSummary;
+  /** ODY-51 §2 : provenance et live (marque qui suit ses lives). */
+  source?: string | null;
+  liveSession?: { title: string | null } | null;
 };
+
+/** Source enregistrée (dossiers antérieurs au suivi : « direct »). */
+const sourceOf = (c: Row): Source => ((SOURCES as readonly string[]).includes(c.source ?? "") ? (c.source as Source) : "direct");
 
 const FILTERS = ["envoyer", "relancer", "nonlus", "reverifier", "tous"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -61,7 +69,8 @@ export function CandidatesPanel({ locale }: { locale: string }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [level, setLevel] = useState("");
-  const [source, setSource] = useState<"" | "partner" | "direct">("");
+  const [source, setSource] = useState("");
+  const lt = liveTexts(locale);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
   const [now] = useState(() => Date.now());
@@ -75,10 +84,14 @@ export function CandidatesPanel({ locale }: { locale: string }) {
       if (!matches(activeFilter, c.report)) return false;
       if (status && c.status !== status) return false;
       if (level && c.targetLevel !== level) return false;
-      if (source === "partner" && !c.partnerId) return false;
-      if (source === "direct" && c.partnerId) return false;
+      if (brand.features.liveTracking) {
+        if (source && sourceOf(c) !== source) return false;
+      } else {
+        if (source === "partner" && !c.partnerId) return false;
+        if (source === "direct" && c.partnerId) return false;
+      }
       if (!needle) return true;
-      return [c.fullName, c.code, c.city, c.country, c.whatsapp, c.email, c.partner?.referralCode]
+      return [c.fullName, c.code, c.city, c.country, c.whatsapp, c.email, c.partner?.referralCode, c.liveSession?.title]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(needle));
     });
@@ -180,10 +193,20 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                   </option>
                 ))}
               </select>
-              <select value={source} onChange={(e) => setSource(e.target.value as typeof source)} className="field-input !min-h-[42px] text-sm lg:w-40">
+              <select value={source} onChange={(e) => setSource(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-40">
                 <option value="">{t("allSources")}</option>
-                {brand.features.partners && <option value="partner">{t("viaPartner")}</option>}
-                <option value="direct">{t("direct")}</option>
+                {brand.features.liveTracking ? (
+                  SOURCES.map((s) => (
+                    <option key={s} value={s}>
+                      {lt.sources[s]}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    {brand.features.partners && <option value="partner">{t("viaPartner")}</option>}
+                    <option value="direct">{t("direct")}</option>
+                  </>
+                )}
               </select>
             </div>
             {hasFilters && (
@@ -247,6 +270,12 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                       </div>
                       <p className="text-xs text-gris">
                         <span className="font-mono">{c.code}</span> · {optionLabel("targetLevel", c.targetLevel, locale)} · {c.country}
+                        {brand.features.liveTracking && (
+                          <>
+                            {" · "}
+                            {c.liveSession ? lt.column.live(c.liveSession.title || lt.lives.untitled) : lt.sources[sourceOf(c)]}
+                          </>
+                        )}
                       </p>
                       <div className="mt-2">{badge(c)}</div>
                       {pipeline(c)}
@@ -297,7 +326,14 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                         </td>
                         <td className="px-4 py-3">{optionLabel("targetLevel", c.targetLevel, locale)}</td>
                         <td className="px-4 py-3">
-                          {c.partner ? (
+                          {brand.features.liveTracking ? (
+                            <span className="text-xs">
+                              <span className="font-semibold">{lt.sources[sourceOf(c)]}</span>
+                              {c.liveSession && (
+                                <span className="block text-gris">{lt.column.live(c.liveSession.title || lt.lives.untitled)}</span>
+                              )}
+                            </span>
+                          ) : c.partner ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">
                               <Link2 className="h-3 w-3 text-rouge" />
                               {c.partner.referralCode}

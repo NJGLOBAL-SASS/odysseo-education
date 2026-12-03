@@ -10,6 +10,7 @@ import { brand } from "@/brand";
 import { AudyHeader } from "@/components/audy/header";
 import { AudyFooter } from "@/components/audy/footer";
 import { RevealObserver } from "@/components/audy/reveal";
+import { WaSourceTag } from "@/components/tracking/wa-source-tag";
 
 /** Marque « portail » (Audy) : en-tête, pied de page et animations propres (structure distincte d'Odysseo). */
 const PORTAIL = brand.homeVariant === "portail";
@@ -24,6 +25,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       <CookieConsentBanner />
       <SiteTracking />
       <FloatingWhatsapp number={floatingWhatsappNumber()} />
+      {brand.features.liveTracking && <WaSourceTag />}
     </div>
   );
 }

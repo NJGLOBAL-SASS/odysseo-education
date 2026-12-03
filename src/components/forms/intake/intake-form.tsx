@@ -16,7 +16,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { getAttributionClient, looksLikeOfferRef } from "@/lib/attribution";
 import { getMetaBrowserIds, hasMarketingConsent } from "@/lib/tracking/meta-pixel";
 import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events";
-import { brandKey } from "@/brand";
+import { brand, brandKey } from "@/brand";
+import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
+import { LiveWelcome } from "./live-welcome";
 
 const STEP_COUNT = 4;
 
@@ -77,6 +79,8 @@ function clearDraft() {
  */
 function readReferralCode() {
   if (typeof window === "undefined") return "";
+  // Sans programme partenaires (ODY-51), ?src= est une provenance (/liens?src=tiktok-bio), pas un code.
+  if (!brand.features.partners) return "";
   const url = new URLSearchParams(window.location.search);
   const rawRef = (url.get("ref") || "").trim();
   const fromUrl = ((looksLikeOfferRef(rawRef) ? "" : rawRef) || url.get("partenaire") || url.get("src") || "").trim();
@@ -142,6 +146,13 @@ export function IntakeForm() {
       setStep(draft.step);
     }
     draftRestored.current = true;
+  }, []);
+
+  // ODY-51 §2.3 : « Comment avez-vous connu… » pré-rempli selon le dernier lien utilisé (modifiable).
+  useEffect(() => {
+    if (!brand.features.liveTracking) return;
+    const guess = discoveryFromSource(sourceFromCookieHeader(document.cookie));
+    if (guess) setData((d) => (d.discoverySource ? d : { ...d, discoverySource: guess }));
   }, []);
 
   // Offre choisie sur /offres : niveau pré-sélectionné (après le brouillon, qu'il remplace).
@@ -230,6 +241,8 @@ export function IntakeForm() {
     const marketingConsent = hasMarketingConsent();
     const payload = {
       ...data,
+      // Sans programme partenaires, la question « recommandé par un partenaire » n'est pas posée.
+      referred: brand.features.partners ? data.referred : "no",
       locale,
       srcParam: refCode,
       offerRef: offerRef || undefined,
@@ -285,6 +298,8 @@ export function IntakeForm() {
           </span>
         </div>
       )}
+
+      {brand.features.liveTracking && <LiveWelcome />}
 
       {offerRef && (step === 0 || step === 2) && (
         <div className="mt-2 flex items-center gap-2.5 rounded-brand border border-bord bg-white px-3.5 py-2.5 text-sm">

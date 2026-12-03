@@ -1,16 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDashboardCounts, type DashboardCounts } from "./dashboard-counts";
 import { brand } from "@/brand";
+import { liveTexts } from "@/brand/audy/live-texts";
 
 const NAV: { href: string; icon: typeof Users; key: string; count?: keyof DashboardCounts }[] = [
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
   { href: "/dashboard/candidatures", icon: Users, key: "candidates", count: "candidates" },
+  { href: "/dashboard/lives", icon: Radio, key: "lives" },
+  { href: "/dashboard/sources", icon: Route, key: "sources" },
   { href: "/dashboard/partenaires", icon: Handshake, key: "partners", count: "partnerRequests" },
   { href: "/dashboard/kits", icon: Megaphone, key: "kits" },
   { href: "/dashboard/newsletter", icon: Mail, key: "newsletter", count: "newsletter" },
@@ -21,10 +24,16 @@ const NAV: { href: string; icon: typeof Users; key: string; count?: keyof Dashbo
 
 /** Pages masquées quand la marque n'a pas de programme partenaires (ODY-51). */
 const PARTNER_PAGES = ["/dashboard/partenaires", "/dashboard/kits"];
+/** Pages du suivi des lives TikTok (ODY-51 §2.5), seulement pour une marque qui suit ses lives. */
+const LIVE_PAGES = ["/dashboard/lives", "/dashboard/sources"];
+const VISIBLE_NAV = NAV.filter(
+  (item) => (brand.features.partners || !PARTNER_PAGES.includes(item.href)) && (brand.features.liveTracking || !LIVE_PAGES.includes(item.href)),
+);
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations("dashboard.nav");
   const tRoot = useTranslations("dashboard");
+  const liveNav = liveTexts(useLocale()).nav;
   const pathname = usePathname();
   const { counts } = useDashboardCounts();
 
@@ -68,7 +77,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         </p>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
-          {NAV.filter((item) => brand.features.partners || !PARTNER_PAGES.includes(item.href)).map((item) => {
+          {VISIBLE_NAV.map((item) => {
             const active = isActive(item.href);
             const count = item.count ? counts[item.count] : 0;
             return (
@@ -91,7 +100,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                   )}
                 />
                 <item.icon className={cn("h-[18px] w-[18px]", active ? "text-rouge" : "text-current")} />
-                <span className="flex-1">{t(item.key)}</span>
+                <span className="flex-1">{item.key === "lives" || item.key === "sources" ? liveNav[item.key] : t(item.key)}</span>
                 {item.key === "candidates" && counts.messages > 0 && (
                   <span
                     className="flex h-5 items-center gap-1 rounded-full bg-white px-1.5 text-[11px] font-bold tabular-nums text-noir"
