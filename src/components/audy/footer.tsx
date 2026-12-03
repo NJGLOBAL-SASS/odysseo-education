@@ -19,11 +19,14 @@ export async function AudyFooter() {
 
   return (
     <footer className="print:hidden">
-      <div className="bg-carte">
-        <div className="wrap-site py-8 sm:py-10">
-          <NewsletterForm />
+      {/* Newsletter par e-mail : seulement si la marque envoie des e-mails (D12). */}
+      {brand.features.emails && (
+        <div className="bg-carte">
+          <div className="wrap-site py-8 sm:py-10">
+            <NewsletterForm />
+          </div>
         </div>
-      </div>
+      )}
       <div className="h-[3px] bg-or" />
       <div className="bg-rouge-fonce text-white">
         <div className="wrap-site grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">

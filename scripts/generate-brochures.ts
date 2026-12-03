@@ -15,6 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { brand } from "../src/brand";
 import { PROGRAMS, type Locale } from "../src/lib/programs";
 
 const BASE_URL = process.env.BROCHURE_BASE_URL || "http://localhost:3000";
@@ -31,13 +32,15 @@ const only = process.argv.find((a) => a.startsWith("--only="))?.split("=")[1]?.s
 const programs = only ? PROGRAMS.filter((p) => only.includes(p.slug)) : PROGRAMS;
 if (programs.length === 0) throw new Error(`Aucun cursus ne correspond à --only=${only?.join(",")}`);
 
-const CONTACT = { fr: "Contact : contact.odysseo@gmail.com", en: "Contact: contact.odysseo@gmail.com" };
+// Marque du build (NEXT_PUBLIC_BRAND) : contact et couleurs du pied de page. Sans e-mail : WhatsApp.
+const contactLine = brand.contacts.email || `WhatsApp ${brand.contacts.whatsappDisplay}`;
+const CONTACT = { fr: `Contact : ${contactLine}`, en: `Contact: ${contactLine}` };
 const footer = (locale: Locale) => `
-  <div style="width:100%;padding:0 14mm;font-family:Inter,Arial,sans-serif;font-size:12.5px;color:#5B5B66;
+  <div style="width:100%;padding:0 14mm;font-family:Inter,Arial,sans-serif;font-size:12.5px;color:${brand.colors.muted};
               -webkit-print-color-adjust:exact;">
-    <div style="border-top:1.5px solid #FF0000;padding-top:2.5mm;display:flex;justify-content:space-between;">
+    <div style="border-top:1.5px solid ${brand.colors.primary};padding-top:2.5mm;display:flex;justify-content:space-between;">
       <span>${CONTACT[locale]}</span>
-      <span style="color:#FF0000;font-weight:700;"><span class="pageNumber"></span></span>
+      <span style="color:${brand.colors.primary};font-weight:700;"><span class="pageNumber"></span></span>
     </div>
   </div>`;
 
@@ -57,7 +60,7 @@ async function assertServer() {
 
 async function main() {
   await assertServer();
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "odysseo-brochures-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), `${brand.storagePrefix}-brochures-`));
   const chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "about:blank"], {
     stdio: "ignore",
   });
@@ -133,6 +136,7 @@ async function main() {
           footerTemplate: footer(locale),
         });
         const out = path.join(process.cwd(), "public", program.pdf[locale]);
+        fs.mkdirSync(path.dirname(out), { recursive: true });
         // Écriture atomique : un PDF existant n'est remplacé que par un fichier complet.
         fs.writeFileSync(`${out}.tmp`, Buffer.from(data, "base64"));
         fs.renameSync(`${out}.tmp`, out);

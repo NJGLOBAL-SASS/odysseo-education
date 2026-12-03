@@ -97,6 +97,8 @@ export interface Brand {
     heroSlides: string[];
     /** Fond des en-têtes de pages (cursus, brochures). */
     pageBanner: string;
+    /** Dossier des brochures PDF des cursus (npm run brochures). */
+    brochuresDir: string;
     /** Dossier des lettres d'admission floutées, au filigrane de la marque (mêmes noms de fichiers). */
     proofsDir: string;
     servicesCover: string;
@@ -123,12 +125,17 @@ export interface Brand {
     city: string;
   };
   /** Devise secondaire affichée entre parenthèses après les prix FCFA (null = aucune). rate = FCFA pour 1 unité. */
-  currency: { primary: "XAF"; secondary: null | "EUR" | "USD"; rate: number; round: number };
+  currency: { primary: "XAF"; secondary: null | "EUR"; rate: number; round: number };
   features: {
     /** Programme partenaires (pages, contrat, espace, kits, /r/CODE). ODY-51 : false pour Audy. */
     partners: boolean;
     /** Suivi des lives TikTok (ODY-51 §2). */
     liveTracking: boolean;
+    /**
+     * E-mails automatiques (Brevo). false (Audy, D12) : aucun e-mail envoyé ; repli sur WhatsApp
+     * (liens d'activation à copier, messages sans mention d'e-mail).
+     */
+    emails: boolean;
   };
   /** Rapport PDF : nuances propres au gabarit (en plus de colors.primary / colors.ink). */
   pdf: {
@@ -142,8 +149,24 @@ export interface Brand {
    * Identité juridique (reçus de paiement). Chemins relatifs à la racine du dépôt.
    * Audy : [À CONFIRMER] (étape B) ; un champ vide n'est pas imprimé.
    */
-  legal: { status: string; address: string; office: string; founder: string; stamp: string; signature: string };
+  legal: {
+    status: string;
+    address: string;
+    office: string;
+    founder: string;
+    stamp: string;
+    signature: string;
+    /**
+     * Documents demandés pour ouvrir le dossier (rapport PDF). Audy (D10) : les 4 documents du
+     * rapport de référence ; non renseigné = liste du rapport lui-même (Odysseo).
+     */
+    openingDocuments?: { label: string; hint: string }[];
+    /** Mentions légales : texte de l'éditeur (remplace la fiche nom / forme / siège quand il est renseigné). */
+    publisher?: { fr: string; en: string };
+  };
   seo: { title: string; description: string };
+  /** Préfixe des codes dossier (« ODY-7K2QX9 ») : visible par l'étudiant, propre à chaque marque. */
+  filePrefix: string;
   /** Préfixe des alertes Telegram (même bot possible pour les deux marques, ODY-50 §6). */
   telegramPrefix: string;
   /** Page d'accueil : 'etudes' (Odysseo) ou 'portail' Chine (Audy, étape C). */
@@ -216,6 +239,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       heroSlides: ["hero-pekin", "hero-sun-yat-sen"],
       pageBanner: "/images/hero/hero-banner-home.jpg",
       proofsDir: "/images/preuves",
+      brochuresDir: "/brochures",
       servicesCover: "/images/services/service-00-cover-nos-services.jpg",
       services: {
         orientation: "/images/services/service-01-orientation-evaluation.jpg",
@@ -237,7 +261,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       city: "Zhenjiang",
     },
     currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
-    features: { partners: true, liveTracking: false },
+    features: { partners: true, liveTracking: false, emails: true },
     pdf: {
       style: "odysseo",
       watermarkText: "Odysseo Education",
@@ -256,6 +280,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       title: "Odysseo Education",
       description: "Étudier en Chine : bourses, admission, visa. Analyse de profil gratuite.",
     },
+    filePrefix: "ODY",
     telegramPrefix: "",
     homeVariant: "etudes",
     storagePrefix: "odysseo",
@@ -314,6 +339,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       pageBanner: "/brand/audy/photos/hero-xiamen.jpg",
       // Mêmes lettres qu'Odysseo (accords signés), refaites au filigrane « AUDY CONSULTING » (_ameliorations/preuves).
       proofsDir: "/brand/audy/preuves",
+      brochuresDir: "/brand/audy/brochures",
       servicesCover: "/brand/audy/photos/services-cover.jpg",
       services: {
         orientation: "/brand/audy/photos/service-orientation.jpg",
@@ -332,19 +358,39 @@ export const BRANDS: Record<BrandId, Brand> = {
       facebook: "",
       whatsappChannel: "",
       whatsappGroup: "",
-      city: "",
+      city: "Zhenjiang",
     },
-    // Euro (décision du 02/12/2026, remplace le dollar de ODY-50 D7) : parité fixe 1 € = 655,957 FCFA.
+    // Euro (décision du fondateur, remplace ODY-50 D7) : parité fixe 1 € = 655,957 FCFA, arrondi à la dizaine.
     currency: { primary: "XAF", secondary: "EUR", rate: 655.957, round: 10 },
-    features: { partners: false, liveTracking: true },
+    // D12 : pas d'e-mails tant qu'Audy n'a pas d'adresse (repli WhatsApp).
+    features: { partners: false, liveTracking: true, emails: false },
     pdf: {
       style: "audy",
       watermarkText: "Audy Consulting",
       footer: "Audy Consulting",
       colors: { tint: "#F4E8EA", muted: "#8F8587", bgSoft: "#F8F6F3", border: "#E4DCDD" },
     },
-    legal: { status: "", address: "", office: "", founder: "", stamp: "", signature: "" },
+    // Mentions validées par le fondateur (04/12/2026) : activité en ligne, sans siège social.
+    legal: {
+      status: "Activité de conseil exercée en ligne, en cours d'immatriculation, sans siège social",
+      address: "Basée à Zhenjiang, Chine",
+      office: "",
+      founder: "Audrey-Merveille NGUEPDJOP NGANGSOP",
+      stamp: "",
+      signature: "",
+      openingDocuments: [
+        { label: "Passeport (PDF)", hint: "À demander dès maintenant : c'est le document le plus long à obtenir." },
+        { label: "Photo d'identité", hint: "Récente, sur fond blanc." },
+        { label: "Extrait de casier judiciaire", hint: "Daté de moins de 6 mois." },
+        { label: "Diplôme du Bac et relevés de notes", hint: "En PDF lisible." },
+      ],
+      publisher: {
+        fr: "Audy Consulting est une activité de conseil exercée en ligne par Audrey-Merveille NGUEPDJOP NGANGSOP, créatrice de contenu (TikTok @audy50044), spécialisée dans l'accompagnement aux études et bourses en Chine et le sourcing en Chine. Activité en cours d'immatriculation, sans siège social. Basée à Zhenjiang, Chine.",
+        en: "Audy Consulting is an online consulting activity run by Audrey-Merveille NGUEPDJOP NGANGSOP, content creator (TikTok @audy50044), specialising in support for studies and scholarships in China and sourcing in China. Registration in progress, no registered office. Based in Zhenjiang, China.",
+      },
+    },
     seo: { title: "Audy Consulting", description: "" },
+    filePrefix: "AUD",
     telegramPrefix: "[Audy] ",
     homeVariant: "portail",
     storagePrefix: "audy",

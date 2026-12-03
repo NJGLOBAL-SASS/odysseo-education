@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { brand } from "@/brand";
 
 /**
  * Fuseau d'affichage des dates rendues côté serveur. Les serveurs Vercel sont en
@@ -11,12 +12,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Génère un code dossier lisible, ex. ODY-7K2QX9 */
+/** Génère un code dossier lisible, ex. ODY-7K2QX9 (préfixe de la marque : AUD- chez Audy). */
 export function generateCandidateCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "";
   for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  return `ODY-${code}`;
+  return `${brand.filePrefix}-${code}`;
 }
 
 /** Génère un code de parrainage à partir du nom du partenaire. */

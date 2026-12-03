@@ -2,7 +2,7 @@
  * Textes propres au site Audy Consulting (portail Chine, ODY-50 étape C) : en-tête, accueil
  * « portail », page Études, page Business, pied de page. Séparés de src/i18n/messages pour ne
  * rien changer au site Odysseo.
- * [TEXTE À VALIDER] : titre et sous-titre du héros (ODY-50 §4), à confirmer par le fondateur.
+ * Titre du héros validé par le fondateur le 04/12/2026.
  */
 export const AUDY_TEXTS = {
   fr: {

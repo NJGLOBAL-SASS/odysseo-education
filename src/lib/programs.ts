@@ -132,6 +132,9 @@ const DEGREE_CTA = {
   en: "we reply with your possible universities and the scholarship to aim for.",
 };
 
+/** Brochures PDF de la marque : « /brochures/Odysseo_Education_… » (Odysseo), « /brand/audy/brochures/Audy_Consulting_… » (Audy). */
+const BROCHURES = `${brand.images.brochuresDir}/${brand.name.replace(/ /g, "_")}`;
+
 export const PROGRAMS: Program[] = [
   {
     slug: "langue-chinoise",
@@ -148,8 +151,8 @@ export const PROGRAMS: Program[] = [
     },
     image: brand.images.services.orientation,
     pdf: {
-      fr: `/brochures/${brand.shortName}_Education_Tarifs_Langue_2027.pdf`,
-      en: `/brochures/${brand.shortName}_Education_Fees_Language_2027_EN.pdf`,
+      fr: `${BROCHURES}_Tarifs_Langue_2027.pdf`,
+      en: `${BROCHURES}_Fees_Language_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -202,8 +205,8 @@ export const PROGRAMS: Program[] = [
     },
     image: brand.images.services.bourses,
     pdf: {
-      fr: `/brochures/${brand.shortName}_Education_Tarifs_Bachelor_2027.pdf`,
-      en: `/brochures/${brand.shortName}_Education_Fees_Bachelor_2027_EN.pdf`,
+      fr: `${BROCHURES}_Tarifs_Bachelor_2027.pdf`,
+      en: `${BROCHURES}_Fees_Bachelor_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -258,8 +261,8 @@ export const PROGRAMS: Program[] = [
     },
     image: brand.images.services.candidatures,
     pdf: {
-      fr: `/brochures/${brand.shortName}_Education_Tarifs_Master_2027.pdf`,
-      en: `/brochures/${brand.shortName}_Education_Fees_Master_2027_EN.pdf`,
+      fr: `${BROCHURES}_Tarifs_Master_2027.pdf`,
+      en: `${BROCHURES}_Fees_Master_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {
@@ -315,8 +318,8 @@ export const PROGRAMS: Program[] = [
     },
     image: brand.images.services.dossier,
     pdf: {
-      fr: `/brochures/${brand.shortName}_Education_Tarifs_PhD_2027.pdf`,
-      en: `/brochures/${brand.shortName}_Education_Fees_PhD_2027_EN.pdf`,
+      fr: `${BROCHURES}_Tarifs_PhD_2027.pdf`,
+      en: `${BROCHURES}_Fees_PhD_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {

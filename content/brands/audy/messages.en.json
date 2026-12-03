@@ -1,0 +1,46 @@
+{
+ "_comment": "English texts specific to Audy Consulting (see messages.fr.json).",
+ "programs": {
+  "hero": {
+   "title": "Your studies in China, prepared step by step.",
+   "banner": "Chinese universities that match your profile",
+   "slogan": "Personal support, from admission to arrival."
+  },
+  "disclaimer": "{brandName} is a support service. Admissions and scholarships are decided by universities; visas, by consular authorities. Fees in FCFA (euro equivalent for information, €1 = 655.957 FCFA), valid for the 2027 intakes."
+ },
+ "intake": {
+  "fields": {
+   "contactNotice": {
+    "text": "All information about your application (progress, documents to provide, proposals) will be sent to you only on this WhatsApp number. Please double-check it."
+   },
+   "consent": {
+    "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp."
+   }
+  },
+  "done": {
+   "emailNote": "Keep your file code: your advisor will remind you of it on WhatsApp.",
+   "steps": {
+    "firstAnswer": {
+     "text": "We'll write to you on WhatsApp at the number provided."
+    }
+   }
+  }
+ },
+ "portal": {
+  "payments": {
+   "declare": {
+    "sent": "Thank you! Your advisor is checking your payment. Your receipt will be available in your space."
+   }
+  },
+  "home": {
+   "contactText": "Write to the {brand} team from the messages or on WhatsApp: the reply arrives in your space."
+  },
+  "messages": {
+   "hint": "The team replies in your space. For anything urgent, write to us on WhatsApp."
+  },
+  "forgot": {
+   "intro": "Write to your advisor on WhatsApp: they will send you a new link to choose your password.",
+   "sent": "Write to your advisor on WhatsApp: they will send you a new link."
+  }
+ }
+}

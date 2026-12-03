@@ -6,6 +6,7 @@ import { formatFcfa, ENGLISH_TEST_OPTION_PRICE, VISA_ADMISSION_REFUND_RATE, type
 import { cn } from "@/lib/utils";
 import { brand } from "@/brand";
 import { equivSuffix } from "@/brand/price";
+import { EquivNote } from "@/components/ui/equiv-note";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -13,7 +14,8 @@ import { equivSuffix } from "@/brand/price";
  * qui génère les brochures PDF (variante `print`).
  */
 
-const CONTACT_EMAIL = brand.contacts.email;
+// Contact affiché : e-mail de la marque, sinon WhatsApp (Audy n'a pas d'adresse e-mail, D12).
+const CONTACT_EMAIL = brand.contacts.email || `WhatsApp ${brand.contacts.whatsappDisplay}`;
 
 /** Rendu des textes de données contenant <b>…</b> (contenu interne, pas de saisie utilisateur). */
 export function Rich({ text }: { text: string }) {
@@ -468,6 +470,7 @@ export async function PriceSection({
       <div className="mb-3 border-b-[4px] border-rouge bg-noir px-5 py-5 text-white" data-keep-next>
         <span className="text-[38px] font-extrabold leading-none tracking-tight sm:text-[46px]">{formatFcfa(program.price, locale)}</span>{" "}
         <span className="text-[17px] font-bold">{t("allInclusive")}</span>
+        <EquivNote fcfa={program.price} locale={locale} className="ml-2 text-[15px] font-semibold opacity-80" />
       </div>
       {belowPrice}
       <p className="mb-3 text-[15px] leading-relaxed">{program.priceText[locale]}</p>
@@ -520,7 +523,10 @@ export async function PaymentSection({ program, locale }: { program: Program; lo
               ))}
               <tr className="bg-rouge text-white">
                 <td className="px-4 py-3 font-extrabold uppercase">{tp("total")}</td>
-                <td className="px-4 py-3 text-right text-xl font-extrabold tabular-nums">{formatFcfa(total, locale)}</td>
+                <td className="px-4 py-3 text-right text-xl font-extrabold tabular-nums">
+                  {formatFcfa(total, locale)}
+                  <EquivNote fcfa={total} locale={locale} className="block text-xs font-semibold opacity-80" />
+                </td>
               </tr>
             </tbody>
           </table>

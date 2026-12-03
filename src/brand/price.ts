@@ -22,16 +22,15 @@ export function montantEquivalent(fcfa: number, b: Brand = activeBrand): number 
   return Math.round(fcfa / rate / round) * round;
 }
 
-/** « 4 420 € » (fr) / « €4,420 » (en) ; « 4 800 USD » pour le dollar. */
-function formatDevise(n: number, code: "EUR" | "USD", locale: Locale) {
-  if (code === "EUR") return locale === "en" ? `€${formatMontant(n, "en")}` : `${formatMontant(n, "fr")} €`;
-  return `${formatMontant(n, locale)} USD`;
+/** « 4 420 € » (fr) / « €4,420 » (en). */
+function formatEuro(n: number, locale: Locale) {
+  return locale === "en" ? `€${formatMontant(n, "en")}` : `${formatMontant(n, "fr")}\u00A0€`;
 }
 
 /** « (≈ 4 420 €) » précédé d'une espace, ou "" pour une marque sans devise secondaire. */
 export function equivSuffix(fcfa: number, locale: Locale = "fr", b: Brand = activeBrand) {
   const v = montantEquivalent(fcfa, b);
-  return v == null || !b.currency.secondary ? "" : ` (≈ ${formatDevise(v, b.currency.secondary, locale)})`;
+  return v == null ? "" : ` (≈ ${formatEuro(v, locale)})`;
 }
 
 /**

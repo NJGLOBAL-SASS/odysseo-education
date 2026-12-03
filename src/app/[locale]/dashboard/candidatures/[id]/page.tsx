@@ -143,10 +143,12 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
-          <EmailComposerButton
-            candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}
-            senderEmail={session?.user?.email ?? ""}
-          />
+          {brand.features.emails && (
+            <EmailComposerButton
+              candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}
+              senderEmail={session?.user?.email ?? ""}
+            />
+          )}
           <StatusUpdater candidateId={candidate.id} currentStatus={candidate.status} locale={L} />
         </div>
       </div>

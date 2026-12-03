@@ -16,7 +16,14 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
 export default function PrivacyPolicyPage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale);
   const isFr = params.locale !== "en";
-  const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
+  // Sans adresse e-mail (Audy) : contact par WhatsApp.
+  const mail = CONTACT ? (
+    <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+  ) : (
+    <a href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || brand.contacts.whatsapp).replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
+      WhatsApp {brand.contacts.whatsappDisplay}
+    </a>
+  );
 
   if (!isFr) {
     return (
@@ -86,7 +93,7 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
           <ul>
             <li><strong>Vercel</strong> (hosting of the website and dashboard).</li>
             <li><strong>Neon</strong> (PostgreSQL database hosting).</li>
-            <li><strong>Brevo</strong> (sending of transactional emails, including emails written by our team).</li>
+            {brand.features.emails && <li><strong>Brevo</strong> (sending of transactional emails, including emails written by our team).</li>}
             <li><strong>Google</strong> (private staff-only Google Sheets copy of applications; optional Google sign-in for staff).</li>
             <li><strong>Meta — WhatsApp Cloud API</strong> (WhatsApp notifications to the team).</li>
             <li>Your browser's push service (Google, Mozilla, Apple), for staff push notifications only.</li>
@@ -211,7 +218,7 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
         <ul>
           <li><strong>Vercel</strong> (hébergement du site et du tableau de bord).</li>
           <li><strong>Neon</strong> (hébergement de la base de données PostgreSQL).</li>
-          <li><strong>Brevo</strong> (envoi des emails, y compris ceux rédigés par notre équipe).</li>
+          {brand.features.emails && <li><strong>Brevo</strong> (envoi des emails, y compris ceux rédigés par notre équipe).</li>}
           <li><strong>Google</strong> (copie privée des candidatures dans Google Sheets, réservée à l'équipe ; connexion Google facultative de l'équipe).</li>
           <li><strong>Meta — WhatsApp Cloud API</strong> (alertes WhatsApp envoyées à l'équipe).</li>
           <li>Le service push de votre navigateur (Google, Mozilla, Apple), uniquement pour les notifications de l'équipe.</li>

@@ -14,6 +14,9 @@ export async function sendEmail(
   html: string,
   opts: { attachments?: EmailAttachment[]; replyTo?: { email: string; name?: string } } = {}
 ) {
+  // D12 : marque sans e-mails (Audy) : rien n'est envoyé, les parcours passent par WhatsApp.
+  if (!brand.features.emails) return { sent: false as const, reason: "E-mails désactivés pour cette marque" };
+
   const apiKey = process.env.BREVO_API_KEY;
 
   if (!apiKey) {

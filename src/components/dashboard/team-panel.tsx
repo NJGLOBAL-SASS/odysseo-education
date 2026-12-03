@@ -104,11 +104,13 @@ export function TeamPanel({
         setFormError(json.error);
         return;
       }
-      toast(
-        json.emailSent
-          ? { tone: "success", title: t("invited"), description: t("invitedText", { email }) }
-          : { tone: "error", title: t("invitedNoEmail"), description: t("invitedNoEmailText") }
-      );
+      if (json.link) await shareInviteLink(json.link);
+      else
+        toast(
+          json.emailSent
+            ? { tone: "success", title: t("invited"), description: t("invitedText", { email }) }
+            : { tone: "error", title: t("invitedNoEmail"), description: t("invitedNoEmailText") }
+        );
       setName("");
       setEmail("");
       setRole("STAFF");
@@ -118,6 +120,16 @@ export function TeamPanel({
       setFormError(t("form.network"));
     } finally {
       setInviting(false);
+    }
+  }
+
+  /** Marque sans e-mails (Audy, D12) : le lien d'activation est copié, à envoyer au membre sur WhatsApp. */
+  async function shareInviteLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      toast({ tone: "success", title: "Lien d'activation copié", description: "Envoyez-le au membre sur WhatsApp (valable 7 jours)." });
+    } catch {
+      window.prompt("Lien d'activation à envoyer sur WhatsApp :", link);
     }
   }
 
@@ -140,6 +152,11 @@ export function TeamPanel({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
 
+      if (kind === "resend" && json.link) {
+        await shareInviteLink(json.link);
+        router.refresh();
+        return;
+      }
       const name = member.name || member.email;
       const messages = {
         promote: t("done.promote", { name }),

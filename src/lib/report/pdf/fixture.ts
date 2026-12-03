@@ -8,7 +8,7 @@ import { brand } from "@/brand";
 const emittedAt = new Date("2026-11-19T10:00:00Z");
 
 export const FIXTURE_REPORT: ReportContent = {
-  code: "ODY-TEST01",
+  code: `${brand.filePrefix}-TEST01`,
   emittedAt,
   validUntil: new Date("2026-11-26T10:00:00Z"),
   fullName: "Paul Exemple",

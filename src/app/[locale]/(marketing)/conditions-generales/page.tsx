@@ -12,6 +12,9 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
   return legalPageMetadata("/conditions-generales", params.locale);
 }
 
+/** Sans programme partenaires (Audy) : section 4 retirée, sections suivantes renumérotées. */
+const PARTNER_OFFSET = brand.features.partners ? 0 : 1;
+
 export default function TermsPage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale);
   const isFr = params.locale !== "en";
@@ -53,7 +56,8 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
           </p>
         </LegalSection>
 
-        <LegalSection title="4. Partner program">
+        {brand.features.partners && (
+<LegalSection title="4. Partner program">
           <p>
             Anyone can apply to become a partner through the form on the{" "}
             <Link href="/partenaires">partners page</Link>. The {brand.name} team reviews
@@ -70,8 +74,9 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
             fake submissions).
           </p>
         </LegalSection>
+)}
 
-        <LegalSection title="5. Fair use">
+        <LegalSection title={`${5 - PARTNER_OFFSET}. Fair use`}>
           <p>
             Automated, abusive or fraudulent use of the form (bots, mass fake submissions) is
             prohibited and may result in the submission being discarded or the associated
@@ -79,14 +84,14 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
           </p>
         </LegalSection>
 
-        <LegalSection title="6. Changes">
+        <LegalSection title={`${6 - PARTNER_OFFSET}. Changes`}>
           <p>
             {brand.name} may update these terms at any time; the version published on
             this page is the one in force.
           </p>
         </LegalSection>
 
-        <LegalSection title="7. Governing law">
+        <LegalSection title={`${7 - PARTNER_OFFSET}. Governing law`}>
           <p>These terms are governed by the laws of China.</p>
         </LegalSection>
       </LegalPageShell>
@@ -131,7 +136,8 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
         </p>
       </LegalSection>
 
-      <LegalSection title="4. Programme partenaires">
+      {brand.features.partners && (
+<LegalSection title="4. Programme partenaires">
         <p>
           Toute personne peut demander à devenir partenaire via le formulaire de la{" "}
           <Link href="/partenaires">page partenaires</Link>. L'équipe {brand.name}{" "}
@@ -148,8 +154,9 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
           partenaire en cas d'usage abusif ou frauduleux (ex. fausses soumissions).
         </p>
       </LegalSection>
+)}
 
-      <LegalSection title="5. Usage loyal">
+      <LegalSection title={`${5 - PARTNER_OFFSET}. Usage loyal`}>
         <p>
           Toute utilisation automatisée, abusive ou frauduleuse du formulaire (robots,
           soumissions massives fictives) est interdite et peut entraîner le rejet de la
@@ -157,14 +164,14 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
         </p>
       </LegalSection>
 
-      <LegalSection title="6. Modifications">
+      <LegalSection title={`${6 - PARTNER_OFFSET}. Modifications`}>
         <p>
           {brand.name} peut mettre à jour ces conditions à tout moment ; la version
           publiée sur cette page fait foi.
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Droit applicable">
+      <LegalSection title={`${7 - PARTNER_OFFSET}. Droit applicable`}>
         <p>Les présentes conditions sont régies par le droit Chinois.</p>
       </LegalSection>
     </LegalPageShell>

@@ -345,6 +345,24 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
     doc.y = y + h + 10;
   };
 
+  /** Audy : documents d'ouverture numérotés (numéro sur fond bordeaux, libellé gras, précision grise). */
+  const openingDocs = (docs: { label: string; hint: string }[]) => {
+    const pad = 8;
+    const numW = 30;
+    for (const [i, d] of docs.entries()) {
+      const h = Math.max(30, 14 + heightOf(d.hint, CW - numW - 2 * pad, 9.5) + 2 * pad);
+      ensure(h + 2);
+      const y = doc.y;
+      doc.rect(M, y, CW, h).fillAndStroke("#FFFFFF", BORD);
+      doc.rect(M, y, numW, h).fill(ROUGE);
+      doc.font("B").fontSize(12).fillColor("#FFFFFF").text(String(i + 1), M, y + h / 2 - 7, { width: numW, align: "center" });
+      doc.font("B").fontSize(BODY).fillColor(NOIR).text(d.label, M + numW + pad, y + pad, { width: CW - numW - 2 * pad });
+      doc.font("R").fontSize(9.5).fillColor(GRIS).text(d.hint, M + numW + pad, doc.y + 1, { width: CW - numW - 2 * pad });
+      doc.y = y + h;
+    }
+    doc.y += 8;
+  };
+
   /** Audy : frise des étapes (cases reliées par des chevrons or, la dernière en or). */
   const frieze = (steps: { label: string; text: Rich }[]) => {
     const n = steps.length;
@@ -434,6 +452,7 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
       bullets(s.bullets);
       if (s.box) box(s.box.title, s.box.text, "rose");
     } else if (s.kind === "plan") {
+      if (AUDY && s.steps.length <= 5) ensure(170); // le titre reste avec sa frise
       title(s.title);
       if (AUDY && s.steps.length <= 5) frieze(s.steps);
       else table(null, s.steps.map((st) => ({ cells: [st.label, st.text], firstCellRed: true })), [32, 68]);
@@ -457,10 +476,20 @@ export function renderReportPdf(c: ReportContent): Promise<Buffer> {
       title(s.title);
       table(s.head, s.rows.map((cells) => ({ cells })), s.widths);
     } else if (s.kind === "dossier") {
+      if (AUDY && brand.legal.openingDocuments?.length) {
+        // D10 : les documents d'ouverture de la marque, numérotés (modèle de référence Audy).
+        title(`Pour ouvrir votre dossier : ${brand.legal.openingDocuments.length} documents seulement`);
+        openingDocs(brand.legal.openingDocuments);
+        const rest = s.weDo.map((x) => x.replace(/\*\*/g, "").replace(/^./, (ch) => ch.toLowerCase()));
+        para(`**Nous nous occupons du reste :** ${rest.join(" · ")}.`);
+        if (s.meet) para(s.meet);
+        continue;
+      }
       title(s.title);
       table(["Ce que vous fournissez", "Ce dont nous nous chargeons"], [{ cells: [s.provide.map((x) => `• ${x}`).join("\n"), s.weDo.map((x) => `• ${x}`).join("\n")] }], [45, 55]);
       if (s.meet) para(s.meet);
     } else if (s.kind === "calendar") {
+      if (AUDY && s.rows.length <= 5) ensure(170); // le titre reste avec sa frise
       title(s.title);
       if (AUDY && s.rows.length <= 5) frieze(s.rows.map((r) => ({ label: r.when, text: r.what })));
       else table(null, s.rows.map((r) => ({ cells: [r.when, r.what], firstCellRed: true })), [24, 76]);

@@ -8,6 +8,7 @@ import { Copy, Mail, Power, UserPlus } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { brand } from "@/brand";
 
 export type PortalAccountView = {
   id: string;
@@ -153,7 +154,7 @@ function CreateForm({
   const [name, setName] = useState(role === "STUDENT" ? prefill.studentName : prefill.parentName);
   const [email, setEmail] = useState(role === "STUDENT" ? prefill.studentEmail : "");
   const [locale, setLocale] = useState<"fr" | "en">(prefill.locale);
-  const [sendEmail, setSendEmail] = useState(true);
+  const [sendEmail, setSendEmail] = useState(brand.features.emails);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -195,9 +196,12 @@ function CreateForm({
           <option value="en">English</option>
         </select>
       </label>
-      <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> {t("sendEmail")}
-      </label>
+      {/* Sans e-mails (Audy) : le lien d'activation est copié, à envoyer sur WhatsApp. */}
+      {brand.features.emails && (
+        <label className="flex items-center gap-2 text-xs">
+          <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} /> {t("sendEmail")}
+        </label>
+      )}
       {error && <p className="text-xs font-semibold text-erreur">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy} className="btn-sm-dark">

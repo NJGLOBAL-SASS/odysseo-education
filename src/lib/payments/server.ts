@@ -173,5 +173,5 @@ export async function sendReceipt(payment: Payment, firstPayment: boolean) {
 /** Message WhatsApp prêt à envoyer à l'étudiant après confirmation. */
 export function receiptWhatsappText(p: { receiptNumber: string; amount: number; firstName: string }, spaceUrl: string) {
   const amount = new Intl.NumberFormat("fr-FR").format(p.amount);
-  return `Bonjour ${p.firstName}, nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
+  return `Bonjour ${p.firstName}, nous avons bien reçu et vérifié votre paiement de ${amount} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} ${brand.features.emails ? "vous a été envoyé par e-mail et reste disponible" : "est disponible"} dans votre espace : ${spaceUrl}`;
 }

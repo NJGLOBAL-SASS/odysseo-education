@@ -18,6 +18,29 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
   return legalPageMetadata("/mentions-legales", params.locale);
 }
 
+/** Éditeur décrit par un texte (Audy : activité en ligne, sans siège) + contacts affichés. */
+function PublisherNotice({ locale }: { locale: "fr" | "en" }) {
+  const wa = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || brand.contacts.whatsapp).replace(/\D/g, "");
+  return (
+    <>
+      <p>{brand.legal.publisher![locale]}</p>
+      <ul>
+        <li>
+          Contact : WhatsApp{" "}
+          <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
+            {brand.contacts.whatsappDisplay}
+          </a>
+        </li>
+        {brand.contacts.email && (
+          <li>
+            E-mail : <a href={`mailto:${brand.contacts.email}`}>{brand.contacts.email}</a>
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
 export default function LegalNoticePage({
   params,
 }: {
@@ -37,6 +60,9 @@ export default function LegalNoticePage({
         </div> */}
 
         <LegalSection title="1. Website publisher">
+          {brand.legal.publisher ? (
+            <PublisherNotice locale="en" />
+          ) : (
           <ul>
             <li>Name: {brand.name}</li>
             <li>Legal form: WOEF </li>
@@ -50,6 +76,7 @@ export default function LegalNoticePage({
               </a>
             </li>
           </ul>
+          )}
         </LegalSection>
 
         <LegalSection title="2. Hosting">
@@ -102,6 +129,9 @@ export default function LegalNoticePage({
       </div> */}
 
       <LegalSection title="1. Éditeur du site">
+        {brand.legal.publisher ? (
+          <PublisherNotice locale="fr" />
+        ) : (
         <ul>
           <li>Nom : {brand.name}</li>
           <li>Forme juridique : WOEF</li>
@@ -115,6 +145,7 @@ export default function LegalNoticePage({
             </a>
           </li>
         </ul>
+        )}
       </LegalSection>
 
       <LegalSection title="2. Hébergement">

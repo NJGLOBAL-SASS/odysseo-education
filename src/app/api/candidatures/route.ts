@@ -23,6 +23,7 @@ import {
 import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
 import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue";
+import { brand } from "@/brand";
 
 export async function POST(req: NextRequest) {
   const raw = await req.json();
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
 
   if (isBot) {
     // On simule un succès sans rien enregistrer, pour ne pas alerter le robot.
-    return NextResponse.json({ ok: true, code: "ODY-000000" });
+    return NextResponse.json({ ok: true, code: `${brand.filePrefix}-000000` });
   }
 
   // Attribution de source, par ordre de fiabilité : le lien de parrainage

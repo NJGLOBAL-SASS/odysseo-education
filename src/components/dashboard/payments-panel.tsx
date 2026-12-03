@@ -77,7 +77,7 @@ export function PaymentsPanel({ candidateId, code, whatsapp, firstName, spaceUrl
   };
 
   const waText = (p: Payment) =>
-    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} vous a été envoyé par e-mail et reste disponible dans votre espace : ${spaceUrl}`;
+    `Bonjour ${firstName}, nous avons bien reçu et vérifié votre paiement de ${nf.format(p.amount)} FCFA${equivSuffix(p.amount)}. Votre reçu ${brand.shortName} ${p.receiptNumber} ${brand.features.emails ? "vous a été envoyé par e-mail et reste disponible" : "est disponible"} dans votre espace : ${spaceUrl}`;
 
   if (!data) return <div className="skeleton h-24 rounded-brand" />;
   const pending = data.payments.filter((p) => p.status === "en_verification");

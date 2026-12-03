@@ -1,0 +1,46 @@
+{
+ "_comment": "Textes propres au site Audy Consulting, fusionnés par-dessus src/i18n/messages/fr.json (src/i18n/overrides.ts). D12 : pas d'e-mails, contact par WhatsApp ; slogans des cursus reformulés (ne reprennent pas ceux d'Odysseo).",
+ "programs": {
+  "hero": {
+   "title": "Votre cursus en Chine, préparé avec méthode.",
+   "banner": "Les universités chinoises qui correspondent à votre profil",
+   "slogan": "Un accompagnement personnel, de l'admission à l'arrivée."
+  },
+  "disclaimer": "{brandName} est un service d'accompagnement. Les admissions et les bourses relèvent des universités ; les visas, des autorités consulaires. Tarifs en FCFA (équivalent en euros indicatif, 1 € = 655,957 FCFA), valables pour les rentrées 2027."
+ },
+ "intake": {
+  "fields": {
+   "contactNotice": {
+    "text": "Toutes les informations liées à votre procédure (avancement du dossier, documents à fournir, propositions) vous seront communiquées uniquement sur ce numéro WhatsApp. Vérifiez-le bien."
+   },
+   "consent": {
+    "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp."
+   }
+  },
+  "done": {
+   "emailNote": "Gardez votre code dossier : votre conseiller vous le rappellera sur WhatsApp.",
+   "steps": {
+    "firstAnswer": {
+     "text": "Nous vous écrivons sur WhatsApp au numéro indiqué."
+    }
+   }
+  }
+ },
+ "portal": {
+  "payments": {
+   "declare": {
+    "sent": "Merci ! Votre conseiller vérifie votre paiement. Votre reçu sera disponible dans votre espace."
+   }
+  },
+  "home": {
+   "contactText": "Écrivez à l'équipe {brand} depuis la messagerie ou sur WhatsApp : la réponse arrive dans votre espace."
+  },
+  "messages": {
+   "hint": "Réponse de l'équipe dans votre espace. Pour une urgence, écrivez-nous sur WhatsApp."
+  },
+  "forgot": {
+   "intro": "Écrivez à votre conseiller sur WhatsApp : il vous envoie un nouveau lien pour choisir votre mot de passe.",
+   "sent": "Écrivez à votre conseiller sur WhatsApp : il vous envoie un nouveau lien."
+  }
+ }
+}
