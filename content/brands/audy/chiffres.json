@@ -1,10 +1,1 @@
-{
- "_comment": "Chiffres propres à Audy : complètent content/chiffres.json, entrée par entrée (même \"id\"), seulement les champs indiqués. Pays d'origine complétés par le fondateur le 04/12/2026. Ne jamais inventer.",
- "chiffres": {
-  "pays": {
-   "valeur": 12,
-   "detail_fr": "Cameroun, Gabon, Tchad, Niger, Côte d'Ivoire, Mali, Togo, Burkina Faso, Guinée, Congo, Tanzanie, Zambie",
-   "detail_en": "Cameroon, Gabon, Chad, Niger, Côte d'Ivoire, Mali, Togo, Burkina Faso, Guinea, Congo, Tanzania, Zambia"
-  }
- }
-}
+{"_comment": "Chiffres propres à Audy : complètent content/chiffres.json, entrée par entrée (même \"id\"), seulement les champs indiqués. Pays d'origine complétés par le fondateur le 04/12/2026 (Congo : Brazzaville et RDC). Ne jamais inventer.", "chiffres": {"pays": {"valeur": 13, "detail_fr": "Cameroun, Gabon, Tchad, Niger, Côte d'Ivoire, Mali, Togo, Burkina Faso, Guinée, Congo-Brazzaville, RD Congo, Tanzanie, Zambie", "detail_en": "Cameroon, Gabon, Chad, Niger, Côte d'Ivoire, Mali, Togo, Burkina Faso, Guinea, Republic of the Congo, DR Congo, Tanzania, Zambia"}}}

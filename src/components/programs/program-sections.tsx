@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { brand } from "@/brand";
 import { equivSuffix } from "@/brand/price";
 import { EquivNote } from "@/components/ui/equiv-note";
+import { ScholarshipCases } from "@/components/audy/scholarship-cases";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -753,6 +754,10 @@ export async function ProgramBody({
           ) : (
             <JourneySection key="jr" program={program} locale={locale} />
           ),
+          // Audy : trois vraies bourses Master / Doctorat (web seulement, jamais dans les brochures).
+          brand.id === "audy" && !print && (program.slug === "master" || program.slug === "doctorat") ? (
+            <ScholarshipCases key="cases" level={program.slug} locale={locale} />
+          ) : null,
         ],
         [<ArrivalSection key="arr" />, <TicketSection key="tk" />],
         [price, <PaymentSection key="pay" program={program} locale={locale} />, extra],
