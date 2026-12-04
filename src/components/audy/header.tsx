@@ -18,7 +18,10 @@ export async function AudyHeader() {
     { href: "/cursus", label: t.nav.cursus },
     { href: "/offres", label: t.nav.offres },
     { href: "/business", label: t.nav.business },
+    { href: "/a-propos", label: t.navExtra.about },
   ];
+  // Menu mobile : la page Contact en plus (sur ordinateur, le bouton « Nous écrire » ouvre WhatsApp).
+  const mobileLinks = [...links, { href: "/contact", label: t.navExtra.contact }];
   const wa = audyWhatsappLink(t.waTag);
 
   return (
@@ -27,7 +30,7 @@ export async function AudyHeader() {
         <Link href="/" className="flex items-center" aria-label={brand.name}>
           <Image src={brand.logo.full} alt={brand.name} width={860} height={160} priority className="h-8 w-auto sm:h-9" />
         </Link>
-        <nav className="hidden items-center gap-7 text-[15px] font-semibold text-texte md:flex">
+        <nav className="hidden items-center gap-6 text-[15px] lg:gap-7 font-semibold text-texte md:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="audy-underline hover:text-rouge">
               {l.label}
@@ -39,7 +42,7 @@ export async function AudyHeader() {
           <a href={wa} target="_blank" rel="noopener noreferrer" data-track-location="entete" className="btn-primary hidden !min-h-[40px] !px-4 text-sm sm:inline-flex">
             <MessageCircle className="h-4 w-4" /> {t.nav.contact}
           </a>
-          <AudyMobileMenu links={links} whatsapp={{ href: wa, label: t.nav.contact }} labels={{ menu: t.nav.menu, close: t.nav.close }} />
+          <AudyMobileMenu links={mobileLinks} whatsapp={{ href: wa, label: t.nav.contact }} labels={{ menu: t.nav.menu, close: t.nav.close }} />
         </div>
       </div>
     </header>

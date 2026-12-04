@@ -43,11 +43,13 @@ export async function AudyFooter() {
               <li><Link href="/universites" className="hover:text-white">{tNav("universities")}</Link></li>
               <li><Link href="/business" className="hover:text-white">{t.nav.business}</Link></li>
               <li><Link href="/faq" className="hover:text-white">{tNav("faq")}</Link></li>
+              <li><Link href="/a-propos" className="hover:text-white">{t.navExtra.about}</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-or">{t.footer.contact}</h3>
             <ul className="space-y-2.5 text-[15px] text-white/85">
+              <li><Link href="/contact" className="hover:text-white">{t.navExtra.contact}</Link></li>
               <li>
                 <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="footer" className="inline-flex items-center gap-2 hover:text-white">
                   <MessageCircle className="h-4 w-4" /> {brand.contacts.whatsappDisplay}

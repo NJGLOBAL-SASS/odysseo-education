@@ -321,3 +321,36 @@ export function BoursesSummary({ locale }: { locale: Locale }) {
   );
 }
 
+/**
+ * « L'équipe » (ODY-52) : carte d'Audrey (portrait en arche sur grand écran, avatar rond sur
+ * téléphone). La carte du co-fondateur attend sa photo : la section fonctionne avec Audrey seule.
+ */
+export function TeamSection({ locale }: { locale: Locale }) {
+  const t = audyTexts(locale);
+  const a = t.team.audrey;
+  return (
+    <section className="bg-carte py-14 sm:py-20">
+      <div className="wrap-site">
+        <div className="reveal">
+          <Eyebrow>{t.team.eyebrow}</Eyebrow>
+          <h2 className="mt-3 text-3xl sm:text-4xl">{t.team.title}</h2>
+        </div>
+        <article className="reveal mt-8 grid items-center gap-6 rounded-brand border border-bord bg-fond p-5 sm:grid-cols-[220px_1fr] sm:gap-10 sm:p-8 lg:grid-cols-[280px_1fr]">
+          <Image src={AUDREY_PHOTOS.avatar.src} alt={a.alt} width={160} height={160} sizes="112px" className="h-28 w-28 rounded-full border-[3px] border-carte object-cover shadow-pop sm:hidden" />
+          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-t-[999px] border-[5px] border-carte shadow-pop sm:block">
+            <Image src={AUDREY_PHOTOS.portrait.src} alt={a.alt} fill sizes="(min-width: 1024px) 280px, 220px" className="object-cover object-top" />
+          </div>
+          <div>
+            <h3 className="font-heading text-3xl">{a.name}</h3>
+            <p className="mt-1 text-[15px] font-semibold text-rouge">{a.role}</p>
+            <span className="mt-4 block h-px w-10 bg-or" aria-hidden="true" />
+            <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-gris">{a.bio}</p>
+            <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="equipe" className="btn-primary mt-6 w-full sm:!w-auto sm:px-7">
+              <MessageCircle className="h-5 w-5" /> {t.team.whatsapp}
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}
