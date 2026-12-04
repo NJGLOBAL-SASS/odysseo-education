@@ -76,17 +76,17 @@ export const AUDY_TEXTS = {
       rights: "Tous droits réservés",
     },
     waTag: "Bonjour Audy, je viens du SITE",
-    // ODY-52 : refonte visuelle. Titres de l'équipe proposés (PROMPTS_images_Audrey.md §4), à faire valider avant mise en ligne.
+    // ODY-52 : refonte visuelle. Nom et titres d'Audrey validés par le fondateur le 04/12/2026.
     heroProof: (n: number) => `${n} lettres d'admission reçues par nos étudiants`,
     team: {
       eyebrow: "L'équipe",
       title: "Une équipe basée en Chine",
       audrey: {
-        name: "Audrey Ngangsop",
-        role: "Fondatrice · Directrice des admissions",
-        roleBusiness: "Fondatrice · Responsable Business Chine",
+        name: "Audrey NGANGSOP",
+        role: "Fondatrice · Étudiante‑entrepreneure",
+        focus: "Admissions & business en Chine",
         bio: "Forte de 3 ans d'expérience en Chine, Audrey suit personnellement chaque dossier, du choix de l'université jusqu'à l'arrivée.",
-        alt: "Audrey Ngangsop, fondatrice d'Audy Consulting",
+        alt: "Audrey NGANGSOP, fondatrice d'Audy Consulting",
       },
       whatsapp: "Écrire sur WhatsApp",
     },
@@ -303,11 +303,11 @@ export const AUDY_TEXTS = {
       eyebrow: "The team",
       title: "A team based in China",
       audrey: {
-        name: "Audrey Ngangsop",
-        role: "Founder · Head of admissions",
-        roleBusiness: "Founder · Head of Business in China",
+        name: "Audrey NGANGSOP",
+        role: "Founder · Student entrepreneur",
+        focus: "Admissions & business in China",
         bio: "With 3 years of experience in China, Audrey personally follows every application, from choosing the university to your arrival.",
-        alt: "Audrey Ngangsop, founder of Audy Consulting",
+        alt: "Audrey NGANGSOP, founder of Audy Consulting",
       },
       whatsapp: "Write on WhatsApp",
     },

@@ -116,7 +116,7 @@ export function AudyBusiness({ locale }: { locale: Locale }) {
               <MessageCircle className="h-5 w-5" /> {t.business.whatsapp}
             </a>
             <p className="mt-6 text-[13px] text-white/65">
-              {t.team.audrey.name} · {t.team.audrey.roleBusiness}
+              {t.team.audrey.name} · {t.team.audrey.role}
             </p>
           </div>
         </div>

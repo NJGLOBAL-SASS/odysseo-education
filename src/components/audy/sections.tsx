@@ -49,7 +49,10 @@ export function PortalHero({ locale }: { locale: Locale }) {
           <span className="absolute -bottom-4 -right-4 hidden h-28 w-28 rounded-full border border-or lg:block" aria-hidden="true" />
           <figcaption className="mt-2 text-center leading-tight lg:absolute lg:-left-10 lg:bottom-10 lg:mt-0 lg:rounded-brand lg:border lg:border-bord lg:bg-carte lg:px-5 lg:py-4 lg:text-left lg:shadow-pop">
             <span className="block font-heading text-[15px] text-texte lg:text-xl">{audrey.name}</span>
-            <span className="mt-0.5 block text-[11px] text-gris lg:mt-1 lg:text-[13px]">{audrey.role}</span>
+            {/* Mobile (photo de 118 px) : « Fondatrice » seul, le titre complet ne tient pas. */}
+            <span className="mt-0.5 block text-[11px] text-gris sm:hidden">{audrey.role.split(" · ")[0]}</span>
+            <span className="mt-0.5 hidden text-[11px] text-gris sm:block lg:mt-1 lg:text-[13px]">{audrey.role}</span>
+            <span className="mt-0.5 hidden text-[11px] text-gris sm:block lg:text-[13px]">{audrey.focus}</span>
           </figcaption>
         </figure>
         <div className="reveal mt-6 [grid-area:cta]" style={{ transitionDelay: "60ms" }}>
@@ -354,6 +357,7 @@ export function TeamSection({ locale }: { locale: Locale }) {
           <div>
             <h3 className="font-heading text-3xl">{a.name}</h3>
             <p className="mt-1 text-[15px] font-semibold text-rouge">{a.role}</p>
+            <p className="mt-0.5 text-[15px] text-gris">{a.focus}</p>
             <span className="mt-4 block h-px w-10 bg-or" aria-hidden="true" />
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-gris">{a.bio}</p>
             <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="equipe" className="btn-primary mt-6 w-full sm:!w-auto sm:px-7">
