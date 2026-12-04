@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { brand } from "@/brand";
+import { audyTexts } from "@/brand/audy/texts";
 import { getSitePhotos, getUniversityLogos, hasCreditedPhoto } from "@/lib/content/trust";
 import { publicPageMetadata } from "@/lib/seo";
 
@@ -72,6 +74,17 @@ export default async function PhotoCreditsPage({ params }: { params: { locale: s
           </li>
         ))}
       </ul>
+
+      {/* Audy : photos d'Audrey (hors licence libre), publiées avec son accord (ODY-52). */}
+      {brand.id === "audy" && (
+        <>
+          <h2 className="mt-8 text-lg font-extrabold">{audyTexts(params.locale).credits.title}</h2>
+          <ul className="mt-3 divide-y divide-bord rounded-brand border border-bord bg-white text-sm">
+            <li className="px-4 py-3">{audyTexts(params.locale).credits.portraits}</li>
+            <li className="px-4 py-3">{audyTexts(params.locale).credits.campus}</li>
+          </ul>
+        </>
+      )}
 
       <p className="mt-8 max-w-2xl text-xs text-gris">{t("logos")}</p>
     </div>

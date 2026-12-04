@@ -1,13 +1,16 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Briefcase, ChevronDown, FileSearch, GraduationCap, MessageCircle, Plane, ShieldCheck } from "lucide-react";
 
+import { brand } from "@/brand";
 import { audyTexts } from "@/brand/audy/texts";
+import { AUDREY_PHOTOS } from "@/brand/audy/team";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/programs";
 import { getFaq } from "@/lib/content/faq";
-import { getAdmissionLetters, getSitePhoto, getStats, proofCaption, statDetail, statLabel } from "@/lib/content/trust";
+import { getAdmissionLetters, getStats, proofCaption, statDetail, statLabel } from "@/lib/content/trust";
 import { CountUp } from "@/components/ui/count-up";
 import { AdmissionsTabs, type AdmissionGroup } from "./admissions-tabs";
+import { ScholarshipCompare } from "./scholarships";
 import { audyWhatsappLink } from "./wa";
 
 /** Petit surtitre Audy : filet or + texte espacé. */
@@ -20,20 +23,45 @@ export function Eyebrow({ children, light = false }: { children: string; light?:
   );
 }
 
-/** Accueil « portail » : titre, deux grandes portes (Études / Business), photo en arche. */
+/**
+ * Accueil « portail » (ODY-52) : titre, portrait d'Audrey en arche, bouton « Analyse gratuite »
+ * et preuve visibles sans défiler sur téléphone, puis les deux portes (Études / Business).
+ * Une seule image (pas de doublon mobile / bureau) : la grille change de zones selon la largeur.
+ */
 export function PortalHero({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
-  const photo = getSitePhoto("audy-hero");
+  const letters = getAdmissionLetters().length;
+  const audrey = t.team.audrey;
   return (
     <section className="relative overflow-hidden bg-fond">
-      <div className="wrap-site grid items-center gap-8 pb-10 pt-6 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-16 lg:pt-16">
-        <div>
-          <div className="reveal">
-            <Eyebrow>{t.hero.eyebrow}</Eyebrow>
-            <h1 className="mt-3 text-[1.95rem] leading-[1.08] text-texte sm:mt-4 sm:text-5xl lg:text-[3.4rem]">{t.hero.title}</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-gris sm:mt-4 sm:text-[17px]">{t.hero.subtitle}</p>
+      <div className="wrap-site grid grid-cols-[1fr_auto] gap-x-4 pb-10 pt-6 [grid-template-areas:'title_title'_'sub_photo'_'cta_cta'_'doors_doors'] sm:gap-x-8 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-x-14 lg:pb-16 lg:pt-14 lg:[grid-template-areas:'title_photo'_'sub_photo'_'cta_photo'_'doors_photo']">
+        <div className="reveal [grid-area:title] lg:self-end">
+          <Eyebrow>{t.hero.eyebrow}</Eyebrow>
+          <h1 className="mt-3 text-[1.95rem] leading-[1.08] text-texte sm:mt-4 sm:text-5xl lg:text-[3.4rem]">{t.hero.title}</h1>
+        </div>
+        <p className="reveal mt-4 max-w-xl self-center text-[15px] leading-relaxed text-gris [grid-area:sub] sm:text-[17px] lg:mt-5">{t.hero.subtitle}</p>
+        <figure className="reveal relative mt-4 w-[118px] self-start [grid-area:photo] sm:w-[190px] lg:mt-0 lg:w-full lg:max-w-[430px] lg:self-center lg:justify-self-end" style={{ transitionDelay: "120ms" }}>
+          <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] border-[4px] border-carte shadow-pop lg:border-[6px]">
+            <Image src={AUDREY_PHOTOS.portrait.src} alt={audrey.alt} fill priority sizes="(min-width: 1024px) 430px, (min-width: 640px) 190px, 118px" className="audy-kenburns object-cover object-top" />
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-7">
+          <span className="absolute -bottom-4 -right-4 hidden h-28 w-28 rounded-full border border-or lg:block" aria-hidden="true" />
+          <figcaption className="mt-2 text-center leading-tight lg:absolute lg:-left-10 lg:bottom-10 lg:mt-0 lg:rounded-brand lg:border lg:border-bord lg:bg-carte lg:px-5 lg:py-4 lg:text-left lg:shadow-pop">
+            <span className="block font-heading text-[15px] text-texte lg:text-xl">{audrey.name}</span>
+            <span className="mt-0.5 block text-[11px] text-gris lg:mt-1 lg:text-[13px]">{audrey.role}</span>
+          </figcaption>
+        </figure>
+        <div className="reveal mt-6 [grid-area:cta]" style={{ transitionDelay: "60ms" }}>
+          <Link href="/postuler" className="btn-primary w-full sm:!w-auto sm:px-7" data-track-location="hero-analyse">
+            {t.cta.apply} <ArrowRight className="h-5 w-5" />
+          </Link>
+          {letters > 0 && (
+            <a href="#admissions" className="mt-3 flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-texte underline decoration-or decoration-2 underline-offset-4 hover:text-rouge sm:inline-flex">
+              <ShieldCheck className="h-4 w-4 flex-shrink-0 text-rouge" aria-hidden="true" />
+              {t.heroProof(letters)}
+            </a>
+          )}
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 [grid-area:doors] sm:mt-7">
             <Link href="/etudes" className="reveal audy-door group bg-rouge text-white" style={{ transitionDelay: "80ms" }} data-track-location="porte-etudes">
               <GraduationCap className="h-7 w-7 text-or sm:h-8 sm:w-8" strokeWidth={1.5} />
               <span className="mt-4 block font-heading text-xl leading-tight sm:mt-6 sm:text-2xl">{t.doors.etudes.label}</span>
@@ -48,19 +76,7 @@ export function PortalHero({ locale }: { locale: Locale }) {
               <span className="mt-1 block text-[13px] leading-snug text-gris sm:text-[15px]">{t.doors.business.text}</span>
               <span className="mt-3 inline-flex sm:mt-4 items-center gap-1.5 rounded-full bg-rouge-100 px-3 py-1 text-xs font-bold text-rouge">{t.doors.business.soon}</span>
             </Link>
-          </div>
         </div>
-        {photo && (
-          <figure className="reveal relative mx-auto w-full max-w-[300px] sm:max-w-sm lg:max-w-md" style={{ transitionDelay: "120ms" }}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] border-[6px] border-carte shadow-pop">
-              <Image src={photo.image} alt={(locale === "en" && photo.legende_en) || photo.legende_fr} fill priority sizes="(min-width: 1024px) 420px, 300px" className="audy-kenburns object-cover object-top" />
-            </div>
-            <span className="absolute -bottom-3 -left-3 hidden h-24 w-24 rounded-full border border-or lg:block" aria-hidden="true" />
-            <figcaption className="mt-3 text-center text-[11px] text-gris">
-              {(locale === "en" && photo.legende_en) || photo.legende_fr} · {photo.auteur} · {photo.licence}
-            </figcaption>
-          </figure>
-        )}
       </div>
     </section>
   );
@@ -218,6 +234,88 @@ export function CtaBand({ locale }: { locale: Locale }) {
             </Link>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+
+/**
+ * « Sur place en Chine avec vous » (ODY-52, page Études) : la photo réelle d'Audrey sur son campus,
+ * au format d'origine (3:4), sans filtre ni recadrage du visage. C'est la preuve la plus forte.
+ */
+export function OnSiteBlock({ locale }: { locale: Locale }) {
+  const t = audyTexts(locale);
+  const p = AUDREY_PHOTOS.campus;
+  return (
+    <section className="bg-fond py-14 sm:py-20">
+      <div className="wrap-site grid items-center gap-8 md:grid-cols-[0.8fr_1fr] md:gap-14 lg:grid-cols-[0.7fr_1fr]">
+        <figure className="reveal relative mx-auto w-full max-w-[300px] md:max-w-[380px]">
+          <span className="absolute -left-3 -top-3 h-full w-full rounded-brand border border-or" aria-hidden="true" />
+          <Image src={p.src} alt={t.onSite.alt} width={p.width} height={p.height} sizes="(min-width: 768px) 380px, 300px" className="relative w-full rounded-brand" />
+          <figcaption className="mt-3 text-[13px] text-gris">{t.onSite.caption}</figcaption>
+        </figure>
+        <div className="reveal max-w-xl" style={{ transitionDelay: "100ms" }}>
+          <Eyebrow>{t.onSite.eyebrow}</Eyebrow>
+          <h2 className="mt-3 text-3xl sm:text-4xl">{t.onSite.title}</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-gris">{t.onSite.text}</p>
+          <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="etudes-sur-place" className="btn-primary mt-7 w-full sm:!w-auto sm:px-7">
+            <MessageCircle className="h-5 w-5" /> {t.onSite.whatsapp}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Comparatif des bourses par niveau (page Études), données des grilles tarifaires 2027. */
+export function BoursesSection({ locale }: { locale: Locale }) {
+  const t = audyTexts(locale);
+  return (
+    <section id="bourses" className="scroll-mt-24 bg-fond py-14 sm:py-20">
+      <div className="wrap-site">
+        <div className="reveal max-w-2xl">
+          <Eyebrow>{t.bourses.eyebrow}</Eyebrow>
+          <h2 className="mt-3 text-3xl sm:text-4xl">{t.bourses.title}</h2>
+          <p className="mt-3 text-[17px] leading-relaxed text-gris">{t.bourses.text}</p>
+        </div>
+        <div className="reveal mt-8">
+          <ScholarshipCompare t={t.bourses} brochuresDir={brand.images.brochuresDir} />
+        </div>
+        <div className="mt-6 space-y-2 text-sm text-gris">
+          <p>{t.bourses.partial}</p>
+          <p className="flex items-start gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" aria-hidden="true" /> {t.bourses.source}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Résumé des bourses sur l'accueil (fond anthracite) : une ligne par niveau, lien vers le comparatif complet. */
+export function BoursesSummary({ locale }: { locale: Locale }) {
+  const t = audyTexts(locale);
+  return (
+    <section className="bg-noir py-12 text-white sm:py-16">
+      <div className="wrap-site">
+        <div className="reveal flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Eyebrow light>{t.bourses.eyebrow}</Eyebrow>
+            <h2 className="mt-3 text-3xl sm:text-4xl">{t.bourses.title}</h2>
+          </div>
+          <Link href="/etudes#bourses" className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-bold text-or hover:text-white">
+            {t.bourses.summary} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <dl className="reveal mt-6 grid grid-cols-2 border-t border-white/15 lg:grid-cols-4">
+          {t.bourses.levels.map((l, i) => (
+            <div key={l.id} className={`border-b border-white/15 py-4 pr-3 lg:border-b-0 lg:py-6 ${i % 2 === 1 ? "border-l pl-4 lg:pl-6" : ""} ${i === 2 ? "lg:border-l lg:pl-6" : ""}`}>
+              <dt className="font-heading text-xl">{l.name}</dt>
+              <dd className="mt-1 text-[15px] text-white/70">{l.target}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

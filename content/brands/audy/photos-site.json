@@ -2,16 +2,6 @@
  "_comment": "Photos propres au site Audy Consulting (licence libre, Wikimedia Commons), ajoutées à content/photos-site.json et créditées sur /credits-photos. Ne jamais ajouter une image sans auteur, licence et source.",
  "photos": [
   {
-   "id": "audy-hero",
-   "image": "/brand/audy/photos/hero-etudiants.jpg",
-   "legende_fr": "Étudiants internationaux, semaine culturelle de Sias University",
-   "legende_en": "International students, Sias University culture week",
-   "auteur": "Gary Todd",
-   "licence": "CC0",
-   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-   "source": "https://commons.wikimedia.org/wiki/File:Sias_International_Culture_Week_2018_Food_from_Home_Countries_(45581382152).jpg"
-  },
-  {
    "id": "audy-etudes-cover",
    "image": "/brand/audy/photos/etudes-diplomes.jpg",
    "legende_fr": "Remise des diplômes 2017, Sias University",

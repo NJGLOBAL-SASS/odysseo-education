@@ -8,7 +8,7 @@ import { getSitePhoto } from "@/lib/content/trust";
 import { ProgramsStrip } from "@/components/home/sections";
 import { CampusVideos } from "@/components/home/campus-videos";
 import { OffersClosingSoon } from "@/components/offers/closing-soon";
-import { AdmissionsGrid, CtaBand, Eyebrow, FaqShort, HowSteps, PortalHero, StatsBand } from "./sections";
+import { AdmissionsGrid, BoursesSection, BoursesSummary, CtaBand, Eyebrow, FaqShort, HowSteps, OnSiteBlock, PortalHero, StatsBand } from "./sections";
 import { audyWhatsappLink } from "./wa";
 
 /** Accueil Audy « portail Chine » (ODY-50 §4) : une idée par bloc, mobile d'abord. */
@@ -18,6 +18,7 @@ export function AudyHome({ locale }: { locale: Locale }) {
       <PortalHero locale={locale} />
       <StatsBand locale={locale} />
       <AdmissionsGrid locale={locale} />
+      <BoursesSummary locale={locale} />
       <HowSteps locale={locale} />
       <FaqShort locale={locale} />
       <CtaBand locale={locale} />
@@ -60,9 +61,11 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
         </div>
       </section>
       <StatsBand locale={locale} />
-      <div className="bg-fond py-4">
+      <OnSiteBlock locale={locale} />
+      <div className="bg-carte py-4">
         <ProgramsStrip locale={locale} />
       </div>
+      <BoursesSection locale={locale} />
       <AdmissionsGrid locale={locale} />
       <HowSteps locale={locale} />
       <div className="bg-carte">
