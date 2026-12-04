@@ -195,28 +195,35 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Card title={t("trend")} subtitle={t("trendHint", { count: recent30.length })} className="xl:col-span-2">
+        <Card
+          title={t("trend")}
+          subtitle={t("trendHint", { count: recent30.length })}
+          className={brand.features.partners ? "xl:col-span-2" : "xl:col-span-3"}
+        >
           <TrendChart data={trend} locale={locale} />
         </Card>
 
-        <Card title={t("referral")} subtitle={t("referralHint")}>
-          <div className="grid grid-cols-3 gap-3 text-center">
-            {[
-              { label: t("clicks"), value: clicks30 },
-              { label: t("files"), value: referredSubmissions30 },
-              { label: t("conversionShort"), value: linkConversion == null ? "—" : `${linkConversion}%` },
-            ].map((k) => (
-              <div key={k.label} className="rounded-[10px] bg-fond px-2 py-3">
-                <p className="text-xl font-extrabold tabular-nums">{k.value}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-gris">{k.label}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-bord px-3 py-2.5 text-sm">
-            <Link2 className="h-4 w-4 text-rouge" />
-            <span>{t.rich("partnerShare", { pct: partnerShare, b })}</span>
-          </div>
-        </Card>
+        {/* Parrainage : seulement pour une marque avec partenaires (Audy : masqué, réactivable). */}
+        {brand.features.partners && (
+          <Card title={t("referral")} subtitle={t("referralHint")}>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              {[
+                { label: t("clicks"), value: clicks30 },
+                { label: t("files"), value: referredSubmissions30 },
+                { label: t("conversionShort"), value: linkConversion == null ? "—" : `${linkConversion}%` },
+              ].map((k) => (
+                <div key={k.label} className="rounded-[10px] bg-fond px-2 py-3">
+                  <p className="text-xl font-extrabold tabular-nums">{k.value}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-gris">{k.label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-bord px-3 py-2.5 text-sm">
+              <Link2 className="h-4 w-4 text-rouge" />
+              <span>{t.rich("partnerShare", { pct: partnerShare, b })}</span>
+            </div>
+          </Card>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

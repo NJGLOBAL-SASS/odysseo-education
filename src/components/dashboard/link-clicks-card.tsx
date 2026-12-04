@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link2 } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
+import { brand } from "@/brand";
 import { LINK_BUTTONS, LINK_SOURCES } from "@/lib/links/config";
 import { SITE_URL } from "@/lib/seo";
 
@@ -60,7 +61,8 @@ export async function LinkClicksCard() {
   const t = await getTranslations("dashboard.overview.links");
   const counts = await loadCounts();
 
-  const buttonRows: Row[] = LINK_BUTTONS.map((b) => ({
+  // « Devenir partenaire » seulement pour une marque avec partenaires (Audy : masqué).
+  const buttonRows: Row[] = LINK_BUTTONS.filter((b) => brand.features.partners || b !== "partenaire").map((b) => ({
     key: b,
     label: t(`buttons.${b}`),
     d7: counts?.button.d7.get(b) ?? 0,

@@ -15,6 +15,21 @@
    },
    "consent": {
     "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp."
+   },
+   "fullName": {
+    "placeholder": "Ex. MBARGA Aïcha"
+   },
+   "email": {
+    "placeholder": "Ex. aicha.mbarga@gmail.com"
+   },
+   "city": {
+    "placeholder": "Ex. Yaoundé"
+   },
+   "degreeAverage": {
+    "placeholder": "Ex. 12,75"
+   },
+   "degreeField": {
+    "placeholder": "Ex. Informatique, Économie, Biochimie"
    }
   },
   "done": {
@@ -24,6 +39,32 @@
      "text": "Nous vous écrivons sur WhatsApp au numéro indiqué."
     }
    }
+  },
+  "errors": {
+   "email": "Adresse email invalide, ex. aicha.mbarga@gmail.com."
+  },
+  "steps": {
+   "vous": {
+    "intro": "Qui êtes-vous, et comment vous joindre sur WhatsApp.",
+    "title": "Faisons connaissance"
+   },
+   "parcours": {
+    "title": "Vos études jusqu'ici",
+    "intro": "Votre dernier diplôme compte le plus pour les universités chinoises.",
+    "name": "Études"
+   },
+   "projet": {
+    "title": "Ce que vous visez en Chine",
+    "intro": "Ces réponses nous aident à cibler les bonnes universités et les bonnes bourses."
+   },
+   "validation": {
+    "title": "Dernière question",
+    "name": "Envoi"
+   }
+  },
+  "navigation": {
+   "next": "Étape suivante",
+   "submit": "Recevoir mon analyse gratuite"
   }
  },
  "portal": {

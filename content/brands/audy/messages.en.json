@@ -15,6 +15,21 @@
    },
    "consent": {
     "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp."
+   },
+   "fullName": {
+    "placeholder": "e.g. MBARGA Aïcha"
+   },
+   "email": {
+    "placeholder": "e.g. aicha.mbarga@gmail.com"
+   },
+   "city": {
+    "placeholder": "e.g. Yaoundé"
+   },
+   "degreeAverage": {
+    "placeholder": "e.g. 12.75"
+   },
+   "degreeField": {
+    "placeholder": "e.g. Computer science, Economics, Biochemistry"
    }
   },
   "done": {
@@ -24,6 +39,32 @@
      "text": "We'll write to you on WhatsApp at the number provided."
     }
    }
+  },
+  "errors": {
+   "email": "Invalid email address, e.g. aicha.mbarga@gmail.com."
+  },
+  "steps": {
+   "vous": {
+    "intro": "Who you are, and how to reach you on WhatsApp.",
+    "title": "Let's get to know you"
+   },
+   "parcours": {
+    "title": "Your studies so far",
+    "intro": "Your latest degree matters most to Chinese universities.",
+    "name": "Studies"
+   },
+   "projet": {
+    "title": "What you are aiming for in China",
+    "intro": "Your answers help us target the right universities and scholarships."
+   },
+   "validation": {
+    "title": "Last question",
+    "name": "Send"
+   }
+  },
+  "navigation": {
+   "next": "Next step",
+   "submit": "Get my free assessment"
   }
  },
  "portal": {

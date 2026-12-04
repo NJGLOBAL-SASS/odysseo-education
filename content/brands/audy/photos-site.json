@@ -2,24 +2,24 @@
  "_comment": "Photos propres au site Audy Consulting (licence libre, Wikimedia Commons), ajoutées à content/photos-site.json et créditées sur /credits-photos. Ne jamais ajouter une image sans auteur, licence et source.",
  "photos": [
   {
-   "id": "audy-hero-xiamen",
-   "image": "/brand/audy/photos/hero-xiamen.jpg",
-   "legende_fr": "Université de Xiamen au coucher du soleil",
-   "legende_en": "Xiamen University at sunset",
-   "auteur": "Ratvirgin",
-   "licence": "CC BY-SA 3.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Panoramatic_view_of_xiamen_university_at_sunset.jpg"
+   "id": "audy-hero",
+   "image": "/brand/audy/photos/hero-etudiants.jpg",
+   "legende_fr": "Étudiants internationaux, semaine culturelle de Sias University",
+   "legende_en": "International students, Sias University culture week",
+   "auteur": "Gary Todd",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Sias_International_Culture_Week_2018_Food_from_Home_Countries_(45581382152).jpg"
   },
   {
-   "id": "audy-services-cover",
-   "image": "/brand/audy/photos/services-cover.jpg",
-   "legende_fr": "Campus de l'université Jiao Tong de Shanghai",
-   "legende_en": "Shanghai Jiao Tong University campus",
-   "auteur": "Ziqi CHAI",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:A_panorama_of_Shanghai_Jiao_Tong_University_school_campus.jpg"
+   "id": "audy-etudes-cover",
+   "image": "/brand/audy/photos/etudes-diplomes.jpg",
+   "legende_fr": "Remise des diplômes 2017, Sias University",
+   "legende_en": "2017 graduation, Sias University",
+   "auteur": "Gary Todd",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:2017_Sias_Graduation_(35172427865).jpg"
   },
   {
    "id": "audy-service-orientation",

@@ -335,12 +335,12 @@ export const BRANDS: Record<BrandId, Brand> = {
     // Photos sous licence libre (Wikimedia Commons), créditées dans content/brands/audy/photos-site.json.
     images: {
       heroBanner: null,
-      heroSlides: ["audy-hero-xiamen", "audy-services-cover"],
-      pageBanner: "/brand/audy/photos/hero-xiamen.jpg",
+      heroSlides: ["audy-hero", "audy-etudes-cover"],
+      pageBanner: "/brand/audy/photos/etudes-diplomes.jpg",
       // Mêmes lettres qu'Odysseo (accords signés), refaites au filigrane « AUDY CONSULTING » (_ameliorations/preuves).
       proofsDir: "/brand/audy/preuves",
       brochuresDir: "/brand/audy/brochures",
-      servicesCover: "/brand/audy/photos/services-cover.jpg",
+      servicesCover: "/brand/audy/photos/etudes-diplomes.jpg",
       services: {
         orientation: "/brand/audy/photos/service-orientation.jpg",
         bourses: "/brand/audy/photos/service-bourses.jpg",

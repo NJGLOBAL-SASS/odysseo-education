@@ -50,6 +50,47 @@ body {
     @apply chip border-noir bg-noir text-white;
   }
 
+  /* Formulaire d'analyse Audy (.form-audy, page /postuler) : une carte numérotée par question,
+     choix en bordeaux. Sans effet sur Odysseo (la classe n'y est jamais posée). */
+  .form-audy .intake-card {
+    counter-reset: question;
+    @apply bg-transparent p-0 shadow-none;
+  }
+  .form-audy .intake-card > section > h2 {
+    @apply font-heading text-2xl font-bold sm:text-[28px];
+  }
+  .form-audy .intake-field {
+    counter-increment: question;
+    @apply mb-3 rounded-[14px] border border-bord bg-carte p-4 transition-colors focus-within:border-rouge/60 sm:p-5;
+  }
+  .form-audy .intake-field .intake-field {
+    counter-increment: none;
+    @apply mb-3 rounded-none border-0 bg-transparent p-0;
+  }
+  .form-audy .intake-label {
+    @apply mb-2.5 flex items-start gap-2.5 text-base;
+  }
+  .form-audy .intake-field > .intake-label::before {
+    content: counter(question);
+    @apply flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-rouge/10 text-xs font-bold text-rouge;
+  }
+  .form-audy .intake-field .intake-field > .intake-label::before {
+    content: none;
+  }
+  .form-audy .intake-req {
+    @apply order-last ml-0.5 mr-0;
+  }
+  .form-audy .field-input,
+  .form-audy .field-error {
+    @apply rounded-xl focus:border-rouge focus:ring-rouge/10;
+  }
+  .form-audy .chip {
+    @apply rounded-full;
+  }
+  .form-audy .chip-selected {
+    @apply border-rouge bg-rouge;
+  }
+
   /* Chargements : bloc gris avec reflet qui balaie (respecte prefers-reduced-motion). */
   .skeleton {
     @apply relative overflow-hidden rounded-md bg-[#E9E9EE];

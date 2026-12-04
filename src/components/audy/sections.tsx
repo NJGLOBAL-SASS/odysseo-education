@@ -6,8 +6,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/programs";
 import { getFaq } from "@/lib/content/faq";
 import { getAdmissionLetters, getSitePhoto, getStats, proofCaption, statDetail, statLabel } from "@/lib/content/trust";
-import { ProofGallery } from "@/components/trust/proof-gallery";
 import { CountUp } from "@/components/ui/count-up";
+import { AdmissionsTabs, type AdmissionGroup } from "./admissions-tabs";
 import { audyWhatsappLink } from "./wa";
 
 /** Petit surtitre Audy : filet or + texte espacé. */
@@ -23,7 +23,7 @@ export function Eyebrow({ children, light = false }: { children: string; light?:
 /** Accueil « portail » : titre, deux grandes portes (Études / Business), photo en arche. */
 export function PortalHero({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
-  const photo = getSitePhoto("audy-hero-xiamen");
+  const photo = getSitePhoto("audy-hero");
   return (
     <section className="relative overflow-hidden bg-fond">
       <div className="wrap-site grid items-center gap-8 pb-10 pt-6 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-16 lg:pt-16">
@@ -51,11 +51,11 @@ export function PortalHero({ locale }: { locale: Locale }) {
           </div>
         </div>
         {photo && (
-          <figure className="reveal relative mx-auto hidden w-full max-w-md lg:block" style={{ transitionDelay: "120ms" }}>
+          <figure className="reveal relative mx-auto w-full max-w-[300px] sm:max-w-sm lg:max-w-md" style={{ transitionDelay: "120ms" }}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] border-[6px] border-carte shadow-pop">
-              <Image src={photo.image} alt={(locale === "en" && photo.legende_en) || photo.legende_fr} fill priority sizes="420px" className="audy-kenburns object-cover" />
+              <Image src={photo.image} alt={(locale === "en" && photo.legende_en) || photo.legende_fr} fill priority sizes="(min-width: 1024px) 420px, 300px" className="audy-kenburns object-cover object-top" />
             </div>
-            <span className="absolute -bottom-3 -left-3 h-24 w-24 rounded-full border border-or" aria-hidden="true" />
+            <span className="absolute -bottom-3 -left-3 hidden h-24 w-24 rounded-full border border-or lg:block" aria-hidden="true" />
             <figcaption className="mt-3 text-center text-[11px] text-gris">
               {(locale === "en" && photo.legende_en) || photo.legende_fr} · {photo.auteur} · {photo.licence}
             </figcaption>
@@ -91,12 +91,25 @@ export function StatsBand({ locale }: { locale: Locale }) {
   );
 }
 
-/** Lettres d'admission réelles (mêmes preuves qu'Odysseo, accords signés), en grille. */
-export function AdmissionsGrid({ locale, limit = 8 }: { locale: Locale; limit?: number }) {
+/** Lettres d'admission réelles (mêmes preuves qu'Odysseo, accords signés) : toutes, par rentrée, la plus récente d'abord. */
+export function AdmissionsGrid({ locale }: { locale: Locale }) {
   const letters = getAdmissionLetters();
   if (letters.length === 0) return null;
   const t = audyTexts(locale);
-  const items = letters.slice(0, limit).map((p) => ({ id: p.id, image: p.image, caption: proofCaption(p, locale) }));
+  // Les deux rentrées les plus récentes ont chacune leur onglet ; les plus anciennes sont regroupées.
+  const years = Array.from(new Set(letters.map((p) => p.annee ?? 0))).sort((a, b) => b - a);
+  const own = years.slice(0, 2);
+  const olderFrom = years[2];
+  const groups: AdmissionGroup[] = [];
+  for (const y of own) {
+    groups.push({ key: String(y), label: y ? t.admissions.year(y) : "—", items: [] });
+  }
+  if (olderFrom !== undefined) groups.push({ key: "older", label: t.admissions.older(olderFrom), items: [] });
+  for (const p of letters) {
+    const y = p.annee ?? 0;
+    const group = own.includes(y) ? groups.find((g) => g.key === String(y)) : groups.find((g) => g.key === "older");
+    group?.items.push({ id: p.id, image: p.image, caption: proofCaption(p, locale) });
+  }
   return (
     <section id="admissions" className="scroll-mt-24 bg-carte py-14 sm:py-20">
       <div className="wrap-site">
@@ -114,9 +127,9 @@ export function AdmissionsGrid({ locale, limit = 8 }: { locale: Locale; limit?: 
           </p>
         </div>
         <div className="reveal mt-8">
-          <ProofGallery layout="grid" items={items} />
+          <AdmissionsTabs groups={groups} locale={locale} />
         </div>
-        <p className="mt-5 flex items-start gap-2 text-sm text-gris">
+        <p className="mt-6 flex items-start gap-2 text-sm text-gris">
           <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" /> {t.trust}
         </p>
       </div>

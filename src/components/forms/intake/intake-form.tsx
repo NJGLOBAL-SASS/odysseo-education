@@ -308,7 +308,7 @@ export function IntakeForm() {
         </div>
       )}
 
-      <div className="card mt-2 p-4">
+      <div className="intake-card card mt-2 p-4">
         {step === 0 && <StepVous data={data} errors={errors} onChange={onChange} />}
         {step === 1 && <StepParcours data={data} errors={errors} onChange={onChange} />}
         {step === 2 && <StepProjet data={data} errors={errors} onChange={onChange} />}

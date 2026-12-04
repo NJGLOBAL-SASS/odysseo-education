@@ -28,12 +28,13 @@ export function AudyHome({ locale }: { locale: Locale }) {
 /** /etudes : tout le parcours étudiant, mis en page à la façon d'Audy. */
 export function AudyEtudes({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
-  const photo = getSitePhoto("audy-services-cover");
+  const photo = getSitePhoto("audy-etudes-cover");
   return (
     <>
       <section className="relative isolate overflow-hidden bg-noir text-white">
-        {photo && <Image src={photo.image} alt="" fill priority sizes="100vw" className="audy-kenburns -z-10 object-cover opacity-55" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-noir via-noir/60 to-noir/20" />
+        {photo && <Image src={photo.image} alt="" fill priority sizes="100vw" className="audy-kenburns -z-10 object-cover object-[60%_center] opacity-80" />}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-noir via-noir/75 to-noir/10" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-noir/80 to-transparent" />
         <div className="wrap-site flex min-h-[460px] flex-col justify-end pb-12 pt-24 sm:min-h-[520px]">
           <div className="reveal max-w-2xl">
             <Eyebrow light>{t.etudes.eyebrow}</Eyebrow>
@@ -62,7 +63,7 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
       <div className="bg-fond py-4">
         <ProgramsStrip locale={locale} />
       </div>
-      <AdmissionsGrid locale={locale} limit={12} />
+      <AdmissionsGrid locale={locale} />
       <HowSteps locale={locale} />
       <div className="bg-carte">
         <OffersClosingSoon locale={locale} />

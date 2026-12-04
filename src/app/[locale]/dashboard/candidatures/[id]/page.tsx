@@ -255,7 +255,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                 <Globe className="h-4 w-4 text-gris" /> {t("directArrival")}
               </div>
             )}
-            <Row label={r("typedCode")} value={!viaLink ? candidate.referredByPartnerDeclared : null} />
+            {brand.features.partners && <Row label={r("typedCode")} value={!viaLink ? candidate.referredByPartnerDeclared : null} />}
             <Row label={r("discovery")} value={optionLabel("discoverySource", candidate.discoverySource, L)} />
             <Row label={r("offerRef")} value={candidate.offerRef} />
             <Row label={r("utmSource")} value={candidate.utmSource} />
