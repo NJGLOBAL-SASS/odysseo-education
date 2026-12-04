@@ -11,6 +11,7 @@ import { ProgramsStrip } from "@/components/home/sections";
 import { CampusVideos } from "@/components/home/campus-videos";
 import { OffersClosingSoon } from "@/components/offers/closing-soon";
 import { AdmissionsGrid, BoursesSection, BoursesSummary, CtaBand, Eyebrow, FaqShort, HowSteps, OnSiteBlock, PortalHero, StatsBand, TeamSection } from "./sections";
+import { EtudesSlides, type EtudesSlide } from "./etudes-slides";
 import { audyWhatsappLink } from "./wa";
 
 /** Accueil Audy « portail Chine » (ODY-50 §4) : une idée par bloc, mobile d'abord. */
@@ -31,19 +32,27 @@ export function AudyHome({ locale }: { locale: Locale }) {
 /** /etudes : tout le parcours étudiant, mis en page à la façon d'Audy. */
 export function AudyEtudes({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
-  const photo = getSitePhoto("audy-etudes-cover");
+  // Bannière : Audrey sur son campus (photo réelle), puis des universités chinoises sous licence libre.
+  const campus: [string, string][] = [
+    ["audy-etudes-wuhan", "object-[50%_40%]"],
+    ["audy-etudes-tsinghua", "object-[50%_30%]"],
+    ["audy-etudes-pku", "object-[60%_50%]"],
+  ];
+  const slides: EtudesSlide[] = [{ src: AUDREY_PHOTOS.campus.src, position: "object-[50%_40%]", caption: t.etudes.audreyCaption }];
+  for (const [id, position] of campus) {
+    const p = getSitePhoto(id);
+    if (p) slides.push({ src: p.image, position, caption: (locale === "en" && p.legende_en) || p.legende_fr, credit: [p.auteur, p.licence].filter(Boolean).join(" · ") });
+  }
   return (
     <>
       <section className="relative isolate overflow-hidden bg-noir text-white">
-        {photo && <Image src={photo.image} alt="" fill priority sizes="100vw" className="audy-kenburns -z-10 object-cover object-[60%_center] opacity-80" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-noir via-noir/75 to-noir/10" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-noir/80 to-transparent" />
-        <div className="wrap-site flex min-h-[460px] flex-col justify-end pb-12 pt-24 sm:min-h-[520px]">
-          <div className="reveal max-w-2xl">
+        <EtudesSlides slides={slides} label={t.etudes.slidesLabel} goToLabels={slides.map((_, i) => t.etudes.goTo(i + 1, slides.length))} />
+        <div className="wrap-site flex flex-col justify-center pb-12 pt-6 md:min-h-[580px] md:py-20">
+          <div className="reveal md:max-w-[50%] lg:max-w-[48%]">
             <Eyebrow light>{t.etudes.eyebrow}</Eyebrow>
-            <h1 className="mt-4 text-[2.3rem] leading-[1.08] sm:text-6xl">{t.etudes.title}</h1>
+            <h1 className="mt-4 text-[2.3rem] leading-[1.08] sm:text-5xl xl:text-6xl">{t.etudes.title}</h1>
             <p className="mt-4 text-[17px] leading-relaxed text-white/85">{t.etudes.subtitle}</p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
               <Link href="/postuler" className="btn-primary sm:!w-auto" data-track-location="etudes-hero">
                 {t.etudes.apply} <ArrowRight className="h-5 w-5" />
               </Link>
@@ -51,7 +60,7 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
                 {t.etudes.offers}
               </Link>
             </div>
-            <ul className="mt-6 flex flex-col gap-2 text-sm text-white/85 sm:flex-row sm:gap-6">
+            <ul className="mt-6 flex flex-col gap-2 text-sm text-white/85">
               {t.etudes.points.map((p) => (
                 <li key={p} className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-or" strokeWidth={3} /> {p}
@@ -59,7 +68,6 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </div>
-          {photo && <p className="mt-6 text-right text-[10px] text-white/50">{(locale === "en" && photo.legende_en) || photo.legende_fr} · {photo.auteur} · {photo.licence}</p>}
         </div>
       </section>
       <StatsBand locale={locale} />

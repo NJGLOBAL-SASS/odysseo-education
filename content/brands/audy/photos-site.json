@@ -50,6 +50,36 @@
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:201704_Gate_of_Fudan_University_Jiangwan_Campus.jpg"
+  },
+  {
+   "id": "audy-etudes-wuhan",
+   "image": "/brand/audy/photos/etudes-wuhan.jpg",
+   "legende_fr": "Portique de l'université de Wuhan",
+   "legende_en": "Wuhan University gateway",
+   "auteur": "Yumeto",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:20231125_Wuhan_Daxue.jpg"
+  },
+  {
+   "id": "audy-etudes-tsinghua",
+   "image": "/brand/audy/photos/etudes-tsinghua.jpg",
+   "legende_fr": "Deuxième porte de l'université Tsinghua, Pékin",
+   "legende_en": "Second Gate of Tsinghua University, Beijing",
+   "auteur": "清華匿名學生",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:2019%E5%B9%B4%E6%B8%85%E8%8F%AF%E4%BA%8C%E6%A0%A1%E9%96%80.jpg"
+  },
+  {
+   "id": "audy-etudes-pku",
+   "image": "/brand/audy/photos/etudes-pku.jpg",
+   "legende_fr": "Porte ouest de l'université de Pékin",
+   "legende_en": "West Gate of Peking University",
+   "auteur": "維基小霸王",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:West_Gate_of_Peking_University_HDR_4.JPG"
   }
  ]
 }

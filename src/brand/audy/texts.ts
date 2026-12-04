@@ -55,6 +55,9 @@ export const AUDY_TEXTS = {
       apply: "Analyse gratuite de mon profil",
       offers: "Voir les offres",
       points: ["Analyse gratuite, sans engagement", "Réponse sur WhatsApp sous 24 h", "Paiement par étapes"],
+      slidesLabel: "Photos : Audrey sur son campus, puis des universités chinoises",
+      goTo: (n: number, total: number) => `Afficher la photo ${n} sur ${total}`,
+      audreyCaption: "Audrey sur son campus, en Chine. Photo réelle.",
     },
     business: {
       eyebrow: "Business en Chine",
@@ -249,6 +252,9 @@ export const AUDY_TEXTS = {
       apply: "Free profile assessment",
       offers: "See the offers",
       points: ["Free, no commitment", "Reply on WhatsApp within 24 hours", "Payment in stages"],
+      slidesLabel: "Photos: Audrey on her campus, then Chinese universities",
+      goTo: (n: number, total: number) => `Show photo ${n} of ${total}`,
+      audreyCaption: "Audrey on her campus in China. Real photo.",
     },
     business: {
       eyebrow: "Business in China",
