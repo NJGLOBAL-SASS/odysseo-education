@@ -711,7 +711,8 @@ export async function ClosingCta({
 async function PrintPageHeader({ program, locale }: { program: Program; locale: Locale }) {
   const t = await getTranslations("programs.brochure");
   return (
-    <div className="brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white">
+    // Audy (ODY-52) : bandeau bordeaux et filet or, comme la grille tarifaire d'origine.
+    <div className={brand.id === "audy" ? "brochure-bleed mb-7 border-b-[4px] border-or bg-rouge py-3.5 text-white" : "brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white"}>
       <div className="flex items-center justify-between">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-[9mm] w-auto" />

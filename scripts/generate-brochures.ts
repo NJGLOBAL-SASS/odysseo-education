@@ -34,13 +34,18 @@ if (programs.length === 0) throw new Error(`Aucun cursus ne correspond à --only
 
 // Marque du build (NEXT_PUBLIC_BRAND) : contact et couleurs du pied de page. Sans e-mail : WhatsApp.
 const contactLine = brand.contacts.email || `WhatsApp ${brand.contacts.whatsappDisplay}`;
-const CONTACT = { fr: `Contact : ${contactLine}`, en: `Contact: ${contactLine}` };
+// Audy (ODY-52) : pied de page de la grille tarifaire d'origine (« Audy Consulting · WhatsApp … », « 1 / 6 »).
+const audy = brand.id === "audy";
+const CONTACT = audy
+  ? { fr: `${brand.name} · ${contactLine}`, en: `${brand.name} · ${contactLine}` }
+  : { fr: `Contact : ${contactLine}`, en: `Contact: ${contactLine}` };
+const PAGE_NUMBER = audy ? `<span class="pageNumber"></span> / <span class="totalPages"></span>` : `<span class="pageNumber"></span>`;
 const footer = (locale: Locale) => `
   <div style="width:100%;padding:0 14mm;font-family:Inter,Arial,sans-serif;font-size:12.5px;color:${brand.colors.muted};
               -webkit-print-color-adjust:exact;">
     <div style="border-top:1.5px solid ${brand.colors.primary};padding-top:2.5mm;display:flex;justify-content:space-between;">
       <span>${CONTACT[locale]}</span>
-      <span style="color:${brand.colors.primary};font-weight:700;"><span class="pageNumber"></span></span>
+      <span style="color:${brand.colors.primary};font-weight:700;">${PAGE_NUMBER}</span>
     </div>
   </div>`;
 

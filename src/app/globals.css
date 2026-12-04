@@ -247,3 +247,26 @@ body {
   padding-left: var(--brochure-gutter);
   padding-right: var(--brochure-gutter);
 }
+
+/* Brochures Audy (ODY-52) : aspect de la grille tarifaire d'origine (police Plus Jakarta Sans,
+   gris chauds, angles nets). Classe posée seulement pour Audy. */
+.brochure-audy,
+.brochure-audy :is(h1, h2, h3, h4, .font-heading) {
+  font-family: var(--font-jakarta), Inter, Arial, sans-serif;
+  letter-spacing: normal;
+}
+.brochure-audy :is(h2, h3) {
+  letter-spacing: -0.01em;
+}
+.brochure-audy :is(.bg-\[\#F2F2F4\], .bg-\[\#F7F7F8\]) {
+  background-color: #f7f5f3;
+}
+.brochure-audy .bg-\[\#E3E3E8\] {
+  background-color: #e8e2e0;
+}
+.brochure-audy :is(.rounded-sm, .rounded-\[4px\], .rounded-\[5px\], .rounded-\[8px\], .rounded-\[10px\]) {
+  border-radius: 2px;
+}
+.brochure-audy h2 {
+  font-size: 25px;
+}
