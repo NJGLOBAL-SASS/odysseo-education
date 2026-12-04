@@ -15,14 +15,15 @@ import universitesJson from "../../../content/universites.json";
 import photosSiteJson from "../../../content/photos-site.json";
 import videosJson from "../../../content/videos.json";
 import audyPhotosJson from "../../../content/brands/audy/photos-site.json";
+import audyChiffresJson from "../../../content/brands/audy/chiffres.json";
 import { brand } from "@/brand";
 
 /**
  * Contenus propres à une marque (content/brands/<id>/) : remplacent (preuves) ou complètent
  * (photos) les fichiers communs. Audy reprend les mêmes preuves qu'Odysseo (accords signés). Odysseo : aucun fichier propre, contenus communs inchangés.
  */
-const BRAND_CONTENT: Partial<Record<typeof brand.id, { preuves?: unknown; photos?: unknown }>> = {
-  audy: { photos: audyPhotosJson },
+const BRAND_CONTENT: Partial<Record<typeof brand.id, { preuves?: unknown; photos?: unknown; chiffres?: unknown }>> = {
+  audy: { photos: audyPhotosJson, chiffres: audyChiffresJson },
 };
 const OWN = BRAND_CONTENT[brand.id] ?? {};
 
@@ -88,7 +89,9 @@ export type Stat = {
   detail_fr?: string | null;
   detail_en?: string | null;
 };
-const RAW_STATS = (chiffresJson as { chiffres: Stat[] }).chiffres;
+// Chiffres propres à une marque : remplacent, entrée par entrée (même id), les champs indiqués.
+const STAT_OVERRIDES = (OWN.chiffres as { chiffres: Record<string, Partial<Stat>> } | undefined)?.chiffres ?? {};
+const RAW_STATS = (chiffresJson as { chiffres: Stat[] }).chiffres.map((s) => ({ ...s, ...STAT_OVERRIDES[s.id] }));
 
 export type UniversityLogo = {
   id: string;
