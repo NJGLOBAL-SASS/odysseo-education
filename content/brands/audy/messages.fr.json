@@ -6,7 +6,15 @@
    "banner": "Les universités chinoises qui correspondent à votre profil",
    "slogan": "Un accompagnement personnel, de l'admission à l'arrivée."
   },
-  "disclaimer": "{brandName} est un service d'accompagnement. Les admissions et les bourses relèvent des universités ; les visas, des autorités consulaires. Tarifs en FCFA (équivalent en euros indicatif, 1 € = 655,957 FCFA), valables pour les rentrées 2027."
+  "disclaimer": "{brandName} est un service d'accompagnement. Les admissions et les bourses relèvent des universités ; les visas, des autorités consulaires. Tarifs en FCFA (équivalent en euros indicatif, 1 € = 655,957 FCFA), valables pour les rentrées 2027.",
+  "example": {
+   "second": {
+    "title": "Un 2e exemple, tiré d'une vraie lettre d'admission",
+    "university": "<b>Hubei University of Technology</b> (Wuhan), Licence en génie mécanique enseignée en anglais, rentrée de mars 2025 : scolarité officielle de 20 000 RMB par an, soit environ 2 000 000 FCFA. Avec sa bourse partielle, l'étudiant paie 11 000 RMB, soit environ 1 100 000 FCFA par an.",
+    "partial": "Bourse partielle 45 %",
+    "note": "Chiffres tirés de la lettre d'admission d'un étudiant (nom masqué). Logement en plus : de 4 000 à 10 000 RMB par an selon la chambre. Le semestre de chinois de la rentrée de mars est offert par l'université."
+   }
+  }
  },
  "intake": {
   "fields": {

@@ -291,6 +291,10 @@ export async function BachelorExampleSection() {
     { n: 3, amount: 400_000, cls: "bg-noir text-white", h: "h-[70px] print:h-[64px]" },
     { n: 4, amount: 200_000, cls: "bg-gris text-white", h: "h-[35px] print:h-[40px]" },
   ];
+  // Audy (fondateur, 04/12/2026) : 2e exemple tiré d'une vraie lettre d'admission (Hubei University of
+  // Technology, 2025) : scolarité 20 000 RMB/an, 11 000 RMB après bourse (1 RMB ≈ 100 FCFA). Textes dans
+  // content/brands/audy/messages.*.json ; Odysseo n'affiche que l'exemple de Jiangsu.
+  const second = brand.id === "audy" ? { full: 2_000_000, paid: 1_100_000 } : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
@@ -333,6 +337,34 @@ export async function BachelorExampleSection() {
         </div>
         <div className="rounded-[8px] bg-noir p-4 text-[15px] leading-snug text-white md:w-[230px] print:w-[230px]">{t.rich("callout", { b, r })}</div>
       </div>
+
+      {second && (
+        <div className="mt-8 border-t border-bord pt-6">
+          <p className="mb-3 text-sm font-extrabold uppercase">{t("second.title")}</p>
+          <Callout>{t.rich("second.university", { b })}</Callout>
+          <div className="mt-4 space-y-2.5">
+            <div className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-3 text-[15px] sm:grid-cols-[200px_1fr_110px]">
+              <span>{t("withoutScholarship")}</span>
+              <span className="h-5 rounded-sm bg-[#E3E3E8]" />
+              <b className="text-right">{formatFcfa(second.full, locale)}</b>
+            </div>
+            <div className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-3 text-[15px] sm:grid-cols-[200px_1fr_110px]">
+              <span>{t("second.partial")}</span>
+              <span className="flex h-5 overflow-hidden rounded-sm">
+                <span className="bg-rouge" style={{ width: `${(second.paid / second.full) * 100}%` }} />
+                <span className="flex flex-1 items-center justify-center bg-rouge-200 text-xs font-bold text-rouge-fonce">
+                  <span className="hidden sm:inline">{t("offered")}</span>
+                </span>
+              </span>
+              <span className="text-right">
+                <b className="text-rouge">{formatFcfa(second.paid, locale)}</b>
+                <span className="block text-xs text-gris">{t("perYear")}</span>
+              </span>
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-gris">{t("second.note")}</p>
+        </div>
+      )}
 
       <Callout className="mt-5">{t.rich("more", { b })}</Callout>
       <p className="mt-2 text-sm text-gris">{t("disclaimer")}</p>
