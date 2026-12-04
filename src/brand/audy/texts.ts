@@ -2,7 +2,7 @@
  * Textes propres au site Audy Consulting (portail Chine, ODY-50 étape C) : en-tête, accueil
  * « portail », page Études, page Business, pied de page. Séparés de src/i18n/messages pour ne
  * rien changer au site Odysseo.
- * Titre du héros validé par le fondateur le 04/12/2026.
+ * Titre du héros validé par le fondateur le 04/12/2026. « 3 ans d'expérience » et durées des cursus : fondateur, 04/12/2026.
  */
 export const AUDY_TEXTS = {
   fr: {
@@ -11,7 +11,7 @@ export const AUDY_TEXTS = {
       eyebrow: "Audy Consulting · Chine",
       title: "Votre projet en Chine, guidé de A à Z",
       subtitle:
-        "Plus de 7 ans d'expérience en Chine : nous vous ouvrons les portes des universités chinoises, et bientôt celles du business.",
+        "3 ans d'expérience en Chine : nous vous ouvrons les portes des universités chinoises, et bientôt celles du business.",
       photoCredit: "Université de Xiamen",
     },
     doors: {
@@ -84,7 +84,7 @@ export const AUDY_TEXTS = {
         name: "Audrey",
         role: "Fondatrice · Directrice des admissions",
         roleBusiness: "Fondatrice · Responsable Business Chine",
-        bio: "Basée en Chine depuis plus de 7 ans, Audrey suit personnellement chaque dossier, du choix de l'université jusqu'à l'arrivée.",
+        bio: "Forte de 3 ans d'expérience en Chine, Audrey suit personnellement chaque dossier, du choix de l'université jusqu'à l'arrivée.",
         alt: "Audrey, fondatrice d'Audy Consulting",
       },
       whatsapp: "Écrire sur WhatsApp",
@@ -92,7 +92,7 @@ export const AUDY_TEXTS = {
     onSite: {
       eyebrow: "Sur place",
       title: "Sur place en Chine avec vous",
-      text: "Plus de 7 ans en Chine : Audrey connaît les universités, les démarches et la vie étudiante de l'intérieur. À votre arrivée, un membre de l'équipe ou un représentant vous attend à l'aéroport.",
+      text: "3 ans d'expérience en Chine : Audrey connaît les universités, les démarches et la vie étudiante de l'intérieur. À votre arrivée, un membre de l'équipe ou un représentant vous attend à l'aéroport.",
       caption: "Audrey sur son campus, en Chine. Photo réelle.",
       alt: "Audrey sur un campus universitaire en Chine",
       whatsapp: "Poser une question sur WhatsApp",
@@ -107,7 +107,7 @@ export const AUDY_TEXTS = {
       rowsLabel: { full: "Avec une bourse totale", language: "Programme de langue" },
       rows: { tuition: "Scolarité", housing: "Logement", insurance: "Assurance santé", allowance: "Allocation mensuelle" },
       partial: "Bourse partielle : réduction ou exonération d'une partie des frais de scolarité, parfois du logement.",
-      source: "D'après nos grilles tarifaires 2027. L'admission et la bourse sont décidées par l'université.",
+      source: "D'après nos grilles tarifaires 2027. Durées indicatives : elles varient selon l'université. L'admission et la bourse sont décidées par l'université.",
       brochure: "Grille tarifaire (PDF)",
       summary: "Comparer les bourses par niveau",
       levels: [
@@ -115,7 +115,7 @@ export const AUDY_TEXTS = {
           id: "langue",
           name: "Langue chinoise",
           target: "Frais réduits ou gratuité",
-          duration: "Un semestre ou une année",
+          duration: "De 6 mois à 1 an, voire 2 ans",
           scope: "language",
           rows: [
             { key: "tuition", mark: "maybe", text: "Réduite, parfois gratuite" },
@@ -130,7 +130,7 @@ export const AUDY_TEXTS = {
           id: "licence",
           name: "Licence",
           target: "Surtout partielle",
-          duration: null,
+          duration: "Généralement 4 ans",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Couverte" },
@@ -145,7 +145,7 @@ export const AUDY_TEXTS = {
           id: "master",
           name: "Master",
           target: "Totale ou partielle",
-          duration: null,
+          duration: "2 ou 3 ans selon l'université",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Couverte" },
@@ -160,7 +160,7 @@ export const AUDY_TEXTS = {
           id: "doctorat",
           name: "Doctorat",
           target: "Totale ou partielle",
-          duration: null,
+          duration: "3 à 5 ans selon l'université",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Couverte" },
@@ -178,7 +178,7 @@ export const AUDY_TEXTS = {
       title: "Audy Consulting, une équipe basée en Chine",
       text: "Nous accompagnons les étudiants francophones qui veulent étudier en Chine avec une bourse, et bientôt les entrepreneurs qui veulent y faire des affaires.",
       points: [
-        { title: "Basés à Zhenjiang, en Chine", text: "Plus de 7 ans d'expérience en Chine. Nous connaissons les universités, les démarches et la vie sur place." },
+        { title: "Basés à Zhenjiang, en Chine", text: "3 ans d'expérience en Chine. Nous connaissons les universités, les démarches et la vie sur place." },
         { title: "Un accompagnement personnel", text: "De l'analyse gratuite de votre profil jusqu'à l'accueil à l'aéroport et votre chambre équipée." },
         { title: "Des preuves, pas des promesses", text: "Des lettres d'admission réelles, reçues par nos étudiants et floutées avec leur accord." },
       ],
@@ -205,7 +205,7 @@ export const AUDY_TEXTS = {
     hero: {
       eyebrow: "Audy Consulting · China",
       title: "Your project in China, guided from A to Z",
-      subtitle: "Over 7 years of experience in China: we open the doors of Chinese universities for you, and soon those of business.",
+      subtitle: "3 years of experience in China: we open the doors of Chinese universities for you, and soon those of business.",
       photoCredit: "Xiamen University",
     },
     doors: {
@@ -277,7 +277,7 @@ export const AUDY_TEXTS = {
         name: "Audrey",
         role: "Founder · Head of admissions",
         roleBusiness: "Founder · Head of Business in China",
-        bio: "Based in China for over 7 years, Audrey personally follows every application, from choosing the university to your arrival.",
+        bio: "With 3 years of experience in China, Audrey personally follows every application, from choosing the university to your arrival.",
         alt: "Audrey, founder of Audy Consulting",
       },
       whatsapp: "Write on WhatsApp",
@@ -285,7 +285,7 @@ export const AUDY_TEXTS = {
     onSite: {
       eyebrow: "On site",
       title: "With you, on site in China",
-      text: "Over 7 years in China: Audrey knows the universities, the procedures and student life from the inside. When you land, a team member or a representative is waiting for you at the airport.",
+      text: "3 years of experience in China: Audrey knows the universities, the procedures and student life from the inside. When you land, a team member or a representative is waiting for you at the airport.",
       caption: "Audrey on her campus in China. Real photo.",
       alt: "Audrey on a university campus in China",
       whatsapp: "Ask a question on WhatsApp",
@@ -300,7 +300,7 @@ export const AUDY_TEXTS = {
       rowsLabel: { full: "With a full scholarship", language: "Language programme" },
       rows: { tuition: "Tuition", housing: "Housing", insurance: "Health insurance", allowance: "Monthly allowance" },
       partial: "Partial scholarship: reduction or waiver of part of the tuition fees, sometimes housing.",
-      source: "Based on our 2027 fee schedules. Admission and scholarships are decided by the university.",
+      source: "Based on our 2027 fee schedules. Durations are indicative and vary by university. Admission and scholarships are decided by the university.",
       brochure: "Fee schedule (PDF)",
       summary: "Compare scholarships by level",
       levels: [
@@ -308,7 +308,7 @@ export const AUDY_TEXTS = {
           id: "langue",
           name: "Chinese language",
           target: "Reduced fees or free tuition",
-          duration: "One semester or one year",
+          duration: "6 months to 1 year, or even 2 years",
           scope: "language",
           rows: [
             { key: "tuition", mark: "maybe", text: "Reduced, sometimes free" },
@@ -323,7 +323,7 @@ export const AUDY_TEXTS = {
           id: "licence",
           name: "Bachelor's",
           target: "Mostly partial",
-          duration: null,
+          duration: "Usually 4 years",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Covered" },
@@ -338,7 +338,7 @@ export const AUDY_TEXTS = {
           id: "master",
           name: "Master's",
           target: "Full or partial",
-          duration: null,
+          duration: "2 or 3 years depending on the university",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Covered" },
@@ -353,7 +353,7 @@ export const AUDY_TEXTS = {
           id: "doctorat",
           name: "PhD",
           target: "Full or partial",
-          duration: null,
+          duration: "3 to 5 years depending on the university",
           scope: "full",
           rows: [
             { key: "tuition", mark: "yes", text: "Covered" },
@@ -371,7 +371,7 @@ export const AUDY_TEXTS = {
       title: "Audy Consulting, a team based in China",
       text: "We support French-speaking students who want to study in China with a scholarship, and soon entrepreneurs who want to do business there.",
       points: [
-        { title: "Based in Zhenjiang, China", text: "Over 7 years of experience in China. We know the universities, the procedures and life on site." },
+        { title: "Based in Zhenjiang, China", text: "3 years of experience in China. We know the universities, the procedures and life on site." },
         { title: "Personal support", text: "From the free assessment of your profile to the airport pick-up and your furnished room." },
         { title: "Proof, not promises", text: "Real admission letters, received by our students and blurred with their consent." },
       ],
