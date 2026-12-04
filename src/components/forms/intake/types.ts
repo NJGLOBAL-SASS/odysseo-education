@@ -19,6 +19,9 @@ export type IntakeDraft = {
   degreeYear: string;
   /** PACK-01 : filière du diplôme (filiereDiplome), moyenne structurée, diplômes originaux. */
   degreeField: string;
+  /** ODY-52 : série du bac (code BAC_SERIES) et précision (série exacte ou matières GCE). */
+  bacSeries: string;
+  bacSeriesDetail: string;
   averageValue: string;
   averageScale: string;
   originalDiplomas: "" | "yes" | "notYet";
@@ -28,6 +31,9 @@ export type IntakeDraft = {
   domains: string[];
   fieldOther: string;
   passportStatus: string;
+  /** ODY-52 : demandés quand le passeport est « Valide ». Date au format AAAA-MM-JJ. */
+  passportNumber: string;
+  passportExpiry: string;
   englishCertificate: string;
   englishScore: string;
   /** Oui / Un peu / Non : demandé seulement sans certificat ni études en anglais. */
@@ -63,6 +69,8 @@ export const emptyDraft: IntakeDraft = {
   degreeOther: "",
   degreeYear: "",
   degreeField: "",
+  bacSeries: "",
+  bacSeriesDetail: "",
   averageValue: "",
   averageScale: "",
   originalDiplomas: "",
@@ -70,6 +78,8 @@ export const emptyDraft: IntakeDraft = {
   domains: [],
   fieldOther: "",
   passportStatus: "",
+  passportNumber: "",
+  passportExpiry: "",
   englishCertificate: "",
   englishScore: "",
   englishLevel: "",

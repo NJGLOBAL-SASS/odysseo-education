@@ -11,6 +11,7 @@ import { StepParcours } from "./step-parcours";
 import { StepProjet } from "./step-projet";
 import { StepValidation } from "./step-validation";
 import { validateStep } from "./validate-step";
+import { BAC_DETAIL_SHOWN, asksBacSeries, normalizePassportNumber, usesBacSeriesMenu } from "@/lib/qualification";
 import { emptyDraft, type IntakeDraft, type StepErrors, type ReferralInfo } from "./types";
 import { Spinner } from "@/components/ui/spinner";
 import { getAttributionClient, looksLikeOfferRef } from "@/lib/attribution";
@@ -206,6 +207,9 @@ export function IntakeForm() {
       dateOfBirth: t("errors.dateOfBirth"),
       consent: t("errors.consent"),
       domainsMax: t("errors.domainsMax"),
+      passportRequired: t("errors.passportRequired"),
+      passportNumber: t("errors.passportNumber"),
+      passportExpired: t("errors.passportExpired"),
       average: (max: number) => t("errors.average", { max }),
       englishScore: ({ type, min, max, step }: { type: string; min: number; max: number; step: number }) =>
         t("errors.englishScore", {
@@ -239,8 +243,19 @@ export function IntakeForm() {
     // l'attribution du dossier et l'API Conversions Meta (dédupliquée par code dossier).
     const attribution = getAttributionClient();
     const marketingConsent = hasMarketingConsent();
+    // ODY-52 : série du bac seulement à partir du bac (« foreign » = texte libre hors Cameroun).
+    const bacSeries = asksBacSeries(degreeOptions.indexOf(data.highestDegree))
+      ? usesBacSeriesMenu(data.country)
+        ? data.bacSeries
+        : "foreign"
+      : "";
+    const passportValid = data.passportStatus === "valid";
     const payload = {
       ...data,
+      bacSeries,
+      bacSeriesDetail: BAC_DETAIL_SHOWN.includes(bacSeries) ? data.bacSeriesDetail.trim() : "",
+      passportNumber: passportValid ? normalizePassportNumber(data.passportNumber) : "",
+      passportExpiry: passportValid ? data.passportExpiry : "",
       // Sans programme partenaires, la question « recommandé par un partenaire » n'est pas posée.
       referred: brand.features.partners ? data.referred : "no",
       locale,

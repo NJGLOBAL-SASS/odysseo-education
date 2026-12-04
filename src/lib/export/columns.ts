@@ -2,7 +2,7 @@ import type { Candidate, Partner, NewsletterSubscriber } from "@prisma/client";
 
 import type { ExportColumn } from "./types";
 import { APP_TIME_ZONE } from "@/lib/utils";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { STATUS_LABELS_FR } from "@/components/dashboard/status-badge";
 
 function formatDate(d: Date) {
@@ -22,6 +22,7 @@ export const candidateColumns: ExportColumn<CandidateExportRow>[] = [
   { key: "managedBy", header: "Géré par", get: (c) => optionLabel("managedBy", c.managedBy), pdfWeight: 0 },
   { key: "situation", header: "Situation", get: (c) => optionLabel("currentSituation", c.currentSituation), pdfWeight: 0 },
   { key: "highestDegree", header: "Diplôme", get: (c) => c.highestDegree, pdfWeight: 0 },
+  { key: "bacSeries", header: "Série du bac", get: (c) => bacSeriesLabel(c.bacSeries, c.bacSeriesDetail), pdfWeight: 0 },
   { key: "targetLevel", header: "Niveau visé", get: (c) => optionLabel("targetLevel", c.targetLevel), pdfWeight: 1 },
   { key: "fieldOfStudy", header: "Domaine", get: (c) => c.fieldOfStudy, pdfWeight: 0 },
   // PACK-01

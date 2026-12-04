@@ -18,7 +18,9 @@ import {
   bankStatementUsdMax,
   hskToInt,
   isScoredCertificate,
+  normalizePassportNumber,
   parseDecimal,
+  parseIsoDate,
 } from "@/lib/qualification";
 import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
@@ -146,6 +148,8 @@ export async function POST(req: NextRequest) {
       degreeYear: d.degreeYear,
       degreeAverage: averageDisplay(averageValue, d.averageScale, d.locale),
       degreeField: d.degreeField?.trim() || undefined,
+      bacSeries: d.bacSeries || undefined,
+      bacSeriesDetail: d.bacSeriesDetail?.trim() || undefined,
       averageValue: averageValue ?? undefined,
       averageScale: d.averageScale,
       averagePct: averagePct ?? undefined,
@@ -154,6 +158,8 @@ export async function POST(req: NextRequest) {
       fieldOfStudy: domainLabels.join(" + "),
       studyFields: d.domains,
       passportStatus: d.passportStatus,
+      passportNumber: normalizePassportNumber(d.passportNumber),
+      passportExpiry: parseIsoDate(d.passportExpiry) ?? undefined,
       // Sans certificat : réponse Oui / Un peu / Non ; avec certificat ou études en anglais : « Oui ».
       englishLevel: d.englishCertificate === "none" ? d.englishLevel! : "yes",
       englishCertificate: d.englishCertificate,

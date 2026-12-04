@@ -291,6 +291,9 @@ model Candidate {
   degreeAverage    String?
   // PACK-01 (facultatifs : les dossiers antérieurs ne les ont pas). Noms du pack entre parenthèses.
   degreeField      String? // filière du diplôme (filiereDiplome)
+  // ODY-52 : série du bac (code BAC_SERIES de src/lib/qualification.ts, « foreign » hors Cameroun) et précision
+  bacSeries        String?
+  bacSeriesDetail  String?
   averageValue     Float? // moyenne saisie (moyenneValeur)
   averageScale     String? // "20" | "100" | "4" | "5" | "unknown" (moyenneBareme)
   averagePct       Float? // moyenne ramenée sur 100 (moyenne_pct), null si barème inconnu
@@ -300,6 +303,9 @@ model Candidate {
   targetLevel         String
   fieldOfStudy        String
   passportStatus      String
+  // ODY-52 : exigés à l'envoi depuis que le passeport valide filtre les demandes (dossiers antérieurs : vides)
+  passportNumber      String?
+  passportExpiry      DateTime? @db.Date
   englishLevel        String
   fundingPlan         String
   targetIntake        String

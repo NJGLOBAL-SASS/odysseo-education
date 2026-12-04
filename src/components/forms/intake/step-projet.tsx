@@ -11,7 +11,9 @@ import {
   ENGLISH_CERTIFICATES,
   HSK_LEVELS,
   MAX_DOMAINS,
+  isFuturePassportExpiry,
   isScoredCertificate,
+  passportExpiresSoon,
 } from "@/lib/qualification";
 
 export function StepProjet({
@@ -75,7 +77,47 @@ export function StepProjet({
             { value: "none", label: t("fields.passport.options.none") },
           ]}
         />
+        {/* ODY-52 : sans passeport valide, la demande ne peut pas être envoyée. */}
+        {(data.passportStatus === "inProgress" || data.passportStatus === "none") && (
+          <p className="mt-2.5 rounded-[8px] border-l-4 border-rouge bg-fond px-3 py-2.5 text-[14px] font-semibold">
+            {t("fields.passportRequired")}
+          </p>
+        )}
       </Field>
+
+      {data.passportStatus === "valid" && (
+        <>
+          <Field
+            label={t("fields.passportNumber.label")}
+            hint={t("fields.passportNumber.hint")}
+            required
+            error={errors.passportNumber}
+          >
+            <TextInput
+              value={data.passportNumber}
+              onChange={(v) => onChange("passportNumber", v.toUpperCase())}
+              maxLength={20}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder={t("fields.passportNumber.placeholder")}
+              error={errors.passportNumber}
+            />
+          </Field>
+
+          <Field label={t("fields.passportExpiry.label")} required error={errors.passportExpiry}>
+            <TextInput
+              type="date"
+              value={data.passportExpiry}
+              onChange={(v) => onChange("passportExpiry", v)}
+              error={errors.passportExpiry}
+            />
+            {isFuturePassportExpiry(data.passportExpiry) && passportExpiresSoon(data.passportExpiry) && (
+              <p className="mt-1.5 text-[13.5px] font-semibold text-rouge">{t("fields.passportExpiry.soon")}</p>
+            )}
+          </Field>
+        </>
+      )}
 
       <Field label={t("fields.englishCertificate.label")} required error={errors.englishCertificate}>
         <ChipGroup

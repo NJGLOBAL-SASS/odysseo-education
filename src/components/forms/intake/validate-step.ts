@@ -1,8 +1,15 @@
 import { ageFrom } from "@/lib/validations/intake";
 import { isAcceptablePhone } from "@/lib/phone";
 import {
+  BAC_DETAIL_REQUIRED,
+  BAC_SERIES,
   DEGREE_FIELD_REQUIRED_INDEXES,
   ENGLISH_SCORE_RULES,
+  asksBacSeries,
+  isFuturePassportExpiry,
+  isValidPassportNumber,
+  parseIsoDate,
+  usesBacSeriesMenu,
   MAX_DOMAINS,
   averageScaleMax,
   isScoredCertificate,
@@ -16,7 +23,17 @@ import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type Errors = "required" | "fullName" | "whatsapp" | "email" | "dateOfBirth" | "consent" | "domainsMax";
+type Errors =
+  | "required"
+  | "fullName"
+  | "whatsapp"
+  | "email"
+  | "dateOfBirth"
+  | "consent"
+  | "domainsMax"
+  | "passportRequired"
+  | "passportNumber"
+  | "passportExpired";
 export type Messages = Record<Errors, string> & {
   average: (max: number) => string;
   englishScore: (p: { type: string; min: number; max: number; step: number }) => string;
@@ -86,6 +103,15 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIndex(data.highestDegree, degreeOptions))) {
       req(data.degreeField.trim().length > 0, "degreeField");
     }
+    // ODY-52 : série du bac obligatoire dès le bac (menu au Cameroun, texte libre ailleurs).
+    if (asksBacSeries(degreeIndex(data.highestDegree, degreeOptions))) {
+      if (usesBacSeriesMenu(data.country)) {
+        req((BAC_SERIES as readonly string[]).includes(data.bacSeries) && data.bacSeries !== "foreign", "bacSeries");
+        if (BAC_DETAIL_REQUIRED.includes(data.bacSeries)) req(data.bacSeriesDetail.trim().length > 0, "bacSeriesDetail");
+      } else {
+        req(data.bacSeriesDetail.trim().length > 0, "bacSeriesDetail");
+      }
+    }
     req(data.averageScale.length > 0, "averageScale");
     if (data.averageScale && data.averageScale !== "unknown") {
       if (!isValidAverage(parseDecimal(data.averageValue), data.averageScale)) {
@@ -101,6 +127,15 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (data.domains.length > MAX_DOMAINS) errors.domains = m.domainsMax;
     if (data.domains.includes("autre")) req(data.fieldOther.trim().length > 0, "fieldOther");
     req(data.passportStatus.length > 0, "passportStatus");
+    // ODY-52 : filtre des prospects, un passeport valide est exigé pour envoyer la demande.
+    if (data.passportStatus && data.passportStatus !== "valid") errors.passportStatus = m.passportRequired;
+    if (data.passportStatus === "valid") {
+      req(data.passportNumber.trim().length > 0, "passportNumber");
+      if (data.passportNumber.trim() && !isValidPassportNumber(data.passportNumber)) errors.passportNumber = m.passportNumber;
+      req(data.passportExpiry.length > 0, "passportExpiry");
+      if (data.passportExpiry && !parseIsoDate(data.passportExpiry)) errors.passportExpiry = m.required;
+      else if (data.passportExpiry && !isFuturePassportExpiry(data.passportExpiry)) errors.passportExpiry = m.passportExpired;
+    }
     req(data.englishCertificate.length > 0, "englishCertificate");
     if (isScoredCertificate(data.englishCertificate)) {
       const rule = ENGLISH_SCORE_RULES[data.englishCertificate];

@@ -6,7 +6,7 @@ import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, Bell
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { APP_TIME_ZONE } from "@/lib/utils";
 import { StatusUpdater } from "@/components/dashboard/status-updater";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -171,6 +171,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           <Section title={t("sections.background")}>
             <Row label={r("situation")} value={optionLabel("currentSituation", candidate.currentSituation, L)} />
             <Row label={r("degree")} value={candidate.highestDegree} />
+            <Row label={r("bacSeries")} value={bacSeriesLabel(candidate.bacSeries, candidate.bacSeriesDetail, L) || null} />
             <Row label={r("degreeYear")} value={candidate.degreeYear} />
             <Row label={r("degreeField")} value={candidate.degreeField} />
             <Row label={r("average")} value={candidate.degreeAverage} />
@@ -185,6 +186,11 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("level")} value={optionLabel("targetLevel", candidate.targetLevel, L)} />
             <Row label={r("field")} value={candidate.fieldOfStudy} />
             <Row label={r("passport")} value={optionLabel("passportStatus", candidate.passportStatus, L)} />
+            <Row label={r("passportNumber")} value={candidate.passportNumber} />
+            <Row
+              label={r("passportExpiry")}
+              value={candidate.passportExpiry ? new Intl.DateTimeFormat(L, { timeZone: "UTC" }).format(candidate.passportExpiry) : null}
+            />
             <Row label={r("englishCertificate")} value={optionLabel("englishCertificate", candidate.englishCertificate, L)} />
             <Row label={r("englishScore")} value={candidate.englishScore} />
             <Row label={r("english")} value={optionLabel("englishLevel", candidate.englishLevel, L)} />

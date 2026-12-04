@@ -192,6 +192,8 @@
       "degreeAverage": {"label": "Moyenne obtenue à ce diplôme", "hint": "Regardez votre relevé de notes.", "placeholder": "Ex. 13,5"},
       "averageScale": {"label": "Sur quel barème ?", "options": {"20": "/20", "100": "/100 (%)", "4": "/4 (GPA)", "5": "/5", "unknown": "Je ne sais pas"}},
       "degreeField": {"label": "Filière de ce diplôme", "placeholder": "Ex. Génie civil, Biologie, Comptabilité", "hint": "Tapez librement : des suggestions s'affichent, mais vous pouvez écrire autre chose."},
+      "bacSeries": {"label": "Série de votre bac", "placeholder": "Choisir votre série…", "hint": "Même si vous avez déjà un diplôme supérieur : la série du bac nous aide à vous orienter.", "groups": {"general": "Bac général", "technical": "Bac technique", "gce": "GCE Advanced Level (anglophone)", "other": "Autre"}, "options": {"bac-a": "Bac A (Lettres, Philosophie, Langues)", "bac-c": "Bac C (Maths et Sciences physiques)", "bac-d": "Bac D (Maths et Sciences de la vie)", "bac-e": "Bac E (Maths et Technologie)", "bac-ti": "Bac TI (Informatique)", "bac-tech-industrial": "Bac technique industriel (F1, F2, F3, F4…)", "bac-tech-commercial": "Bac technique commercial (ACA, ACC, FIG…)", "gce-science": "GCE A Level Science", "gce-arts": "GCE A Level Arts", "gce-commercial": "GCE A Level Commercial", "gce-technical": "GCE A Level Technical", "other": "Autre (précisez)"}},
+      "bacSeriesDetail": {"labelTechnical": "Précisez votre série ou spécialité", "placeholderTechnical": "Ex. F4 Génie civil, F3 Électrotechnique, ACC", "labelGce": "Vos matières", "placeholderGce": "Ex. Maths, Physics, Chemistry", "hintGce": "Facultatif, mais utile pour choisir les filières.", "labelOther": "Précisez votre bac", "placeholderOther": "Ex. Bac S, Bac G2, Bac F7", "labelForeign": "Nature et spécialité de votre bac", "placeholderForeign": "Ex. Bac S Sciences (Sénégal), Bac D, Bac G2 Comptabilité", "hintForeign": "Écrivez le nom exact de votre bac (ou diplôme équivalent) et sa spécialité."},
       "originalDiplomas": {"label": "Avez-vous vos diplômes originaux ?", "options": {"yes": "Oui", "notYet": "Pas encore (attestation provisoire seulement)"}},
       "level": {
         "label": "Niveau visé",
@@ -203,6 +205,9 @@
         "label": "Passeport",
         "options": { "valid": "Valide", "inProgress": "En cours", "none": "Pas encore" }
       },
+      "passportRequired": "Le passeport est indispensable pour candidater en Chine. Faites-le établir, puis revenez remplir ce formulaire.",
+      "passportNumber": {"label": "Numéro du passeport", "placeholder": "Ex. AA1234567", "hint": "Il figure en haut à droite de la page avec votre photo."},
+      "passportExpiry": {"label": "Date d'expiration du passeport", "soon": "Votre passeport expire dans moins d'un an. La Chine demande en général au moins 6 mois de validité après votre arrivée : pensez à le renouveler."},
       "english": {
         "label": "Parlez-vous anglais ?",
         "options": { "yes": "Oui", "little": "Un peu", "no": "Non" }
@@ -240,6 +245,9 @@
       "average": "Indiquez une moyenne valide, entre 0 et {max} (ex. 13,5).",
       "englishScore": "Indiquez votre score {type} : entre {min} et {max}{step, select, half { (par pas de 0,5)} other {}}.",
       "domainsMax": "2 domaines maximum.",
+      "passportRequired": "Un passeport valide est nécessaire pour envoyer votre demande.",
+      "passportNumber": "Numéro invalide : lettres et chiffres seulement (5 à 15), ex. AA1234567.",
+      "passportExpired": "Ce passeport est expiré : faites-le renouveler avant d'envoyer votre demande.",
       "consent": "Cochez cette case pour envoyer votre dossier.",
       "generic": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez."
     },
@@ -664,6 +672,8 @@
         "level": "Niveau visé",
         "field": "Domaine d'études",
         "passport": "Passeport",
+        "passportNumber": "Numéro du passeport",
+        "passportExpiry": "Expiration du passeport",
         "english": "Parle anglais",
         "funding": "Financement",
         "intake": "Rentrée visée",
@@ -673,6 +683,7 @@
         "duration": "Durée de remplissage",
         "durationValue": "{min} min {sec} s",
         "degreeField": "Filière du diplôme",
+        "bacSeries": "Série du bac",
         "averagePct": "Moyenne sur 100",
         "originalDiplomas": "Diplômes originaux",
         "englishCertificate": "Certificat d'anglais",

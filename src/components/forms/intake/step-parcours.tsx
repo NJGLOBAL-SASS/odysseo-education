@@ -4,7 +4,16 @@ import { useTranslations } from "next-intl";
 
 import { Field, TextInput, SelectInput, ChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
-import { AVERAGE_SCALES, DEGREE_FIELD_REQUIRED_INDEXES, DEGREE_FIELD_SHOWN_INDEXES } from "@/lib/qualification";
+import {
+  AVERAGE_SCALES,
+  BAC_DETAIL_REQUIRED,
+  BAC_DETAIL_SHOWN,
+  BAC_SERIES_GROUPS,
+  DEGREE_FIELD_REQUIRED_INDEXES,
+  DEGREE_FIELD_SHOWN_INDEXES,
+  asksBacSeries,
+  usesBacSeriesMenu,
+} from "@/lib/qualification";
 import suggestions from "../../../../content/filieres_suggestions.json";
 
 const FIELD_SUGGESTIONS = (suggestions as { filieres: string[] }).filieres;
@@ -65,6 +74,8 @@ export function StepParcours({
           />
         </Field>
       )}
+
+      {asksBacSeries(degreeIdx) && <BacSeriesField data={data} errors={errors} onChange={onChange} />}
 
       <Field label={t("fields.degreeYear.label")} required error={errors.degreeYear}>
         <SelectInput
@@ -143,5 +154,81 @@ export function StepParcours({
         />
       </Field>
     </section>
+  );
+}
+
+/**
+ * ODY-52 : série du bac. Cameroun → menu détaillé (bac général, technique, GCE A Level) ;
+ * autre pays → nature et spécialité du bac en texte libre.
+ */
+function BacSeriesField({
+  data,
+  errors,
+  onChange,
+}: {
+  data: IntakeDraft;
+  errors: StepErrors;
+  onChange: <K extends keyof IntakeDraft>(field: K, value: IntakeDraft[K]) => void;
+}) {
+  const t = useTranslations("intake.fields");
+
+  if (!usesBacSeriesMenu(data.country)) {
+    return (
+      <Field
+        label={t("bacSeriesDetail.labelForeign")}
+        hint={t("bacSeriesDetail.hintForeign")}
+        required
+        error={errors.bacSeriesDetail}
+      >
+        <TextInput
+          value={data.bacSeriesDetail}
+          onChange={(v) => onChange("bacSeriesDetail", v)}
+          maxLength={120}
+          placeholder={t("bacSeriesDetail.placeholderForeign")}
+          error={errors.bacSeriesDetail}
+        />
+      </Field>
+    );
+  }
+
+  const kind = data.bacSeries.startsWith("gce-") ? "Gce" : data.bacSeries === "other" ? "Other" : "Technical";
+  return (
+    <>
+      <Field label={t("bacSeries.label")} hint={t("bacSeries.hint")} required error={errors.bacSeries}>
+        <select
+          value={data.bacSeries}
+          onChange={(e) => onChange("bacSeries", e.target.value)}
+          className={`${errors.bacSeries ? "field-error" : "field-input"} appearance-none`}
+        >
+          <option value="">{t("bacSeries.placeholder")}</option>
+          {(Object.keys(BAC_SERIES_GROUPS) as (keyof typeof BAC_SERIES_GROUPS)[]).map((group) => (
+            <optgroup key={group} label={t(`bacSeries.groups.${group}`)}>
+              {BAC_SERIES_GROUPS[group].map((code) => (
+                <option key={code} value={code}>
+                  {t(`bacSeries.options.${code}`)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </Field>
+
+      {BAC_DETAIL_SHOWN.includes(data.bacSeries) && (
+        <Field
+          label={t(`bacSeriesDetail.label${kind}`)}
+          hint={kind === "Gce" ? t("bacSeriesDetail.hintGce") : undefined}
+          required={BAC_DETAIL_REQUIRED.includes(data.bacSeries)}
+          error={errors.bacSeriesDetail}
+        >
+          <TextInput
+            value={data.bacSeriesDetail}
+            onChange={(v) => onChange("bacSeriesDetail", v)}
+            maxLength={120}
+            placeholder={t(`bacSeriesDetail.placeholder${kind}`)}
+            error={errors.bacSeriesDetail}
+          />
+        </Field>
+      )}
+    </>
   );
 }

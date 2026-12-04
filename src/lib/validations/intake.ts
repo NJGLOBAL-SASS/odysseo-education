@@ -3,12 +3,18 @@ import { z } from "zod";
 import { attributionSchema } from "@/lib/attribution";
 import {
   AVERAGE_SCALES,
+  BAC_DETAIL_REQUIRED,
+  BAC_SERIES,
   BANK_STATEMENT_BANDS,
   DOMAIN_CODES,
   ENGLISH_CERTIFICATES,
   HSK_LEVELS,
   MAX_DOMAINS,
+  hasBacOrAbove,
+  isFuturePassportExpiry,
   isScoredCertificate,
+  isValidPassportNumber,
+  usesBacSeriesMenu,
   isValidAverage,
   isValidEnglishScore,
   parseDecimal,
@@ -57,6 +63,9 @@ const intakeBaseSchema = z.object({
   degreeYear: z.coerce.number().int().optional(),
   // PACK-01 : filière, moyenne structurée (valeur + barème), diplômes originaux.
   degreeField: z.string().trim().max(120).optional(),
+  // ODY-52 : série du bac (code, « foreign » hors Cameroun) et précision.
+  bacSeries: z.enum(BAC_SERIES).optional().or(z.literal("")),
+  bacSeriesDetail: z.string().trim().max(120).optional(),
   averageValue: z.union([z.string(), z.number()]).optional(),
   averageScale: z.enum(AVERAGE_SCALES),
   originalDiplomas: z.enum(["yes", "notYet"]),
@@ -64,7 +73,10 @@ const intakeBaseSchema = z.object({
   targetLevel: z.string().min(1, "required"),
   domains: z.array(z.enum(DOMAIN_CODES)).min(1, "required").max(MAX_DOMAINS, "domainsMax"),
   fieldOther: z.string().optional(),
-  passportStatus: z.string().min(1, "required"),
+  // ODY-52 : un passeport valide est exigé (filtre des prospects), avec numéro et date d'expiration.
+  passportStatus: z.literal("valid", { errorMap: () => ({ message: "passportRequired" }) }),
+  passportNumber: z.string().refine(isValidPassportNumber, "passportNumber"),
+  passportExpiry: z.string().refine((v) => isFuturePassportExpiry(v), "passportExpired"),
   englishCertificate: z.enum(ENGLISH_CERTIFICATES),
   englishScore: z.union([z.string(), z.number()]).optional(),
   englishLevel: z.string().optional(),
@@ -104,6 +116,14 @@ export const intakeSchema = intakeBaseSchema.superRefine((d, ctx) => {
   }
   if (d.englishCertificate === "none" && !["yes", "little", "no"].includes(d.englishLevel ?? "")) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["englishLevel"], message: "required" });
+  }
+  if (hasBacOrAbove(d.highestDegree)) {
+    const menu = usesBacSeriesMenu(d.country);
+    if (!d.bacSeries || (menu ? d.bacSeries === "foreign" : d.bacSeries !== "foreign")) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["bacSeries"], message: "required" });
+    } else if (BAC_DETAIL_REQUIRED.includes(d.bacSeries) && !d.bacSeriesDetail?.trim()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["bacSeriesDetail"], message: "required" });
+    }
   }
   if (d.domains.includes("autre") && !d.fieldOther?.trim()) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["fieldOther"], message: "required" });

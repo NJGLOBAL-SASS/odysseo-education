@@ -125,3 +125,64 @@ export function bankStatementUsdMax(band: string): number | null {
 export const DEGREE_FIELD_REQUIRED_INDEXES = [3, 4];
 /** Filière proposée (facultative) aussi pour BTS, Doctorat et Autre. */
 export const DEGREE_FIELD_SHOWN_INDEXES = [2, 3, 4, 5, 6];
+
+/**
+ * Série du bac (ODY-52) : demandée à tout candidat qui a au moins le bac (index ≥ 1 de la liste
+ * des diplômes, identique en FR et en EN), pour l'orienter dès l'analyse. Pour le Cameroun :
+ * menu détaillé (codes ci-dessous, libellés dans intake.fields.bacSeries) ; pour les autres
+ * pays : code « foreign » et la nature + spécialité du bac en texte libre (bacSeriesDetail).
+ */
+export const BAC_SERIES_FROM_DEGREE_INDEX = 1;
+export const BAC_SERIES_MENU_COUNTRY = "Cameroun";
+export const BAC_SERIES_GROUPS = {
+  general: ["bac-a", "bac-c", "bac-d", "bac-e", "bac-ti"],
+  technical: ["bac-tech-industrial", "bac-tech-commercial"],
+  gce: ["gce-science", "gce-arts", "gce-commercial", "gce-technical"],
+  other: ["other"],
+} as const;
+export const BAC_SERIES = [
+  "bac-a", "bac-c", "bac-d", "bac-e", "bac-ti",
+  "bac-tech-industrial", "bac-tech-commercial",
+  "gce-science", "gce-arts", "gce-commercial", "gce-technical",
+  "other", "foreign",
+] as const;
+export type BacSeries = (typeof BAC_SERIES)[number];
+/** Précision obligatoire (série exacte) : bac technique, « Autre » et bac d'un autre pays ; facultative (matières) pour le GCE. */
+export const BAC_DETAIL_REQUIRED: readonly string[] = ["bac-tech-industrial", "bac-tech-commercial", "other", "foreign"];
+export const BAC_DETAIL_SHOWN: readonly string[] = [...BAC_DETAIL_REQUIRED, "gce-science", "gce-arts", "gce-commercial", "gce-technical"];
+
+export function asksBacSeries(degreeIndex: number) {
+  return degreeIndex >= BAC_SERIES_FROM_DEGREE_INDEX;
+}
+/** Diplôme saisi (libellé FR ou EN, « Autre » compris) au moins égal au bac : tout sauf Probatoire / O Level. */
+export function hasBacOrAbove(highestDegree: string | null | undefined) {
+  const d = (highestDegree ?? "").trim();
+  return d !== "" && !/^probatoire/i.test(d);
+}
+export function usesBacSeriesMenu(country: string) {
+  return country === BAC_SERIES_MENU_COUNTRY;
+}
+
+/** Passeport (ODY-52) : numéro demandé quand le passeport est « Valide ». Lettres et chiffres, 5 à 15. */
+export function normalizePassportNumber(v: string) {
+  return String(v ?? "").toUpperCase().replace(/[\s-]/g, "");
+}
+export function isValidPassportNumber(v: string) {
+  return /^[A-Z0-9]{5,15}$/.test(normalizePassportNumber(v));
+}
+/** « AAAA-MM-JJ » → date UTC ; invalide → null. */
+export function parseIsoDate(v: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v ?? "")) return null;
+  const d = new Date(`${v}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+/** Expiration dans le futur (jour même refusé : le passeport doit encore servir). */
+export function isFuturePassportExpiry(v: string, today = new Date()) {
+  const d = parseIsoDate(v);
+  return d !== null && d.getTime() > Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+}
+/** Expire dans moins d'un an : la Chine demande en général 6 mois de validité après l'arrivée. */
+export function passportExpiresSoon(v: string, today = new Date()) {
+  const d = parseIsoDate(v);
+  return d !== null && d.getTime() < Date.UTC(today.getFullYear() + 1, today.getMonth(), today.getDate());
+}

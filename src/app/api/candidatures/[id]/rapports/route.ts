@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { getOffer } from "@/lib/matching/catalogue";
 import { matchingFor } from "@/lib/report/draft";
@@ -85,7 +85,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
       age: c.age,
       level: optionLabel("targetLevel", c.targetLevel),
       intake: optionLabel("targetIntake", c.targetIntake),
-      degree: [c.highestDegree, c.degreeField].filter(Boolean).join(" · "),
+      degree: [c.highestDegree, bacSeriesLabel(c.bacSeries, c.bacSeriesDetail), c.degreeField].filter(Boolean).join(" · "),
       average: c.degreeAverage ?? (c.averageValue != null ? `${c.averageValue}/${c.averageScale ?? "?"}` : ""),
       field: c.fieldOfStudy,
       budget: [optionLabel("bankStatement", c.bankStatement), optionLabel("fundingPlan", c.fundingPlan)].filter(Boolean).join(" · "),

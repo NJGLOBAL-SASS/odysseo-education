@@ -50,3 +50,16 @@ export function optionLabel(field: LabelledField, value: string | null | undefin
 export function optionEntries(field: LabelledField, locale = "fr") {
   return Object.entries(OPTION_GROUPS[field](fieldsFor(locale)) as Record<string, string>);
 }
+
+/**
+ * ODY-52 : série du bac lisible, ex. « Bac technique industriel (F1, F2, F3, F4…) · F4 Génie civil »
+ * ou, hors Cameroun (« foreign »), la nature du bac telle que saisie.
+ */
+export function bacSeriesLabel(code: string | null | undefined, detail: string | null | undefined, locale = "fr") {
+  const d = (detail ?? "").trim();
+  if (!code) return d;
+  if (code === "foreign") return d;
+  const options = fieldsFor(locale).bacSeries.options as Record<string, string>;
+  const label = code === "other" ? "" : (options[code] ?? code);
+  return [label, d].filter(Boolean).join(" · ");
+}

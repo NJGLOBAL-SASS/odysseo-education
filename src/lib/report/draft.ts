@@ -16,7 +16,7 @@ import { appendStage, normalizeHistory } from "@/lib/tracking-stages";
 import { reportStatus } from "./status";
 import { missingInfo } from "@/lib/analysis/missing-info";
 import { newProfileAlert } from "./messages";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { teamUrl } from "@/lib/notifications";
 
@@ -154,7 +154,7 @@ export function newCandidateTelegram(c: Candidate, draft: DraftResult | null) {
       pays: c.country,
       niveau: label("targetLevel", c.targetLevel),
       domaines: c.fieldOfStudy || "?",
-      diplome: [c.highestDegree, c.degreeField].filter(Boolean).join(" · ") || "?",
+      diplome: [c.highestDegree, bacSeriesLabel(c.bacSeries, c.bacSeriesDetail), c.degreeField].filter(Boolean).join(" · ") || "?",
       moyenne: c.degreeAverage || (c.averageValue != null ? `${c.averageValue}/${c.averageScale ?? "?"}` : "?"),
       hsk: c.hskLevel != null ? String(c.hskLevel) : "—",
       anglais: label("englishLevel", c.englishLevel),

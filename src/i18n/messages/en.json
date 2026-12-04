@@ -830,6 +830,8 @@
         "placeholder": "e.g. Civil engineering, Biology, Accounting",
         "hint": "Type freely: suggestions appear, but you can write something else."
       },
+      "bacSeries": {"label": "Your Bac / A Level stream", "placeholder": "Choose your stream…", "hint": "Even if you already have a higher degree: your Bac stream helps us advise you.", "groups": {"general": "General Bac", "technical": "Technical Bac", "gce": "GCE Advanced Level (English-speaking)", "other": "Other"}, "options": {"bac-a": "Bac A (Arts, Philosophy, Languages)", "bac-c": "Bac C (Maths and Physical sciences)", "bac-d": "Bac D (Maths and Life sciences)", "bac-e": "Bac E (Maths and Technology)", "bac-ti": "Bac TI (Computer science)", "bac-tech-industrial": "Industrial technical Bac (F1, F2, F3, F4…)", "bac-tech-commercial": "Commercial technical Bac (ACA, ACC, FIG…)", "gce-science": "GCE A Level Science", "gce-arts": "GCE A Level Arts", "gce-commercial": "GCE A Level Commercial", "gce-technical": "GCE A Level Technical", "other": "Other (specify)"}},
+      "bacSeriesDetail": {"labelTechnical": "Specify your stream or specialty", "placeholderTechnical": "e.g. F4 Civil engineering, F3 Electrical engineering, ACC", "labelGce": "Your subjects", "placeholderGce": "e.g. Maths, Physics, Chemistry", "hintGce": "Optional, but it helps us choose your majors.", "labelOther": "Specify your Bac", "placeholderOther": "e.g. Bac S, Bac G2, Bac F7", "labelForeign": "Type and specialty of your Bac", "placeholderForeign": "e.g. Bac S Sciences (Senegal), WASSCE Science, Bac D", "hintForeign": "Write the exact name of your Bac (or equivalent diploma) and its specialty."},
       "originalDiplomas": {
         "label": "Do you have your original diplomas?",
         "options": {
@@ -873,6 +875,9 @@
           "none": "Not yet"
         }
       },
+      "passportRequired": "A passport is required to apply in China. Get yours, then come back to fill in this form.",
+      "passportNumber": {"label": "Passport number", "placeholder": "e.g. AA1234567", "hint": "It is at the top right of the page with your photo."},
+      "passportExpiry": {"label": "Passport expiry date", "soon": "Your passport expires in less than a year. China usually requires at least 6 months of validity after you arrive: plan to renew it."},
       "english": {
         "label": "Do you speak English?",
         "options": { "yes": "Yes", "little": "A little", "no": "No" }
@@ -965,6 +970,9 @@
       "average": "Enter a valid average, between 0 and {max} (e.g. 13.5).",
       "englishScore": "Enter your {type} score: between {min} and {max}{step, select, half { (in steps of 0.5)} other {}}.",
       "domainsMax": "2 fields maximum.",
+      "passportRequired": "A valid passport is required to submit your request.",
+      "passportNumber": "Invalid number: letters and digits only (5 to 15), e.g. AA1234567.",
+      "passportExpired": "This passport has expired: renew it before submitting your request.",
       "consent": "Check this box to submit your application.",
       "generic": "The submission failed. Check your connection and try again."
     },
@@ -1636,6 +1644,8 @@
         "level": "Target level",
         "field": "Field of study",
         "passport": "Passport",
+        "passportNumber": "Passport number",
+        "passportExpiry": "Passport expiry",
         "english": "Speaks English",
         "funding": "Funding",
         "intake": "Target intake",
@@ -1645,6 +1655,7 @@
         "duration": "Time to complete",
         "durationValue": "{min} min {sec} s",
         "degreeField": "Major of the diploma",
+        "bacSeries": "Bac / A Level stream",
         "averagePct": "Average out of 100",
         "originalDiplomas": "Original diplomas",
         "englishCertificate": "English certificate",
