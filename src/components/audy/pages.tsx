@@ -9,21 +9,23 @@ import type { Locale } from "@/lib/programs";
 import { getSitePhoto } from "@/lib/content/trust";
 import { ProgramsStrip } from "@/components/home/sections";
 import { CampusVideos } from "@/components/home/campus-videos";
+import { UniversityLogos } from "@/components/home/university-logos";
 import { OffersClosingSoon } from "@/components/offers/closing-soon";
-import { AdmissionsGrid, BoursesSection, BoursesSummary, CtaBand, Eyebrow, FaqShort, HowSteps, OnSiteBlock, PortalHero, StatsBand, TeamSection } from "./sections";
-import { EtudesSlides, type EtudesSlide } from "./etudes-slides";
+import { AdmissionsGrid, BoursesSection, CtaBand, Eyebrow, FaqShort, HowSteps, OnSiteBlock, PortalHero, StatsBand, TeamSection } from "./sections";
+import { HeroSlides, type HeroSlide } from "@/components/marketing/hero-slides";
 import { audyWhatsappLink } from "./wa";
 
 /** Accueil Audy « portail Chine » (ODY-50 §4) : une idée par bloc, mobile d'abord. */
+/**
+ * Accueil Audy : une présentation globale en 4 blocs (fondateur, 04/12/2026). Le détail est sur
+ * chaque page : /etudes (lettres, bourses, étapes, FAQ) et /business.
+ */
 export function AudyHome({ locale }: { locale: Locale }) {
   return (
     <>
       <PortalHero locale={locale} />
+      <UniversityLogos />
       <StatsBand locale={locale} />
-      <AdmissionsGrid locale={locale} />
-      <BoursesSummary locale={locale} />
-      <HowSteps locale={locale} />
-      <FaqShort locale={locale} />
       <CtaBand locale={locale} />
     </>
   );
@@ -32,27 +34,27 @@ export function AudyHome({ locale }: { locale: Locale }) {
 /** /etudes : tout le parcours étudiant, mis en page à la façon d'Audy. */
 export function AudyEtudes({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
-  // Bannière : Audrey sur son campus (photo réelle), puis des universités chinoises sous licence libre.
-  const campus: [string, string][] = [
+  // Bannière comme celle d'Odysseo (même composant, même dégradé) : Audrey sur son campus (photo
+  // réelle) d'abord, puis des portes d'universités chinoises sous licence libre, créditées.
+  const slides: HeroSlide[] = [{ src: AUDREY_PHOTOS.campusWide.src, position: "object-[90%_center] md:object-[75%_center]", opacity: "opacity-90", credit: t.etudes.audreyCaption }];
+  for (const [id, position] of [
     ["audy-etudes-wuhan", "object-[50%_40%]"],
-    ["audy-etudes-tsinghua", "object-[50%_30%]"],
+    ["audy-etudes-tsinghua", "object-[60%_30%]"],
     ["audy-etudes-pku", "object-[60%_50%]"],
-  ];
-  const slides: EtudesSlide[] = [{ src: AUDREY_PHOTOS.campus.src, position: "object-[50%_40%]", caption: t.etudes.audreyCaption }];
-  for (const [id, position] of campus) {
+  ] as const) {
     const p = getSitePhoto(id);
-    if (p) slides.push({ src: p.image, position, caption: (locale === "en" && p.legende_en) || p.legende_fr, credit: [p.auteur, p.licence].filter(Boolean).join(" · ") });
+    if (p) slides.push({ src: p.image, position, opacity: "opacity-90", credit: `${(locale === "en" && p.legende_en) || p.legende_fr} · ${p.auteur ?? ""} · ${p.licence}` });
   }
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-noir text-white">
-        <EtudesSlides slides={slides} label={t.etudes.slidesLabel} goToLabels={slides.map((_, i) => t.etudes.goTo(i + 1, slides.length))} />
-        <div className="wrap-site flex flex-col justify-center pb-12 pt-6 md:min-h-[580px] md:py-20">
-          <div className="reveal md:max-w-[50%] lg:max-w-[48%]">
+      <section className="relative overflow-hidden bg-noir text-white">
+        <HeroSlides slides={slides} interval={6500} />
+        <div className="relative wrap-site pb-14 pt-12 sm:py-24">
+          <div className="reveal max-w-2xl">
             <Eyebrow light>{t.etudes.eyebrow}</Eyebrow>
-            <h1 className="mt-4 text-[2.3rem] leading-[1.08] sm:text-5xl xl:text-6xl">{t.etudes.title}</h1>
-            <p className="mt-4 text-[17px] leading-relaxed text-white/85">{t.etudes.subtitle}</p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+            <h1 className="mt-4 text-[2.3rem] leading-[1.08] sm:text-6xl">{t.etudes.title}</h1>
+            <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/85">{t.etudes.subtitle}</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link href="/postuler" className="btn-primary sm:!w-auto" data-track-location="etudes-hero">
                 {t.etudes.apply} <ArrowRight className="h-5 w-5" />
               </Link>
@@ -60,7 +62,7 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
                 {t.etudes.offers}
               </Link>
             </div>
-            <ul className="mt-6 flex flex-col gap-2 text-sm text-white/85">
+            <ul className="mt-6 flex flex-col gap-2 text-sm text-white/85 sm:flex-row sm:flex-wrap sm:gap-x-6">
               {t.etudes.points.map((p) => (
                 <li key={p} className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-or" strokeWidth={3} /> {p}

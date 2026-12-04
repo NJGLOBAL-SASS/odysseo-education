@@ -80,6 +80,56 @@
    "licence": "CC BY-SA 3.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:West_Gate_of_Peking_University_HDR_4.JPG"
+  },
+  {
+   "id": "audy-business-canton",
+   "image": "/brand/audy/photos/business-foire-canton.jpg",
+   "legende_fr": "Parc des expositions de la Foire de Canton, Canton",
+   "legende_en": "Canton Fair Complex, Guangzhou",
+   "auteur": "H2NCH2COOH",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E5%9B%BD%E8%BF%9B%E5%87%BA%E5%8F%A3%E5%95%86%E5%93%81%E4%BA%A4%E6%98%93%E4%BC%9A%E5%B1%95%E9%A6%86.JPG"
+  },
+  {
+   "id": "cursus-langue",
+   "image": "/brand/audy/photos/cursus-langue.jpg",
+   "legende_fr": "Porte est de l'Université des langues et cultures de Pékin",
+   "legende_en": "East gate of Beijing Language and Culture University",
+   "auteur": "N509FZ",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:East_gate_of_BLCU_(20250317114415).jpg"
+  },
+  {
+   "id": "cursus-licence",
+   "image": "/brand/audy/photos/cursus-licence.jpg",
+   "legende_fr": "Campus de Jiangwan, université Fudan, Shanghai",
+   "legende_en": "Jiangwan Campus, Fudan University, Shanghai",
+   "auteur": "Prcmise",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fudan_University_Jiangwan_Campus.jpg"
+  },
+  {
+   "id": "cursus-master",
+   "image": "/brand/audy/photos/cursus-master.jpg",
+   "legende_fr": "Ancienne bibliothèque de l'université Jiao Tong de Shanghai",
+   "legende_en": "Old library of Shanghai Jiao Tong University",
+   "auteur": "Nrwt1999",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Old_library_of_Shanghai_Jiao_Tong_University.jpg"
+  },
+  {
+   "id": "cursus-doctorat",
+   "image": "/brand/audy/photos/cursus-doctorat.jpg",
+   "legende_fr": "Bibliothèque Du Xia, campus de Xianlin, université de Nankin",
+   "legende_en": "Du Xia Library, Xianlin Campus, Nanjing University",
+   "auteur": "猫猫的日记本",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Du_Xia_Library_in_Nanjing_University_Xianlin_Campus_01_2013-05.JPG"
   }
  ]
 }

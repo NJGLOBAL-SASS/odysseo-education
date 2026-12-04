@@ -218,9 +218,12 @@ export type SitePhoto = {
   licence_url?: string | null;
   source: string;
 };
+// Les photos propres à la marque remplacent celles du site commun de même « id » (ex. les
+// cursus d'Audy) ; Odysseo n'a pas de fichier propre, donc rien ne change pour lui.
+const OWN_SITE_PHOTOS = (OWN.photos as { photos: SitePhoto[] } | undefined)?.photos ?? [];
 const RAW_SITE_PHOTOS = [
-  ...(photosSiteJson as { photos: SitePhoto[] }).photos,
-  ...((OWN.photos as { photos: SitePhoto[] } | undefined)?.photos ?? []),
+  ...(photosSiteJson as { photos: SitePhoto[] }).photos.filter((p) => !OWN_SITE_PHOTOS.some((o) => o.id === p.id)),
+  ...OWN_SITE_PHOTOS,
 ];
 
 /** Photos du site (bannière, cursus) : uniquement celles dont la licence et la source sont connues. */

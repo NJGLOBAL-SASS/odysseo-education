@@ -7,7 +7,7 @@ import { AUDREY_PHOTOS } from "@/brand/audy/team";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/programs";
 import { getFaq } from "@/lib/content/faq";
-import { getAdmissionLetters, getStats, proofCaption, statDetail, statLabel } from "@/lib/content/trust";
+import { getAdmissionLetters, getSitePhoto, getStats, proofCaption, statDetail, statLabel } from "@/lib/content/trust";
 import { CountUp } from "@/components/ui/count-up";
 import { AdmissionsTabs, type AdmissionGroup } from "./admissions-tabs";
 import { ScholarshipCompare } from "./scholarships";
@@ -32,6 +32,8 @@ export function PortalHero({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
   const letters = getAdmissionLetters().length;
   const audrey = t.team.audrey;
+  // Une photo par porte (licence libre, créditée) : une porte d'université, la Foire de Canton.
+  const doorPhotos = { etudes: getSitePhoto("audy-service-candidatures"), business: getSitePhoto("audy-business-canton") };
   return (
     <section className="relative overflow-hidden bg-fond">
       <div className="wrap-site grid grid-cols-[1fr_auto] gap-x-4 pb-10 pt-6 [grid-template-areas:'title_title'_'sub_photo'_'cta_cta'_'doors_doors'] sm:gap-x-8 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-x-14 lg:pb-16 lg:pt-14 lg:[grid-template-areas:'title_photo'_'sub_photo'_'cta_photo'_'doors_photo']">
@@ -55,23 +57,23 @@ export function PortalHero({ locale }: { locale: Locale }) {
             {t.cta.apply} <ArrowRight className="h-5 w-5" />
           </Link>
           {letters > 0 && (
-            <a href="#admissions" className="mt-3 flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-texte underline decoration-or decoration-2 underline-offset-4 hover:text-rouge sm:inline-flex">
+            <Link href="/etudes#admissions" className="mt-3 flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-texte underline decoration-or decoration-2 underline-offset-4 hover:text-rouge sm:inline-flex">
               <ShieldCheck className="h-4 w-4 flex-shrink-0 text-rouge" aria-hidden="true" />
               {t.heroProof(letters)}
-            </a>
+            </Link>
           )}
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 [grid-area:doors] sm:mt-7">
-            <Link href="/etudes" className="reveal audy-door group bg-rouge text-white" style={{ transitionDelay: "80ms" }} data-track-location="porte-etudes">
-              <GraduationCap className="h-7 w-7 text-or sm:h-8 sm:w-8" strokeWidth={1.5} />
+            <Link href="/etudes" className="reveal audy-door group overflow-hidden bg-rouge text-white" style={{ transitionDelay: "80ms" }} data-track-location="porte-etudes">
+              {doorPhotos.etudes ? <DoorPhoto src={doorPhotos.etudes.image} /> : <GraduationCap className="h-7 w-7 text-or sm:h-8 sm:w-8" strokeWidth={1.5} />}
               <span className="mt-4 block font-heading text-xl leading-tight sm:mt-6 sm:text-2xl">{t.doors.etudes.label}</span>
               <span className="mt-1 block text-[13px] leading-snug text-white/80 sm:text-[15px]">{t.doors.etudes.text}</span>
               <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold sm:mt-4">
                 {t.doors.etudes.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
-            <Link href="/business" className="reveal audy-door group border border-bord bg-carte text-texte" style={{ transitionDelay: "160ms" }} data-track-location="porte-business">
-              <Briefcase className="h-7 w-7 text-rouge sm:h-8 sm:w-8" strokeWidth={1.5} />
+            <Link href="/business" className="reveal audy-door group overflow-hidden border border-bord bg-carte text-texte" style={{ transitionDelay: "160ms" }} data-track-location="porte-business">
+              {doorPhotos.business ? <DoorPhoto src={doorPhotos.business.image} /> : <Briefcase className="h-7 w-7 text-rouge sm:h-8 sm:w-8" strokeWidth={1.5} />}
               <span className="mt-4 block font-heading text-xl leading-tight sm:mt-6 sm:text-2xl">{t.doors.business.label}</span>
               <span className="mt-1 block text-[13px] leading-snug text-gris sm:text-[15px]">{t.doors.business.text}</span>
               <span className="mt-3 inline-flex sm:mt-4 items-center gap-1.5 rounded-full bg-rouge-100 px-3 py-1 text-xs font-bold text-rouge">{t.doors.business.soon}</span>
@@ -79,6 +81,15 @@ export function PortalHero({ locale }: { locale: Locale }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Photo en tête d'une porte de l'accueil, bord à bord (décorative : le titre de la porte suffit). */
+function DoorPhoto({ src }: { src: string }) {
+  return (
+    <span className="relative -mx-4 -mt-4 block h-24 overflow-hidden sm:-mx-6 sm:-mt-6 sm:h-36">
+      <Image src={src} alt="" fill sizes="(min-width: 1024px) 320px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+    </span>
   );
 }
 
