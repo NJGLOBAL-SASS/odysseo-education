@@ -23,6 +23,7 @@ export const AUDY_TEXTS = {
       title: "Étudier en Chine : évaluons votre profil",
       text: "Quelques questions sur vous, votre parcours et votre projet. Audy étudie votre dossier et vous répond sur WhatsApp.",
       pills: ["Environ 4 minutes", "Gratuit, sans engagement", "Réponse sous 24 h"],
+      reviewer: "Audrey étudie votre dossier personnellement",
     },
     stats: { title: "Des résultats, pas des promesses" },
     admissions: {
@@ -216,6 +217,7 @@ export const AUDY_TEXTS = {
       title: "Study in China: let's assess your profile",
       text: "A few questions about you, your background and your plans. Audy reviews your file and replies on WhatsApp.",
       pills: ["About 4 minutes", "Free, no commitment", "Reply within 24 hours"],
+      reviewer: "Audrey reviews your file personally",
     },
     stats: { title: "Results, not promises" },
     admissions: {
