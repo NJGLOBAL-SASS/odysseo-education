@@ -57,7 +57,8 @@ body {
     @apply bg-transparent p-0 shadow-none;
   }
   .form-audy .intake-card > section > h2 {
-    @apply font-heading text-2xl font-bold sm:text-[28px];
+    /* Pas de @apply font-heading : la classe n'existe que pour Audy et casserait le build Odysseo. Les h2 d'Audy sont déjà en Playfair (h1, h2, h3). */
+    @apply text-2xl font-bold sm:text-[28px];
   }
   .form-audy .intake-field {
     counter-increment: question;
