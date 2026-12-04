@@ -6,7 +6,6 @@ import { PROGRAMS, getProgram, type Locale } from "@/lib/programs";
 import { ProgramBody, ClosingCta } from "@/components/programs/program-sections";
 import { BrochurePaginator } from "@/components/programs/brochure-paginator";
 import { brand } from "@/brand";
-import { cn } from "@/lib/utils";
 
 /**
  * Mise en page A4 des brochures, imprimée en PDF par scripts/generate-brochures.mjs
@@ -40,26 +39,23 @@ export default async function BrochurePrintPage({ params }: { params: { locale: 
     <div className="brochure mx-auto bg-white text-texte">
       {/* Couverture (haut de la page 1) */}
       <section data-cover className="brochure-bleed relative mb-7 overflow-hidden bg-noir !px-0 text-white">
-        {/* Seul le portrait (à droite de l'image) est gardé : le grand logo en filigrane gênait la lecture. */}
-        {/* eslint-disable @next/next/no-img-element */}
-        {audy ? (
-          // Audy (ODY-52) : photo nette à droite, sans fondu ; textes un peu plus petits pour tenir sur une ligne.
-          <img src={brand.images.pageBanner} alt="" className="absolute inset-y-0 right-0 h-full w-[27%] border-l-[3px] border-or object-cover" />
-        ) : (
+        {/* Audy (ODY-52) : couverture sans photo, à la demande du fondateur (04/12/2026). */}
+        {!audy && (
           <>
+            {/* Seul le portrait (à droite de l'image) est gardé : le grand logo en filigrane gênait la lecture. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={brand.images.pageBanner} alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover object-right" />
             <div className="absolute inset-y-0 left-[47%] w-[31%] bg-gradient-to-r from-noir from-60% to-transparent" />
           </>
         )}
-        {/* eslint-enable @next/next/no-img-element */}
-        <div className={audy ? "brochure-gutter relative max-w-[72%] !pr-0 pb-5 pt-[10mm]" : "brochure-gutter relative pb-5 pt-[10mm]"}>
+        <div className="brochure-gutter relative pb-5 pt-[10mm]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-[17mm] w-auto" />
           <p className="mt-5 max-w-[95mm] text-[21px] font-light leading-tight">{t("hero.banner")}</p>
-          <p className={cn("mt-3 inline-block bg-rouge px-4 py-2 font-bold", audy ? "text-[17px]" : "text-[19px]")}>{t("hero.slogan")}</p>
+          <p className="mt-3 inline-block bg-rouge px-4 py-2 text-[19px] font-bold">{t("hero.slogan")}</p>
           <p className="mt-7 text-[15px] font-extrabold uppercase text-rouge">{t("hero.label", { name: program.short[locale] })}</p>
-          <h1 className={cn("font-extrabold leading-tight", audy ? "text-[27px]" : "text-[30px]")}>{t("hero.title")}</h1>
-          <p className={cn("text-[#C9C9D1]", audy ? "text-[14px]" : "text-[15px]")}>
+          <h1 className="text-[30px] font-extrabold leading-tight">{t("hero.title")}</h1>
+          <p className="text-[15px] text-[#C9C9D1]">
             {program.name[locale]} · {program.tagline[locale]}
           </p>
           <p className="mt-0.5 text-[14px] font-bold">{t("hero.intakes", { edition: program.edition[locale] })}</p>
