@@ -14,6 +14,14 @@
     "partial": "Bourse partielle 45 %",
     "note": "Chiffres tirés de la lettre d'admission d'un étudiant (nom masqué). Logement en plus : de 4 000 à 10 000 RMB par an selon la chambre. Le semestre de chinois de la rentrée de mars est offert par l'université."
    }
+  },
+  "calendar": {
+   "intro": "Chaque rentrée a sa propre période de candidature.",
+   "march": "<b>Dossiers d'octobre à février.</b> Plus tôt le dossier est complet, meilleures sont les chances d'admission.",
+   "september": "<b>Recrutement à partir de janvier.</b> C'est généralement en janvier que les universités lancent leur recrutement. Certaines prennent plusieurs mois pour étudier les dossiers et organiser les entretiens."
+  },
+  "cta": {
+   "text": "Rentrée de mars ou de septembre : envoyez votre diplôme et vos relevés de notes, {answer}"
   }
  },
  "intake": {

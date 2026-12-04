@@ -82,11 +82,11 @@ export const AUDY_TEXTS = {
       eyebrow: "L'équipe",
       title: "Une équipe basée en Chine",
       audrey: {
-        name: "Audrey",
+        name: "Audrey Ngangsop",
         role: "Fondatrice · Directrice des admissions",
         roleBusiness: "Fondatrice · Responsable Business Chine",
         bio: "Forte de 3 ans d'expérience en Chine, Audrey suit personnellement chaque dossier, du choix de l'université jusqu'à l'arrivée.",
-        alt: "Audrey, fondatrice d'Audy Consulting",
+        alt: "Audrey Ngangsop, fondatrice d'Audy Consulting",
       },
       whatsapp: "Écrire sur WhatsApp",
     },
@@ -195,6 +195,12 @@ export const AUDY_TEXTS = {
       apply: { title: "Analyse gratuite", text: "Envoyez votre profil : nous vous répondons avec vos universités possibles et la bourse visée.", cta: "Commencer l'analyse" },
     },
     navExtra: { about: "À propos", contact: "Contact" },
+    // Mini-frise dans les cartes du Calendrier des cursus (fondateur, 04/12/2026) : mars = dossiers
+    // d'octobre à février ; septembre = recrutement généralement ouvert dès janvier.
+    intakeStrip: {
+      months: ["Oct", "Nov", "Déc", "Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept"],
+      label: { march: "Candidatures d'octobre à février, rentrée en mars", september: "Recrutement dès janvier, rentrée en septembre" },
+    },
     cases: {
       eyebrow: "Exemples réels",
       title: { master: "Trois vraies bourses de Master", doctorat: "Trois vraies bourses de Doctorat" },
@@ -297,11 +303,11 @@ export const AUDY_TEXTS = {
       eyebrow: "The team",
       title: "A team based in China",
       audrey: {
-        name: "Audrey",
+        name: "Audrey Ngangsop",
         role: "Founder · Head of admissions",
         roleBusiness: "Founder · Head of Business in China",
         bio: "With 3 years of experience in China, Audrey personally follows every application, from choosing the university to your arrival.",
-        alt: "Audrey, founder of Audy Consulting",
+        alt: "Audrey Ngangsop, founder of Audy Consulting",
       },
       whatsapp: "Write on WhatsApp",
     },
@@ -410,6 +416,10 @@ export const AUDY_TEXTS = {
       apply: { title: "Free assessment", text: "Send your profile: we reply with your possible universities and the target scholarship.", cta: "Start the assessment" },
     },
     navExtra: { about: "About", contact: "Contact" },
+    intakeStrip: {
+      months: ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"],
+      label: { march: "Applications October to February, March intake", september: "Recruitment from January, September intake" },
+    },
     cases: {
       eyebrow: "Real examples",
       title: { master: "Three real Master's scholarships", doctorat: "Three real PhD scholarships" },

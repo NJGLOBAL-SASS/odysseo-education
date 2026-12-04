@@ -8,6 +8,7 @@ import { brand } from "@/brand";
 import { equivSuffix } from "@/brand/price";
 import { EquivNote } from "@/components/ui/equiv-note";
 import { ScholarshipCases } from "@/components/audy/scholarship-cases";
+import { IntakeMonths } from "@/components/audy/intake-strip";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -222,15 +223,21 @@ export async function LanguageProgramsSection() {
 
 export async function CalendarSection() {
   const t = await getTranslations("programs.calendar");
+  // Audy : mini-frise des mois dans chaque carte (fondateur, 04/12/2026).
+  const audyLocale: Locale | null = brand.id === "audy" ? ((await getLocale()) === "en" ? "en" : "fr") : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
       <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2">
         <HeadCard title={t("marchTitle")} tone="red">
-          {t.rich("march", { b })}
+          {audyLocale ? <IntakeMonths intake="march" locale={audyLocale} text={t.rich("march", { b })} /> : t.rich("march", { b })}
         </HeadCard>
         <HeadCard title={t("septemberTitle")} tone="black">
-          {t.rich("september", { b })}
+          {audyLocale ? (
+            <IntakeMonths intake="september" locale={audyLocale} text={t.rich("september", { b })} />
+          ) : (
+            t.rich("september", { b })
+          )}
         </HeadCard>
       </div>
     </section>
@@ -283,7 +290,7 @@ export async function TimelineSection({ program, locale }: { program: Program; l
 }
 
 /** Exemple chiffré de bourse partielle en Bachelor (Jiangsu University of Science and Technology). */
-export async function BachelorExampleSection() {
+export async function BachelorExampleSection({ print }: { print?: boolean } = {}) {
   const t = await getTranslations("programs.example");
   const locale = (await getLocale()) as Locale;
   const waves = [
@@ -295,7 +302,8 @@ export async function BachelorExampleSection() {
   // Audy (fondateur, 04/12/2026) : 2e exemple tiré d'une vraie lettre d'admission (Hubei University of
   // Technology, 2025) : scolarité 20 000 RMB/an, 11 000 RMB après bourse (1 RMB ≈ 100 FCFA). Textes dans
   // content/brands/audy/messages.*.json ; Odysseo n'affiche que l'exemple de Jiangsu.
-  const second = brand.id === "audy" ? { full: 2_000_000, paid: 1_100_000 } : null;
+  // Web seulement : dans la brochure, ce 2e exemple ajoutait une page presque vide.
+  const second = brand.id === "audy" && !print ? { full: 2_000_000, paid: 1_100_000 } : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
@@ -750,7 +758,7 @@ export async function ProgramBody({
         [
           <TimelineSection key="tl" program={program} locale={locale} />,
           program.example === "bachelorScholarship" ? (
-            <BachelorExampleSection key="ex" />
+            <BachelorExampleSection key="ex" print={print} />
           ) : (
             <JourneySection key="jr" program={program} locale={locale} />
           ),

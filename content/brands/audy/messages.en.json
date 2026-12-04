@@ -14,6 +14,14 @@
     "partial": "45% partial scholarship",
     "note": "Figures from a student's admission letter (name hidden). Accommodation is extra: 4,000 to 10,000 RMB per year depending on the room. The Chinese-language semester of the March intake is free."
    }
+  },
+  "calendar": {
+   "intro": "Each intake has its own application period.",
+   "march": "<b>Applications from October to February.</b> The sooner your file is complete, the better your chances of admission.",
+   "september": "<b>Recruitment from January.</b> Universities usually open recruitment in January. Some take several months to review applications and organize interviews."
+  },
+  "cta": {
+   "text": "March or September intake: send us your diploma and transcripts, {answer}"
   }
  },
  "intake": {
