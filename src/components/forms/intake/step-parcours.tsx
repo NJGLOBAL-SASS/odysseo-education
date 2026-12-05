@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Field, TextInput, SelectInput, ChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
 import {
-  AVERAGE_SCALES,
+  degreeRank,
   BAC_DETAIL_REQUIRED,
   BAC_DETAIL_SHOWN,
   BAC_SERIES_GROUPS,
@@ -33,7 +33,7 @@ export function StepParcours({
 }) {
   const t = useTranslations("intake");
   const degreeOptions = t.raw("fields.degree.options") as string[];
-  const degreeIdx = degreeOptions.indexOf(data.highestDegree);
+  const rank = degreeRank(data.highestDegree);
 
   return (
     <section>
@@ -64,18 +64,25 @@ export function StepParcours({
         />
       </Field>
 
-      {data.highestDegree === degreeOptions[degreeOptions.length - 1] && (
-        <Field label={t("fields.degreeOther.label")} required error={errors.degreeOther}>
-          <TextInput
-            value={data.degreeOther}
-            onChange={(v) => onChange("degreeOther", v)}
-            maxLength={80}
-            error={errors.degreeOther}
-          />
+      {(data.currentSituation === "pupil" || data.currentSituation === "student") && (
+        <Field label={t("fields.currentDegree.label")} hint={t("fields.currentDegree.hint")} required error={errors.currentDegree}>
+          <select
+            value={data.currentDegree}
+            onChange={(e) => onChange("currentDegree", e.target.value)}
+            className={`${errors.currentDegree ? "field-error" : "field-input"} appearance-none`}
+          >
+            <option value="">{t("fields.currentDegree.placeholder")}</option>
+            {degreeOptions.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+            <option value="none">{t("fields.currentDegree.none")}</option>
+          </select>
         </Field>
       )}
 
-      {asksBacSeries(degreeIdx) && <BacSeriesField data={data} errors={errors} onChange={onChange} />}
+      {asksBacSeries(data.highestDegree) && <BacSeriesField data={data} errors={errors} onChange={onChange} />}
 
       <Field label={t("fields.degreeYear.label")} required error={errors.degreeYear}>
         <SelectInput
@@ -87,11 +94,11 @@ export function StepParcours({
         />
       </Field>
 
-      {DEGREE_FIELD_SHOWN_INDEXES.includes(degreeIdx) && (
+      {DEGREE_FIELD_SHOWN_INDEXES.includes(rank) && (
         <Field
           label={t("fields.degreeField.label")}
           hint={t("fields.degreeField.hint")}
-          required={DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIdx)}
+          required={DEGREE_FIELD_REQUIRED_INDEXES.includes(rank)}
           error={errors.degreeField}
         >
           {/* Autocomplétion native (datalist) : non bloquante, on peut taper autre chose. */}
@@ -114,32 +121,36 @@ export function StepParcours({
 
       <Field
         label={t("fields.degreeAverage.label")}
-        hint={`${t("fields.averageScale.label")} ${t("fields.degreeAverage.hint")}`}
+        hint={t("fields.degreeAverage.hint")}
         required
-        error={errors.averageScale || errors.averageValue}
+        error={errors.averageValue}
       >
-        <ChipGroup
-          name="averageScale"
-          value={data.averageScale}
-          onChange={(v) => onChange("averageScale", v)}
-          options={AVERAGE_SCALES.map((v) => ({ value: v, label: t(`fields.averageScale.options.${v}`) }))}
-        />
-        {data.averageScale && data.averageScale !== "unknown" && (
-          <div className="mt-2.5 flex items-center gap-2">
+        {!data.averageUnknown && (
+          <div className="flex items-center gap-2">
             <div className="w-32">
               <TextInput
                 value={data.averageValue}
                 onChange={(v) => onChange("averageValue", v.replace(/[^\d.,]/g, ""))}
                 inputMode="decimal"
-                maxLength={6}
+                maxLength={5}
                 placeholder={t("fields.degreeAverage.placeholder")}
                 error={errors.averageValue}
                 aria-label={t("fields.degreeAverage.label")}
               />
             </div>
-            <span className="text-[15px] font-bold">{t(`fields.averageScale.options.${data.averageScale}`)}</span>
+            <span className="text-[15px] font-bold">/20</span>
           </div>
         )}
+        {/* ODY-55 : plus de « Je ne sais pas » ; à la place, la photo des relevés devient obligatoire. */}
+        <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-[14px]">
+          <input
+            type="checkbox"
+            checked={data.averageUnknown}
+            onChange={(e) => onChange("averageUnknown", e.target.checked)}
+            className="mt-0.5 h-5 w-5 flex-shrink-0"
+          />
+          <span>{t("fields.degreeAverage.unknown")}</span>
+        </label>
       </Field>
 
       <Field label={t("fields.originalDiplomas.label")} required error={errors.originalDiplomas}>

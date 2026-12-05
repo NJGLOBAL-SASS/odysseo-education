@@ -13,6 +13,9 @@ import { REFERRAL_COOKIE } from "@/lib/referral";
 import { looksLikeOfferRef } from "@/lib/attribution";
 import {
   DEGREE_FIELD_REQUIRED_INDEXES,
+  budgetFcfaMax,
+  degreeRank,
+  fundingPlanFromBudget,
   averageDisplay,
   averageToPct,
   bankStatementUsdMax,
@@ -47,8 +50,7 @@ export async function POST(req: NextRequest) {
   const d = parsed.data;
 
   // Filière obligatoire pour une Licence ou un Master (libellés FR ou EN, même ordre).
-  const degreeIdx = [fr, en].map((m) => m.intake.fields.degree.options.indexOf(d.highestDegree)).find((i) => i >= 0) ?? -1;
-  if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIdx) && !d.degreeField?.trim()) {
+  if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeRank(d.highestDegree)) && !d.degreeField?.trim()) {
     return NextResponse.json(
       { error: "Données invalides.", issues: { fieldErrors: { degreeField: ["required"] } } },
       { status: 400 }
@@ -114,7 +116,7 @@ export async function POST(req: NextRequest) {
       bankStatementUsdMax: bankStatementUsdMax(d.bankStatement),
       originalDiplomas: d.originalDiplomas === "yes",
       country: d.country,
-      fundingPlan: d.fundingPlan,
+      fundingPlan: fundingPlanFromBudget(d.budgetBand),
       highestDegree: d.highestDegree,
     },
     d.locale,
@@ -160,8 +162,8 @@ export async function POST(req: NextRequest) {
       fieldOfStudy: domainLabels.join(" + "),
       studyFields: d.domains,
       passportStatus: d.passportStatus,
-      passportNumber: normalizePassportNumber(d.passportNumber),
-      passportExpiry: parseIsoDate(d.passportExpiry) ?? undefined,
+      passportNumber: d.passportStatus === "valid" ? normalizePassportNumber(d.passportNumber ?? "") : undefined,
+      passportExpiry: d.passportStatus === "valid" ? (parseIsoDate(d.passportExpiry ?? "") ?? undefined) : undefined,
       // Sans certificat : réponse Oui / Un peu / Non ; avec certificat ou études en anglais : « Oui ».
       englishLevel: d.englishCertificate === "none" ? d.englishLevel! : "yes",
       englishCertificate: d.englishCertificate,
@@ -169,7 +171,11 @@ export async function POST(req: NextRequest) {
       hskLevel: hskToInt(d.hsk) ?? undefined,
       bankStatement: d.bankStatement,
       bankStatementUsdMax: bankStatementUsdMax(d.bankStatement) ?? undefined,
-      fundingPlan: d.fundingPlan,
+      // ODY-55 : « Budget » remplace « Financement » ; le mode de financement en est déduit (moteur PACK-02).
+      fundingPlan: fundingPlanFromBudget(d.budgetBand),
+      budgetBand: d.budgetBand,
+      budgetFcfaMax: budgetFcfaMax(d.budgetBand),
+      currentDegree: d.currentDegree || undefined, // libellé de la liste, ou « none »
       targetIntake: d.targetIntake,
       referredByPartnerDeclared: d.partnerDeclared,
       discoverySource: d.discoverySource,

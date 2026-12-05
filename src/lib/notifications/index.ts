@@ -2,7 +2,7 @@ import type { Candidate, NotificationChannel, Partner, PartnerApplication } from
 
 import { prisma } from "@/lib/prisma";
 import { APP_TIME_ZONE } from "@/lib/utils";
-import { optionLabel } from "@/lib/intake-labels";
+import { budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { publicSiteUrl, referralLink } from "@/lib/referral";
 import { sendEmail, emailLayout, emailRows, escapeHtml, textToHtml, styleRichHtml, type EmailAttachment } from "./email";
 import { sendWhatsAppMessage } from "./whatsapp";
@@ -93,7 +93,7 @@ export async function notifyNewCandidate(candidate: Candidate & { partner?: Part
       ["Géré par", optionLabel("managedBy", candidate.managedBy)],
       ["Niveau visé", level],
       ["Domaine", candidate.fieldOfStudy],
-      ["Budget", optionLabel("fundingPlan", candidate.fundingPlan)],
+      ["Budget", budgetLabel(candidate)],
       ["Rentrée", optionLabel("targetIntake", candidate.targetIntake)],
       ["Partenaire", candidate.partner ? `${candidate.partner.fullName} (${candidate.partner.referralCode})` : ""],
     ]),

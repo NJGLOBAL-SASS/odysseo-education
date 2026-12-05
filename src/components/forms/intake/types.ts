@@ -25,6 +25,12 @@ export type IntakeDraft = {
   averageValue: string;
   averageScale: string;
   originalDiplomas: "" | "yes" | "notYet";
+  /** ODY-55 : diplôme en cours (libellé de la liste, ou "none"). */
+  currentDegree: string;
+  /** ODY-55 : moyenne exacte inconnue → photo des relevés obligatoire. */
+  averageUnknown: boolean;
+  /** ODY-55 : tranche de budget annuel (BUDGET_BANDS), remplace la question « Financement ». */
+  budgetBand: string;
 
   targetLevel: string;
   /** PACK-01 : domaines souhaités (codes, 2 maximum) — remplace l'ancien choix unique. */
@@ -74,6 +80,9 @@ export const emptyDraft: IntakeDraft = {
   averageValue: "",
   averageScale: "",
   originalDiplomas: "",
+  currentDegree: "",
+  averageUnknown: false,
+  budgetBand: "",
   targetLevel: "",
   domains: [],
   fieldOther: "",

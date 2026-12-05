@@ -310,7 +310,7 @@ model Candidate {
   fundingPlan         String
   targetIntake        String
   // PACK-01 (facultatifs). fieldOfStudy garde les libellés lisibles, studyFields les codes.
-  studyFields         String[] @default([]) // codes des domaines, 2 max (domaines[])
+  studyFields         String[]  @default([]) // codes des domaines, 2 max (domaines[])
   englishCertificate  String? // "ielts" | "toefl" | "duolingo" | "studiedInEnglish" | "none" (anglaisCertificat)
   englishScore        Float? // score du certificat (anglaisScore)
   hskLevel            Int? // 0 à 6, HSK 1-2 → 2 (hsk)
@@ -318,6 +318,19 @@ model Candidate {
   bankStatementUsdMax Int? // 0 | 2500 | 5000 | 10000 | null (releve_bancaire_usd_max)
 
   // Étape 4 — Validation / source
+  // ODY-55 : formulaire qualifiant et score de sérieux (prisma/sql/ody55_qualification.sql)
+  currentDegree     String? // diplôme en cours (code DEGREE), ex. DUT
+  budgetBand        String? // tranche de budget annuel (code BUDGET_BANDS)
+  budgetFcfaMax     Int? // plafond de la tranche, FCFA (null = sans plafond)
+  startReadiness    String? // week | month | browsing
+  payer             String? // self | family | unknown
+  priceAcknowledged Boolean @default(false)
+  transcriptsUrl    String? // photo des relevés (stockage privé)
+  passportScanUrl   String? // photo du passeport (stockage privé)
+  seriousnessScore  Int? // 0 à 100, visible équipe uniquement
+  seriousnessBand   String? // A | B | C
+  seriousnessDetail Json? // points par critère
+
   referredByPartnerDeclared String? // code tapé librement par le candidat
   discoverySource           String? // TikTok, Facebook, Ami/famille...
   consentGiven              Boolean @default(false)
@@ -383,6 +396,7 @@ model Candidate {
   updatedAt DateTime @updatedAt
 
   @@index([liveSessionId])
+  @@index([seriousnessBand, createdAt], map: "candidates_band_idx")
   @@map("candidates")
 }
 
@@ -737,8 +751,9 @@ model AdmissionReport {
   ouiAt            DateTime? // « L'étudiant a répondu OUI »
   ouiByName        String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  publicTokenHash String?  @unique(map: "admission_reports_token_idx") // ODY-55 : SHA-256 du jeton de /rapport/{jeton}
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([status])
   @@map("admission_reports")
@@ -1106,15 +1121,15 @@ model CandidateEvent {
 // university_name est INTERNE : jamais affiché aux étudiants (uniquement masked_name).
 
 model University {
-  id              Int     @id @default(autoincrement())
-  universityName  String  @unique @map("university_name")
-  maskedName      String  @map("masked_name")
+  id              Int      @id @default(autoincrement())
+  universityName  String   @unique @map("university_name")
+  maskedName      String   @map("masked_name")
   city            String
-  cityFr          String? @map("city_fr")
+  cityFr          String?  @map("city_fr")
   province        String?
-  offersCount     Int?    @default(0) @map("offers_count")
+  offersCount     Int?     @default(0) @map("offers_count")
   eligibleAfrique Boolean? @default(true) @map("eligible_afrique")
-  internalNote    String? @map("internal_note")
+  internalNote    String?  @map("internal_note")
   offers          Offer[]
 
   @@map("universities")
@@ -1155,4 +1170,22 @@ model Offer {
   @@unique([source, sourceOfferId])
   @@index([cycle, isActive, deadline], map: "offers_match_idx")
   @@map("offers")
+}
+
+// ODY-55 : brouillon du formulaire, enregistré à chaque étape (liste « Abandons » du dashboard).
+model IntakeDraft {
+  id           String    @id @default(cuid())
+  whatsapp     String
+  fullName     String?   @map("full_name")
+  step         Int       @default(1)
+  data         Json      @default("{}")
+  locale       String    @default("fr")
+  source       String?
+  candidateId  String?   @map("candidate_id")
+  followedUpAt DateTime? @map("followed_up_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([candidateId, updatedAt], map: "intake_drafts_open_idx")
+  @@map("intake_drafts")
 }

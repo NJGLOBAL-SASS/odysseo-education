@@ -11,7 +11,10 @@ import {
   parseIsoDate,
   usesBacSeriesMenu,
   MAX_DOMAINS,
-  averageScaleMax,
+  BUDGET_BANDS,
+  INTAKES,
+  allowedLevels,
+  degreeRank,
   isScoredCertificate,
   isValidAverage,
   isValidEnglishScore,
@@ -38,11 +41,6 @@ export type Messages = Record<Errors, string> & {
   average: (max: number) => string;
   englishScore: (p: { type: string; min: number; max: number; step: number }) => string;
 };
-
-/** Options de diplôme (libellés de la langue du formulaire), pour savoir si la filière est obligatoire. */
-export function degreeIndex(degree: string, degreeOptions: string[]) {
-  return degreeOptions.indexOf(degree);
-}
 
 /** Pas de certificat ni d'études en anglais : on garde la question « Parlez-vous anglais ? ». */
 export function asksEnglishLevel(data: IntakeDraft) {
@@ -99,12 +97,15 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
   if (step === 1) {
     req(data.currentSituation.length > 0, "currentSituation");
     req(data.highestDegree.length > 0, "highestDegree");
+    // ODY-55 : liste fermée (plus de « Autre »).
+    if (data.highestDegree && !degreeOptions.includes(data.highestDegree)) errors.highestDegree = m.required;
+    if (data.currentSituation === "pupil" || data.currentSituation === "student") req(data.currentDegree.length > 0, "currentDegree");
     req(data.degreeYear.length > 0, "degreeYear");
-    if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIndex(data.highestDegree, degreeOptions))) {
+    if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeRank(data.highestDegree))) {
       req(data.degreeField.trim().length > 0, "degreeField");
     }
     // ODY-52 : série du bac obligatoire dès le bac (menu au Cameroun, texte libre ailleurs).
-    if (asksBacSeries(degreeIndex(data.highestDegree, degreeOptions))) {
+    if (asksBacSeries(data.highestDegree)) {
       if (usesBacSeriesMenu(data.country)) {
         req((BAC_SERIES as readonly string[]).includes(data.bacSeries) && data.bacSeries !== "foreign", "bacSeries");
         if (BAC_DETAIL_REQUIRED.includes(data.bacSeries)) req(data.bacSeriesDetail.trim().length > 0, "bacSeriesDetail");
@@ -112,23 +113,21 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
         req(data.bacSeriesDetail.trim().length > 0, "bacSeriesDetail");
       }
     }
-    req(data.averageScale.length > 0, "averageScale");
-    if (data.averageScale && data.averageScale !== "unknown") {
-      if (!isValidAverage(parseDecimal(data.averageValue), data.averageScale)) {
-        errors.averageValue = m.average(averageScaleMax(data.averageScale) ?? 20);
-      }
+    // ODY-55 : moyenne sur 20 obligatoire, sauf « je ne la connais pas » (relevés exigés, voir l'étape 4).
+    if (!data.averageUnknown && !isValidAverage(parseDecimal(data.averageValue), "20")) {
+      errors.averageValue = m.average(20);
     }
     req(data.originalDiplomas.length > 0, "originalDiplomas");
   }
 
   if (step === 2) {
     req(data.targetLevel.length > 0, "targetLevel");
+    if (data.targetLevel && !allowedLevels(data.highestDegree).includes(data.targetLevel)) errors.targetLevel = m.required;
     req(data.domains.length > 0, "domains");
     if (data.domains.length > MAX_DOMAINS) errors.domains = m.domainsMax;
     if (data.domains.includes("autre")) req(data.fieldOther.trim().length > 0, "fieldOther");
     req(data.passportStatus.length > 0, "passportStatus");
-    // ODY-52 : filtre des prospects, un passeport valide est exigé pour envoyer la demande.
-    if (data.passportStatus && data.passportStatus !== "valid") errors.passportStatus = m.passportRequired;
+    // ODY-55 : « Oui valide / En cours / Non » obligatoire ; sans passeport la demande part quand même (score plus bas).
     if (data.passportStatus === "valid") {
       req(data.passportNumber.trim().length > 0, "passportNumber");
       if (data.passportNumber.trim() && !isValidPassportNumber(data.passportNumber)) errors.passportNumber = m.passportNumber;
@@ -146,8 +145,8 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (asksEnglishLevel(data)) req(data.englishLevel.length > 0, "englishLevel");
     req(data.hsk.length > 0, "hsk");
     req(data.bankStatement.length > 0, "bankStatement");
-    req(data.fundingPlan.length > 0, "fundingPlan");
-    req(data.targetIntake.length > 0, "targetIntake");
+    req((BUDGET_BANDS as readonly string[]).includes(data.budgetBand), "budgetBand");
+    req((INTAKES as readonly string[]).includes(data.targetIntake), "targetIntake");
   }
 
   if (step === 3) {

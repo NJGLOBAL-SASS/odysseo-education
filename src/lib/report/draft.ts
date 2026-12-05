@@ -16,7 +16,7 @@ import { appendStage, normalizeHistory } from "@/lib/tracking-stages";
 import { reportStatus } from "./status";
 import { missingInfo } from "@/lib/analysis/missing-info";
 import { newProfileAlert } from "./messages";
-import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { teamUrl } from "@/lib/notifications";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
@@ -36,6 +36,7 @@ type CandidateFields = Pick<
   | "originalDiplomas"
   | "country"
   | "fundingPlan"
+  | "budgetBand"
   | "highestDegree"
   | "locale"
   | "stage"
@@ -160,7 +161,7 @@ export function newCandidateTelegram(c: Candidate, draft: DraftResult | null) {
       moyenne: c.degreeAverage || (c.averageValue != null ? `${c.averageValue}/${c.averageScale ?? "?"}` : "?"),
       hsk: c.hskLevel != null ? String(c.hskLevel) : "—",
       anglais: label("englishLevel", c.englishLevel),
-      funding: label("fundingPlan", c.fundingPlan),
+      funding: budgetLabel(c),
     },
     draft?.offers ?? [],
     draft?.repliLangue ?? false,

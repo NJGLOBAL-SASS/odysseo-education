@@ -182,14 +182,10 @@
         "label": "Situation actuelle",
         "options": { "pupil": "Élève", "student": "Étudiant", "working": "Je travaille", "none": "Sans activité" }
       },
-      "degree": {
-        "label": "Plus haut diplôme obtenu",
-        "placeholder": "Choisir…",
-        "options": ["Probatoire / GCE O Level", "Bac / GCE A Level", "BTS / HND / DUT", "Licence", "Master", "Doctorat", "Autre"]
-      },
+      "degree": {"label": "Plus haut diplôme obtenu", "placeholder": "Choisir…", "options": ["Bac / GCE A Level", "BT (Brevet de technicien)", "BTS", "DUT", "HND", "Licence", "Master", "Doctorat"]},
       "degreeOther": { "label": "Précisez le diplôme" },
       "degreeYear": { "label": "Année d'obtention", "placeholder": "Choisir…" },
-      "degreeAverage": {"label": "Moyenne obtenue à ce diplôme", "hint": "Regardez votre relevé de notes.", "placeholder": "Ex. 13,5"},
+      "degreeAverage": {"label": "Moyenne obtenue à ce diplôme (sur 20)", "hint": "Regardez votre relevé de notes. Décimales acceptées.", "placeholder": "Ex. 13,5", "unknown": "Je ne connais pas ma moyenne exacte : j'envoie une photo de mes relevés de notes"},
       "averageScale": {"label": "Sur quel barème ?", "options": {"20": "/20", "100": "/100 (%)", "4": "/4 (GPA)", "5": "/5", "unknown": "Je ne sais pas"}},
       "degreeField": {"label": "Filière de ce diplôme", "placeholder": "Ex. Génie civil, Biologie, Comptabilité", "hint": "Tapez librement : des suggestions s'affichent, mais vous pouvez écrire autre chose."},
       "bacSeries": {"label": "Série de votre bac", "placeholder": "Choisir votre série…", "hint": "Même si vous avez déjà un diplôme supérieur : la série du bac nous aide à vous orienter.", "groups": {"general": "Bac général", "technical": "Bac technique", "gce": "GCE Advanced Level (anglophone)", "other": "Autre"}, "options": {"bac-a": "Bac A (Lettres, Philosophie, Langues)", "bac-c": "Bac C (Maths et Sciences physiques)", "bac-d": "Bac D (Maths et Sciences de la vie)", "bac-e": "Bac E (Maths et Technologie)", "bac-ti": "Bac TI (Informatique)", "bac-tech-industrial": "Bac technique industriel (F1, F2, F3, F4…)", "bac-tech-commercial": "Bac technique commercial (ACA, ACC, FIG…)", "gce-science": "GCE A Level Science", "gce-arts": "GCE A Level Arts", "gce-commercial": "GCE A Level Commercial", "gce-technical": "GCE A Level Technical", "other": "Autre (précisez)"}},
@@ -201,10 +197,7 @@
       },
       "field": {"label": "Domaine d'études souhaité", "hint": "2 choix maximum.", "options": {"medecine": "Médecine et santé (MBBS, pharmacie…)", "ingenierie": "Ingénierie (génie civil, mécanique, électrique…)", "informatique": "Informatique et numérique", "commerce": "Commerce, gestion, économie", "relations-droit": "Relations internationales, droit", "langue-chinoise": "Langue et culture chinoises", "sciences": "Sciences (chimie, physique, biologie…)", "agriculture-environnement": "Agriculture et environnement", "architecture-design": "Architecture et design", "education-sport": "Éducation, langues, sport", "ne-sait-pas": "Je ne sais pas encore", "autre": "Autre"}},
       "fieldOther": { "label": "Précisez le domaine" },
-      "passport": {
-        "label": "Passeport",
-        "options": { "valid": "Valide", "inProgress": "En cours", "none": "Pas encore" }
-      },
+      "passport": {"label": "Avez-vous un passeport ?", "options": {"valid": "Oui, valide", "inProgress": "En cours", "none": "Non"}},
       "passportRequired": "Le passeport est indispensable pour candidater en Chine. Faites-le établir, puis revenez remplir ce formulaire.",
       "passportNumber": {"label": "Numéro du passeport", "placeholder": "Ex. AA1234567", "hint": "Il figure en haut à droite de la page avec votre photo."},
       "passportExpiry": {"label": "Date d'expiration du passeport", "soon": "Votre passeport expire dans moins d'un an. La Chine demande en général au moins 6 mois de validité après votre arrivée : pensez à le renouveler."},
@@ -220,10 +213,7 @@
         "label": "Comment pensez-vous payer vos études ?",
         "options": { "scholarshipOnly": "Uniquement avec une bourse", "familyPart": "Ma famille peut payer une partie", "fullFunding": "Je (ou ma famille) peux tout payer" }
       },
-      "intake": {
-        "label": "Rentrée visée",
-        "options": { "march": "Mars 2027", "september": "Septembre 2027", "later": "Plus tard" }
-      },
+      "intake": {"label": "Rentrée visée", "options": {"march": "Mars 2027", "september": "Septembre 2027", "march2028": "Mars 2028", "later": "Plus tard"}},
       "referred": {
         "label": "Quelqu'un vous a-t-il orienté vers nous ?",
         "options": { "no": "Non", "yes": "Oui, un partenaire ou conseiller" }
@@ -234,7 +224,7 @@
         "optional": "(facultatif)",
         "options": { "tiktok": "TikTok", "facebook": "Facebook", "friend": "Ami ou famille", "partner": "Partenaire", "other": "Autre" }
       },
-      "consent": { "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp et par email." }
+      "consent": { "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp et par email." }, "currentDegree": {"label": "Diplôme en cours", "hint": "Ex. vous préparez un DUT et vous avez déjà le BT : choisissez BT ci-dessus et DUT ici.", "placeholder": "Choisir…", "none": "Aucun : je ne suis pas en formation"}, "levelHint": "En Chine, l'accès au Master demande une Licence.", "budget": {"label": "Budget annuel possible en Chine", "hint": "Scolarité et logement, après bourse : ce que vous ou votre famille pouvez payer chaque année.", "options": {"lt1500": "Moins de 1,5 million FCFA", "1500-3000": "1,5 à 3 millions FCFA", "3000-5000": "3 à 5 millions FCFA", "gt5000": "Plus de 5 millions FCFA"}}
     },
     "errors": {
       "required": "Ce champ est obligatoire.",
@@ -676,7 +666,7 @@
         "passportNumber": "Numéro du passeport",
         "passportExpiry": "Expiration du passeport",
         "english": "Parle anglais",
-        "funding": "Financement",
+        "funding": "Budget",
         "intake": "Rentrée visée",
         "typedCode": "Code tapé par le candidat",
         "discovery": "Nous a connus via",

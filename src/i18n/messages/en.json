@@ -812,26 +812,10 @@
           "none": "Not currently active"
         }
       },
-      "degree": {
-        "label": "Highest diploma obtained",
-        "placeholder": "Choose…",
-        "options": [
-          "Probatoire / GCE O Level",
-          "Bac / GCE A Level",
-          "BTS / HND / DUT",
-          "Bachelor's",
-          "Master's",
-          "PhD",
-          "Other"
-        ]
-      },
+      "degree": {"label": "Highest diploma obtained", "placeholder": "Choose…", "options": ["Bac / GCE A Level", "BT (Technician certificate)", "BTS", "DUT", "HND", "Bachelor's", "Master's", "PhD"]},
       "degreeOther": { "label": "Specify the diploma" },
       "degreeYear": { "label": "Year obtained", "placeholder": "Choose…" },
-      "degreeAverage": {
-        "label": "Average obtained for this diploma",
-        "hint": "Check your transcript.",
-        "placeholder": "e.g. 13.5"
-      },
+      "degreeAverage": {"label": "Average obtained for this diploma (out of 20)", "hint": "Check your transcript. Decimals accepted.", "placeholder": "E.g. 13.5", "unknown": "I don't know my exact average: I will send a photo of my transcripts"},
       "averageScale": {
         "label": "On which scale?",
         "options": {
@@ -884,14 +868,7 @@
         }
       },
       "fieldOther": { "label": "Specify the field" },
-      "passport": {
-        "label": "Passport",
-        "options": {
-          "valid": "Valid",
-          "inProgress": "In progress",
-          "none": "Not yet"
-        }
-      },
+      "passport": {"label": "Do you have a passport?", "options": {"valid": "Yes, valid", "inProgress": "In progress", "none": "No"}},
       "passportRequired": "A passport is required to apply in China. Get yours, then come back to fill in this form.",
       "passportNumber": {"label": "Passport number", "placeholder": "e.g. AA1234567", "hint": "It is at the top right of the page with your photo."},
       "passportExpiry": {"label": "Passport expiry date", "soon": "Your passport expires in less than a year. China usually requires at least 6 months of validity after you arrive: plan to renew it."},
@@ -947,14 +924,7 @@
           "fullFunding": "I (or my family) can fund it fully"
         }
       },
-      "intake": {
-        "label": "Target intake",
-        "options": {
-          "march": "March 2027",
-          "september": "September 2027",
-          "later": "Later"
-        }
-      },
+      "intake": {"label": "Target intake", "options": {"march": "March 2027", "september": "September 2027", "march2028": "March 2028", "later": "Later"}},
       "referred": {
         "label": "Did someone refer you to us?",
         "options": { "no": "No", "yes": "Yes, a partner or advisor" }
@@ -976,7 +946,7 @@
       },
       "consent": {
         "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp and by email."
-      }
+      }, "currentDegree": {"label": "Diploma in progress", "hint": "E.g. you are preparing a DUT and already hold the BT: choose BT above and DUT here.", "placeholder": "Choose…", "none": "None: I am not studying"}, "levelHint": "In China, a Master's requires a Bachelor's degree.", "budget": {"label": "Possible yearly budget in China", "hint": "Tuition and housing, after scholarship: what you or your family can pay each year.", "options": {"lt1500": "Less than 1.5 million FCFA", "1500-3000": "1.5 to 3 million FCFA", "3000-5000": "3 to 5 million FCFA", "gt5000": "More than 5 million FCFA"}}
     },
     "errors": {
       "required": "This field is required.",
@@ -1665,7 +1635,7 @@
         "passportNumber": "Passport number",
         "passportExpiry": "Passport expiry",
         "english": "Speaks English",
-        "funding": "Funding",
+        "funding": "Budget",
         "intake": "Target intake",
         "typedCode": "Code typed by the applicant",
         "discovery": "Found us through",

@@ -6,7 +6,7 @@ import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, Bell
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
-import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { APP_TIME_ZONE } from "@/lib/utils";
 import { StatusUpdater } from "@/components/dashboard/status-updater";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -198,7 +198,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("english")} value={optionLabel("englishLevel", candidate.englishLevel, L)} />
             <Row label={r("hsk")} value={candidate.hskLevel != null ? optionLabel("hskLevel", String(candidate.hskLevel), L) : null} />
             <Row label={r("bankStatement")} value={optionLabel("bankStatement", candidate.bankStatement, L)} />
-            <Row label={r("funding")} value={optionLabel("fundingPlan", candidate.fundingPlan, L)} />
+            <Row label={r("funding")} value={budgetLabel(candidate, L)} />
             <Row label={r("intake")} value={optionLabel("targetIntake", candidate.targetIntake, L)} />
           </Section>
 

@@ -2,7 +2,7 @@ import type { Candidate, Partner, NewsletterSubscriber } from "@prisma/client";
 
 import type { ExportColumn } from "./types";
 import { APP_TIME_ZONE } from "@/lib/utils";
-import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { STATUS_LABELS_FR } from "@/components/dashboard/status-badge";
 
 function formatDate(d: Date) {
@@ -43,7 +43,7 @@ export const candidateColumns: ExportColumn<CandidateExportRow>[] = [
   },
   { key: "hsk", header: "HSK", get: (c) => (c.hskLevel != null ? optionLabel("hskLevel", String(c.hskLevel)) : ""), pdfWeight: 0 },
   { key: "bankStatement", header: "Relevé bancaire", get: (c) => optionLabel("bankStatement", c.bankStatement), pdfWeight: 0 },
-  { key: "fundingPlan", header: "Financement", get: (c) => optionLabel("fundingPlan", c.fundingPlan), pdfWeight: 0 },
+  { key: "fundingPlan", header: "Budget", get: (c) => budgetLabel(c), pdfWeight: 0 },
   { key: "targetIntake", header: "Rentrée", get: (c) => optionLabel("targetIntake", c.targetIntake), pdfWeight: 0 },
   {
     // PACK-02 : références anonymes seulement (jamais la vraie université dans un export).

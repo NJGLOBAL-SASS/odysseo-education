@@ -49,3 +49,17 @@ export function addEquivToText(text: string, b: Brand = activeBrand) {
 export function formatPrix(fcfa: number, locale: Locale = "fr", b: Brand = activeBrand) {
   return `${formatMontant(fcfa, locale)} FCFA${equivSuffix(fcfa, locale, b)}`;
 }
+
+/**
+ * ODY-55 : libellé d'une tranche de budget, avec chez Audy l'équivalent en euros :
+ * « 1,5 à 3 millions FCFA (≈ 2 290 à 4 570 €) ». Odysseo : libellé inchangé.
+ */
+export function budgetBandLabel(label: string, min: number, max: number | null, locale: Locale = "fr", b: Brand = activeBrand) {
+  const lo = montantEquivalent(min, b);
+  const hi = max == null ? null : montantEquivalent(max, b);
+  if (lo == null) return label;
+  if (max == null) return `${label} (≈ ${formatEuro(lo, locale)}+)`;
+  if (!min) return `${label} (≈ ${formatEuro(hi!, locale)})`;
+  const to = locale === "en" ? "to" : "à";
+  return `${label} (≈ ${formatMontant(lo, locale)} ${to} ${formatEuro(hi!, locale)})`;
+}

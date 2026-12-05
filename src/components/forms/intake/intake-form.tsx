@@ -244,7 +244,7 @@ export function IntakeForm() {
     const attribution = getAttributionClient();
     const marketingConsent = hasMarketingConsent();
     // ODY-52 : série du bac seulement à partir du bac (« foreign » = texte libre hors Cameroun).
-    const bacSeries = asksBacSeries(degreeOptions.indexOf(data.highestDegree))
+    const bacSeries = asksBacSeries(data.highestDegree)
       ? usesBacSeriesMenu(data.country)
         ? data.bacSeries
         : "foreign"
@@ -256,6 +256,10 @@ export function IntakeForm() {
       bacSeriesDetail: BAC_DETAIL_SHOWN.includes(bacSeries) ? data.bacSeriesDetail.trim() : "",
       passportNumber: passportValid ? normalizePassportNumber(data.passportNumber) : "",
       passportExpiry: passportValid ? data.passportExpiry : "",
+      // ODY-55 : moyenne toujours sur 20 ; « inconnue » seulement avec la photo des relevés.
+      averageScale: data.averageUnknown ? "unknown" : "20",
+      averageValue: data.averageUnknown ? "" : data.averageValue,
+      currentDegree: data.currentSituation === "pupil" || data.currentSituation === "student" ? data.currentDegree : "",
       // Sans programme partenaires, la question « recommandé par un partenaire » n'est pas posée.
       referred: brand.features.partners ? data.referred : "no",
       locale,

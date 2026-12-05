@@ -1,12 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
+
+import { budgetBandLabel } from "@/brand/price";
 
 import { Field, TextInput, ChipGroup, MultiChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
 import { asksEnglishLevel } from "./validate-step";
 import {
   BANK_STATEMENT_BANDS,
+  BUDGET_BANDS,
+  BUDGET_BAND_FCFA,
+  INTAKES,
+  allowedLevels,
   DOMAIN_CODES,
   ENGLISH_CERTIFICATES,
   HSK_LEVELS,
@@ -26,23 +33,24 @@ export function StepProjet({
   onChange: <K extends keyof IntakeDraft>(field: K, value: IntakeDraft[K]) => void;
 }) {
   const t = useTranslations("intake");
+  const locale = useLocale() as "fr" | "en";
+  const levels = allowedLevels(data.highestDegree);
+  // ODY-55 : un niveau que le diplôme ne permet pas (ex. Master avec un DUT, ou lien d'offre) est retiré.
+  useEffect(() => {
+    if (data.targetLevel && !levels.includes(data.targetLevel)) onChange("targetLevel", "");
+  }, [data.targetLevel, levels, onChange]);
 
   return (
     <section>
       <h2 className="text-xl font-extrabold">{t("steps.projet.title")}</h2>
       <p className="mb-3 text-sm text-gris">{t("steps.projet.intro")}</p>
 
-      <Field label={t("fields.level.label")} required error={errors.targetLevel}>
+      <Field label={t("fields.level.label")} hint={t("fields.levelHint")} required error={errors.targetLevel}>
         <ChipGroup
           name="level"
           value={data.targetLevel}
           onChange={(v) => onChange("targetLevel", v)}
-          options={[
-            { value: "language", label: t("fields.level.options.language") },
-            { value: "licence", label: t("fields.level.options.licence") },
-            { value: "master", label: t("fields.level.options.master") },
-            { value: "doctorat", label: t("fields.level.options.doctorat") },
-          ]}
+          options={levels.map((v) => ({ value: v, label: t(`fields.level.options.${v}`) }))}
         />
       </Field>
 
@@ -77,12 +85,6 @@ export function StepProjet({
             { value: "none", label: t("fields.passport.options.none") },
           ]}
         />
-        {/* ODY-52 : sans passeport valide, la demande ne peut pas être envoyée. */}
-        {(data.passportStatus === "inProgress" || data.passportStatus === "none") && (
-          <p className="mt-2.5 rounded-[8px] border-l-4 border-rouge bg-fond px-3 py-2.5 text-[14px] font-semibold">
-            {t("fields.passportRequired")}
-          </p>
-        )}
       </Field>
 
       {data.passportStatus === "valid" && (
@@ -180,17 +182,16 @@ export function StepProjet({
         />
       </Field>
 
-      <Field label={t("fields.funding.label")} required error={errors.fundingPlan}>
+      <Field label={t("fields.budget.label")} hint={t("fields.budget.hint")} required error={errors.budgetBand}>
         <ChipGroup
-          name="funding"
-          value={data.fundingPlan}
-          onChange={(v) => onChange("fundingPlan", v)}
+          name="budget"
+          value={data.budgetBand}
+          onChange={(v) => onChange("budgetBand", v)}
           column
-          options={[
-            { value: "scholarshipOnly", label: t("fields.funding.options.scholarshipOnly") },
-            { value: "familyPart", label: t("fields.funding.options.familyPart") },
-            { value: "fullFunding", label: t("fields.funding.options.fullFunding") },
-          ]}
+          options={BUDGET_BANDS.map((b) => ({
+            value: b,
+            label: budgetBandLabel(t(`fields.budget.options.${b}`), BUDGET_BAND_FCFA[b]!.min, BUDGET_BAND_FCFA[b]!.max, locale),
+          }))}
         />
       </Field>
 
@@ -199,11 +200,7 @@ export function StepProjet({
           name="intake"
           value={data.targetIntake}
           onChange={(v) => onChange("targetIntake", v)}
-          options={[
-            { value: "march", label: t("fields.intake.options.march") },
-            { value: "september", label: t("fields.intake.options.september") },
-            { value: "later", label: t("fields.intake.options.later") },
-          ]}
+          options={INTAKES.map((v) => ({ value: v, label: t(`fields.intake.options.${v}`) }))}
         />
       </Field>
     </section>

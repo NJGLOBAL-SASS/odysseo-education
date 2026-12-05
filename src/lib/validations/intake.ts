@@ -2,7 +2,10 @@ import { z } from "zod";
 
 import { attributionSchema } from "@/lib/attribution";
 import {
-  AVERAGE_SCALES,
+  BUDGET_BANDS,
+  INTAKES,
+  allowedLevels,
+  degreeRank,
   BAC_DETAIL_REQUIRED,
   BAC_SERIES,
   BANK_STATEMENT_BANDS,
@@ -58,7 +61,9 @@ const intakeBaseSchema = z.object({
   guardianWhatsapp: z.string().optional(),
 
   currentSituation: z.string().min(1, "required"),
-  highestDegree: z.string().min(1, "required"),
+  // ODY-55 : liste fermée (Bac, BT, BTS, DUT, HND, Licence, Master, Doctorat).
+  highestDegree: z.string().min(1, "required").refine((v) => degreeRank(v) >= 1 && degreeRank(v) <= 5, "required"),
+  currentDegree: z.string().trim().max(60).optional(),
   degreeOther: z.string().optional(),
   degreeYear: z.coerce.number().int().optional(),
   // PACK-01 : filière, moyenne structurée (valeur + barème), diplômes originaux.
@@ -67,23 +72,24 @@ const intakeBaseSchema = z.object({
   bacSeries: z.enum(BAC_SERIES).optional().or(z.literal("")),
   bacSeriesDetail: z.string().trim().max(120).optional(),
   averageValue: z.union([z.string(), z.number()]).optional(),
-  averageScale: z.enum(AVERAGE_SCALES),
+  // ODY-55 : moyenne sur 20 ; « unknown » seulement avec la photo des relevés.
+  averageScale: z.enum(["20", "unknown"]),
   originalDiplomas: z.enum(["yes", "notYet"]),
 
   targetLevel: z.string().min(1, "required"),
   domains: z.array(z.enum(DOMAIN_CODES)).min(1, "required").max(MAX_DOMAINS, "domainsMax"),
   fieldOther: z.string().optional(),
-  // ODY-52 : un passeport valide est exigé (filtre des prospects), avec numéro et date d'expiration.
-  passportStatus: z.literal("valid", { errorMap: () => ({ message: "passportRequired" }) }),
-  passportNumber: z.string().refine(isValidPassportNumber, "passportNumber"),
-  passportExpiry: z.string().refine((v) => isFuturePassportExpiry(v), "passportExpired"),
+  // ODY-55 : statut obligatoire ; numéro et date d'expiration exigés quand il est valide.
+  passportStatus: z.enum(["valid", "inProgress", "none"]),
+  passportNumber: z.string().optional(),
+  passportExpiry: z.string().optional(),
   englishCertificate: z.enum(ENGLISH_CERTIFICATES),
   englishScore: z.union([z.string(), z.number()]).optional(),
   englishLevel: z.string().optional(),
   hsk: z.enum(HSK_LEVELS),
   bankStatement: z.enum(BANK_STATEMENT_BANDS),
-  fundingPlan: z.string().min(1, "required"),
-  targetIntake: z.string().min(1, "required"),
+  budgetBand: z.enum(BUDGET_BANDS),
+  targetIntake: z.enum(INTAKES),
 
   referred: z.enum(["yes", "no"]),
   partnerDeclared: z.string().optional(),
@@ -108,6 +114,13 @@ const intakeBaseSchema = z.object({
 });
 
 export const intakeSchema = intakeBaseSchema.superRefine((d, ctx) => {
+  if (d.passportStatus === "valid") {
+    if (!isValidPassportNumber(d.passportNumber ?? "")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passportNumber"], message: "passportNumber" });
+    if (!isFuturePassportExpiry(d.passportExpiry ?? "")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passportExpiry"], message: "passportExpired" });
+  }
+  if (!allowedLevels(d.highestDegree).includes(d.targetLevel)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["targetLevel"], message: "required" });
+  }
   if (d.averageScale !== "unknown" && !isValidAverage(parseDecimal(d.averageValue), d.averageScale)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["averageValue"], message: "average" });
   }
