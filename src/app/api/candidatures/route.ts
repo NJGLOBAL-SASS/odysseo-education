@@ -227,6 +227,14 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // ODY-55 §4 : le brouillon de ce candidat (et ses autres brouillons du même numéro) ne sont plus des abandons.
+  await prisma.intakeDraft
+    .updateMany({
+      where: { candidateId: null, OR: [...(d.draftId ? [{ id: d.draftId }] : []), { whatsapp: candidate.whatsapp }] },
+      data: { candidateId: candidate.id },
+    })
+    .catch((err) => console.error("[brouillon] marquage impossible :", err));
+
   if (partner) {
     await prisma.referralEvent.create({
       data: { partnerId: partner.id, type: "FORM_SUBMITTED", candidateId: candidate.id },

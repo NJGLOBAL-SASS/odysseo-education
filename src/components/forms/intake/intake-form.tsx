@@ -27,6 +27,31 @@ const REF_STORAGE_KEY = brandKey("ref");
 
 /** Brouillon du formulaire (PACK-01) : restauré au retour, vidé après l'envoi. Jamais le consentement. */
 const DRAFT_STORAGE_KEY = brandKey("form_draft");
+/** ODY-55 §4 : jeton du brouillon enregistré côté serveur (liste « Abandons » de l'équipe). */
+const SERVER_DRAFT_KEY = brandKey("form_draft_id");
+
+function serverDraftId() {
+  try {
+    return localStorage.getItem(SERVER_DRAFT_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Enregistre le brouillon (sans jamais bloquer le formulaire). */
+function saveServerDraft(step: number, data: IntakeDraft, locale: string) {
+  fetch("/api/candidatures/brouillon", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: serverDraftId() || undefined, step, data, locale }),
+    keepalive: true,
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((json: { id?: string } | null) => {
+      if (json?.id) localStorage.setItem(SERVER_DRAFT_KEY, json.id);
+    })
+    .catch(() => {});
+}
 
 type StoredDraft = { step: number; data: Partial<IntakeDraft> };
 
@@ -67,6 +92,7 @@ function writeDraft(step: number, data: IntakeDraft) {
 
 function clearDraft() {
   try {
+    localStorage.removeItem(SERVER_DRAFT_KEY);
     localStorage.removeItem(DRAFT_STORAGE_KEY);
   } catch {
     // ignore
@@ -147,6 +173,26 @@ export function IntakeForm() {
       setStep(draft.step);
     }
     draftRestored.current = true;
+    // ODY-55 §4 : lien de relance « ?reprise=JETON » : on reprend là où le candidat s'est arrêté.
+    const reprise = new URLSearchParams(window.location.search).get("reprise");
+    if (reprise) {
+      fetch(`/api/candidatures/brouillon?id=${encodeURIComponent(reprise)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json: { id: string; step: number; data: Partial<IntakeDraft> } | null) => {
+          if (!json) return;
+          localStorage.setItem(SERVER_DRAFT_KEY, json.id);
+          setData((d) => {
+            const next = { ...d };
+            for (const key of Object.keys(emptyDraft) as (keyof IntakeDraft)[]) {
+              const v = json.data[key];
+              if (v !== undefined && typeof v === typeof emptyDraft[key]) (next as Record<string, unknown>)[key] = v;
+            }
+            return next;
+          });
+          setStep(Math.max(0, Math.min(STEP_COUNT - 1, json.step)));
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // ODY-51 §2.3 : « Comment avez-vous connu… » pré-rempli selon le dernier lien utilisé (modifiable).
@@ -229,6 +275,7 @@ export function IntakeForm() {
     if (Object.keys(stepErrors).length > 0) return;
 
     if (step < STEP_COUNT - 1) {
+      saveServerDraft(step + 1, data, locale);
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -272,6 +319,7 @@ export function IntakeForm() {
       marketingConsent,
       ...(marketingConsent && getMetaBrowserIds(attribution?.fbclid, attribution?.firstVisitAt)),
       pageUrl: window.location.origin + window.location.pathname,
+      draftId: serverDraftId() || undefined,
     };
 
     try {

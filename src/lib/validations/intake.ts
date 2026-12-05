@@ -121,6 +121,8 @@ const intakeBaseSchema = z.object({
   fbp: z.string().max(200).optional().catch(undefined),
   fbc: z.string().max(700).optional().catch(undefined),
   pageUrl: z.string().max(500).optional().catch(undefined),
+  /** ODY-55 §4 : jeton du brouillon serveur, marqué « envoyé » à la soumission. */
+  draftId: z.string().regex(/^[A-Za-z0-9_-]{20,40}$/).optional().catch(undefined),
 });
 
 export const intakeSchema = intakeBaseSchema.superRefine((d, ctx) => {

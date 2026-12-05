@@ -1206,7 +1206,7 @@
       "teamSpace": "Team area",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "newItems": "{count} new", "stats": "Statistics"
+      "newItems": "{count} new", "stats": "Statistics", "abandons": "Abandoned forms"
     },
     "shell": {
       "admin": "Administrator",
@@ -2227,7 +2227,7 @@
         "denied": "Notifications are blocked for this site. Allow them in your browser settings (padlock icon left of the address), then reload the page.",
         "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app."
       }
-    }, "stats": {"title": "Statistics", "intro": "Requests and paid applications by seriousness band (A, B, C) and by source.", "band": "Band", "noBand": "No band", "paid": "{count} paid · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Other"}, "note": "\"Paid\": at least one payment confirmed by the team. \"No band\": requests received before the seriousness score."}
+    }, "stats": {"title": "Statistics", "intro": "Requests and paid applications by seriousness band (A, B, C) and by source.", "band": "Band", "noBand": "No band", "paid": "{count} paid · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Other"}, "note": "\"Paid\": at least one payment confirmed by the team. \"No band\": requests received before the seriousness score."}, "abandons": {"title": "Abandoned forms", "intro": "Forms started and not sent for more than 24 hours. The reminder message contains the link to pick up where the person left off.", "empty": "No abandoned form yet.", "step": "stopped at step {step} of 4", "lastActivity": "last activity on {date}", "remind": "Remind on WhatsApp"}
   },
   "partner": {
     "space": {
