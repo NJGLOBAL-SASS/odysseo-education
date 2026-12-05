@@ -20,6 +20,7 @@ import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events
 import { brand, brandKey } from "@/brand";
 import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
 import { LiveWelcome } from "./live-welcome";
+import { ConfirmModal } from "./confirm-modal";
 
 const STEP_COUNT = 4;
 
@@ -156,6 +157,7 @@ export function IntakeForm() {
   const [data, setData] = useState<IntakeDraft>(emptyDraft);
   const [errors, setErrors] = useState<StepErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const sending = useRef(false);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<DoneResult | null>(null);
   const startedAt = useRef(Date.now());
@@ -285,6 +287,9 @@ export function IntakeForm() {
   }
 
   async function submit() {
+    // ODY-56 · Bloc 3 : un seul envoi, même en cas de double clic.
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setSubmitError("");
 
@@ -340,6 +345,7 @@ export function IntakeForm() {
     } catch {
       setSubmitError(t("errors.generic"));
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   }
@@ -349,6 +355,7 @@ export function IntakeForm() {
     return (
       <div className="wrap py-6">
         <DoneScreen result={result} firstName={firstName} email={data.email.trim()} targetLevel={data.targetLevel} />
+        <ConfirmModal firstName={firstName} code={result.code} />
       </div>
     );
   }

@@ -72,6 +72,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, code: `${brand.filePrefix}-000000` });
   }
 
+  // ODY-56 · Bloc 3 : même numéro WhatsApp + même niveau dans les 10 minutes = un seul dossier.
+  const recent = await prisma.candidate.findFirst({
+    where: { whatsapp: normalizePhone(d.whatsapp), targetLevel: d.targetLevel, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } },
+    select: { code: true },
+    orderBy: { createdAt: "desc" },
+  });
+  if (recent) return NextResponse.json({ ok: true, code: recent.code, duplicate: true, recommendations: { cycle: null, offers: [] } });
+
   // Attribution de source, par ordre de fiabilité : le lien de parrainage
   // (?ref= capté côté client), puis le cookie posé par /r/CODE (visite
   // antérieure), et seulement en dernier recours le code tapé à la main.
