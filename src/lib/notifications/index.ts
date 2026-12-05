@@ -11,6 +11,9 @@ import { sendTelegram } from "./telegram";
 import { portalUrl } from "@/lib/portal/host";
 import { brand } from "@/brand";
 import { equivSuffix } from "@/brand/price";
+import { getSetting } from "@/lib/settings";
+import { profileText } from "@/lib/profile-text";
+import { firstNameOf } from "@/lib/tracking-stages";
 
 type ChannelResult = { sent: boolean | number; reason?: string };
 
@@ -75,6 +78,7 @@ export function teamUrl(path: string) {
  * n'empêche pas les autres.
  */
 export async function notifyNewCandidate(candidate: Candidate & { partner?: Partner | null }, telegramText?: string) {
+  if (brand.id === "audy") return notifyNewCandidateAudy(candidate, telegramText);
   const adminWhatsApp = process.env.WHATSAPP_ADMIN_NUMBER;
   const level = optionLabel("targetLevel", candidate.targetLevel);
 
@@ -130,6 +134,51 @@ export async function notifyNewCandidate(candidate: Candidate & { partner?: Part
       () => sendTelegram(telegramText ?? `🔔 Nouveau profil ${candidate.code}\n${summary}\n👉 ${teamUrl(detailPath)}`),
       { subject, candidateId: candidate.id }
     ),
+  ]);
+}
+
+/** « Paul K. » : prénom + initiale du nom de famille (formulaire « NOM Prénom »). */
+export function shortName(fullName: string) {
+  const first = firstNameOf(fullName);
+  const other = fullName.trim().split(/\s+/).find((w) => w.toLowerCase() !== first.toLowerCase());
+  return other ? `${first} ${other.charAt(0).toUpperCase()}.` : first;
+}
+
+/**
+ * ODY-56 · Bloc 4 (Audy) : à CHAQUE dossier, push aux comptes choisis dans Paramètres et e-mail
+ * aux adresses choisies (profil complet, sans numéro de passeport). Telegram / WhatsApp inchangés.
+ */
+async function notifyNewCandidateAudy(candidate: Candidate, telegramText?: string) {
+  const level = optionLabel("targetLevel", candidate.targetLevel);
+  const intake = optionLabel("targetIntake", candidate.targetIntake);
+  const band = candidate.seriousnessBand ?? "—";
+  const detailPath = `/fr/dashboard/candidatures/${candidate.id}`;
+  const title = `Nouveau dossier ${candidate.code}`;
+  const body = `${shortName(candidate.fullName)} · ${level} ${intake} · score ${band} · ${candidate.country}`;
+  const subject = `Nouveau dossier ${candidate.code} · ${level} ${intake} · score ${band}`;
+  const html = emailLayout({
+    title,
+    intro: body,
+    bodyHtml: `<pre style="margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:${brand.colors.ink}">${escapeHtml(profileText(candidate))}</pre>`,
+    cta: { label: "Ouvrir la fiche", url: teamUrl(detailPath) },
+  });
+  const [emails, pushUsers] = await Promise.all([getSetting("alert_emails"), getSetting("alert_push_user_ids")]);
+  const adminWhatsApp = process.env.WHATSAPP_ADMIN_NUMBER;
+
+  await Promise.all([
+    ...pushUsers.map((userId) =>
+      deliver("PUSH", userId, () => sendPush({ title, body, url: detailPath }, { userId, badge: true }), { subject: title, candidateId: candidate.id }),
+    ),
+    ...emails.map((to) =>
+      deliver("EMAIL", to, () => sendEmail(to, subject, html, { teamAlert: true }), { subject, candidateId: candidate.id }),
+    ),
+    adminWhatsApp
+      ? deliver("WHATSAPP", adminWhatsApp, () => sendWhatsAppMessage(adminWhatsApp, `${title} : ${body}`), { candidateId: candidate.id })
+      : Promise.resolve(),
+    deliver("TELEGRAM", "groupe équipe", () => sendTelegram(telegramText ?? `🔔 ${title}\n${body}\n👉 ${teamUrl(detailPath)}`), {
+      subject,
+      candidateId: candidate.id,
+    }),
   ]);
 }
 

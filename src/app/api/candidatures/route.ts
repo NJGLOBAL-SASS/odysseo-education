@@ -258,7 +258,8 @@ export async function POST(req: NextRequest) {
     console.error("[rapport] brouillon non créé :", candidate.code, err);
   }
 
-  notifyNewCandidate({ ...candidate, partner }, newCandidateTelegram(candidate, draft)).catch((err) => console.error("[notify] échec :", err));
+  // ODY-56 · Bloc 4 : attendu avant la réponse (sur Vercel, un envoi non attendu peut être coupé).
+  await notifyNewCandidate({ ...candidate, partner }, newCandidateTelegram(candidate, draft)).catch((err) => console.error("[notify] échec :", err));
   // PACK-12 : plus d'e-mail automatique à l'étudiant (le rapport lui est envoyé sur WhatsApp).
   appendCandidateRow(candidate).catch((err) => console.error("[google-sheets] échec :", err));
 

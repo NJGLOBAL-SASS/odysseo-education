@@ -12,10 +12,11 @@ export async function sendEmail(
   to: string,
   subject: string,
   html: string,
-  opts: { attachments?: EmailAttachment[]; replyTo?: { email: string; name?: string } } = {}
+  opts: { attachments?: EmailAttachment[]; replyTo?: { email: string; name?: string }; teamAlert?: boolean } = {}
 ) {
-  // D12 : marque sans e-mails (Audy) : rien n'est envoyé, les parcours passent par WhatsApp.
-  if (!brand.features.emails) return { sent: false as const, reason: "E-mails désactivés pour cette marque" };
+  // D12 : marque sans e-mails (Audy) : rien n'est envoyé aux étudiants, les parcours passent par WhatsApp.
+  // ODY-56 : les alertes internes à l'équipe (« Nouveau dossier ») restent permises.
+  if (!brand.features.emails && !opts.teamAlert) return { sent: false as const, reason: "E-mails désactivés pour cette marque" };
 
   const apiKey = process.env.BREVO_API_KEY;
 
