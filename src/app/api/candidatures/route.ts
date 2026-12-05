@@ -118,6 +118,9 @@ export async function POST(req: NextRequest) {
       country: d.country,
       fundingPlan: fundingPlanFromBudget(d.budgetBand),
       highestDegree: d.highestDegree,
+      targetIntake: d.targetIntake,
+      passportStatus: d.passportStatus,
+      budgetFcfaMax: budgetFcfaMax(d.budgetBand),
     },
     d.locale,
   );

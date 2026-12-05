@@ -11,6 +11,7 @@ import { toPublicRecommendation } from "./public-offer";
 import { recommander } from "./recommander";
 import { recommanderMars, type MarsResult } from "./recommanderMars";
 import { setDbInternalOffers, universityKey } from "./internes";
+import { filterPool, pickToDrop } from "./rules";
 import { loadDbCatalogue } from "../offers/db-offers";
 import type { Offer, OfferCatalogue, PublicRecommendation, StoredRecommendation } from "./types";
 
@@ -51,24 +52,17 @@ function matchingPool() {
 }
 
 /**
- * Une seule offre par université dans un rapport (ODY-53 §7 et §9.4). Les moteurs restent
- * intacts : si deux offres choisies sont de la même université, la seconde sort du lot et le
- * moteur est relancé.
+ * Une seule offre par université dans un rapport (ODY-53 §7 et §9.4) et, ODY-55 §6, une « sécurité »
+ * jamais de premier rang ni hors budget. Les moteurs restent intacts : l'offre fautive sort du lot
+ * et le moteur est relancé.
  */
-function onePerUniversity<T extends { ref: string }>(pool: Offer[], run: (pool: Offer[]) => T[]): T[] {
+function refinePicks<T extends { ref: string; role: string }>(pool: Offer[], budgetFcfaMax: number | null | undefined, run: (pool: Offer[]) => T[]): T[] {
   let current = pool;
   for (let i = 0; i < 8; i++) {
     const picks = run(current);
-    const seen = new Set<string>();
-    const dup = picks.find((p) => {
-      const k = universityKey(p.ref);
-      if (!k) return false;
-      if (seen.has(k)) return true;
-      seen.add(k);
-      return false;
-    });
-    if (!dup) return picks;
-    current = current.filter((o) => o.ref !== dup.ref);
+    const drop = pickToDrop(picks, (ref) => byRef.get(ref), universityKey, budgetFcfaMax);
+    if (!drop) return picks;
+    current = current.filter((o) => o.ref !== drop);
   }
   return run(current);
 }
@@ -96,11 +90,13 @@ export function moteurVersionFor(cycle: MatchingResult["cycle"]) {
 export function recommendForCandidate(input: CandidateForMatching, locale = "fr", today: Date = new Date()): MatchingResult {
   // ODY-53 §7 : niveau ramené à ce que permet le diplôme (BTS → Licence, jamais Master).
   const c = { ...input, targetLevel: niveauAccessible(input.targetLevel, input.highestDegree) };
+  // ODY-55 §6 : rentrée demandée, passeport, budget (avant les moteurs, qui ne changent pas).
+  const pool = filterPool(matchingPool(), input, today);
   const mars = profilMarsDepuisCandidature(c);
   if (mars) {
     try {
       let r!: MarsResult;
-      onePerUniversity(matchingPool(), (pool) => (r = recommanderMars(mars, pool, today)).recommandations);
+      refinePicks(pool, input.budgetFcfaMax, (p) => (r = recommanderMars(mars, p, today)).recommandations);
       return {
         cycle: mars.cycle_vise,
         stored: r.recommandations,
@@ -118,7 +114,7 @@ export function recommendForCandidate(input: CandidateForMatching, locale = "fr"
   const profil = profilDepuisCandidature(c);
   if (!profil) return { cycle: null, stored: [], offers: [] };
   try {
-    const recos = onePerUniversity(matchingPool(), (pool) => recommander(pool, profil));
+    const recos = refinePicks(pool, input.budgetFcfaMax, (p) => recommander(p, profil));
     return {
       cycle: profil.cycle,
       stored: recos.map(({ ref, role }) => ({ ref, role })),

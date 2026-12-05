@@ -37,6 +37,9 @@ type CandidateFields = Pick<
   | "country"
   | "fundingPlan"
   | "budgetBand"
+  | "budgetFcfaMax"
+  | "targetIntake"
+  | "passportStatus"
   | "highestDegree"
   | "locale"
   | "stage"
@@ -60,6 +63,9 @@ export function matchingFor(c: CandidateFields, today = new Date()) {
       country: c.country,
       fundingPlan: c.fundingPlan,
       highestDegree: c.highestDegree,
+      targetIntake: c.targetIntake,
+      passportStatus: c.passportStatus,
+      budgetFcfaMax: c.budgetFcfaMax,
     },
     c.locale,
     today,

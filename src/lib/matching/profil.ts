@@ -23,6 +23,10 @@ export interface CandidateForMatching {
   fundingPlan?: string | null;
   /** Libellé du diplôme le plus élevé (FR ou EN, éventuellement « Autre : … »). PACK-12. */
   highestDegree?: string | null;
+  /** ODY-55 §6 : règles autour du moteur (rentrée, passeport, budget). */
+  targetIntake?: string | null;
+  passportStatus?: string | null;
+  budgetFcfaMax?: number | null;
 }
 
 const CYCLES: Record<string, Cycle> = { master: "master", doctorat: "phd" };
