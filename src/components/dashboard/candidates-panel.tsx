@@ -33,7 +33,13 @@ type Row = CandidateExportRow & {
   liveSession?: { title: string | null } | null;
   /** ODY-55 §3 : date limite la plus proche parmi les offres proposées (tri « urgence »). */
   urgency?: string | null;
+  /** ODY-56 · Bloc 5 : dossier que CE membre n'a pas encore ouvert (Audy). */
+  isUnread?: boolean;
 };
+
+/** Point rouge des dossiers non lus (ODY-56). */
+const UnreadDot = ({ on }: { on?: boolean }) =>
+  on ? <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-rouge align-middle" aria-label="Non lu" /> : null;
 
 /** ODY-55 §3 : tri par défaut = tranche (A, B, C, puis sans tranche) puis urgence. */
 const BAND_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
@@ -79,6 +85,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
   const [level, setLevel] = useState("");
   const [source, setSource] = useState("");
   const [band, setBand] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
   const lt = liveTexts(locale);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -94,6 +101,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
       if (status && c.status !== status) return false;
       if (level && c.targetLevel !== level) return false;
       if (band && (c.seriousnessBand ?? "") !== band) return false;
+      if (onlyUnread && !c.isUnread) return false;
       if (brand.features.liveTracking) {
         if (source && sourceOf(c) !== source) return false;
       } else {
@@ -113,7 +121,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
         urgencyOf(a) - urgencyOf(b) ||
         (activeFilter === "envoyer" ? age(a) - age(b) : age(b) - age(a)),
     );
-  }, [data, q, status, level, source, band, activeFilter]);
+  }, [data, q, status, level, source, band, activeFilter, onlyUnread]);
 
   const hasFilters = Boolean(q || status || level || source || band);
   const toggle = (id: string) =>
@@ -193,6 +201,16 @@ export function CandidatesPanel({ locale }: { locale: string }) {
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="field-input !min-h-[42px] pl-9 text-sm" />
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex">
+              {data.some((c) => c.isUnread !== undefined) && (
+                <button
+                  type="button"
+                  aria-pressed={onlyUnread}
+                  onClick={() => setOnlyUnread((v) => !v)}
+                  className={`${onlyUnread ? "chip-selected" : "chip"} !min-h-[42px] whitespace-nowrap`}
+                >
+                  Non lus ({data.filter((c) => c.isUnread).length})
+                </button>
+              )}
               <select value={band} onChange={(e) => setBand(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-36" aria-label={t("band")}>
                 <option value="">{t("allBands")}</option>
                 {["A", "B", "C"].map((b) => (
@@ -241,6 +259,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                   setLevel("");
                   setSource("");
                   setBand("");
+                  setOnlyUnread(false);
                 }}
                 className="btn-sm-ghost !min-h-[42px]"
               >
@@ -286,7 +305,8 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                         {isOffline ? (
                           <span className="font-semibold">{c.fullName}</span>
                         ) : (
-                          <Link href={`/dashboard/candidatures/${c.id}`} className="min-w-0 break-words font-semibold hover:underline">
+                          <Link href={`/dashboard/candidatures/${c.id}`} className={`min-w-0 break-words hover:underline ${c.isUnread ? "font-extrabold" : "font-semibold"}`}>
+                            <UnreadDot on={c.isUnread} />
                             {c.fullName}
                             <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                             {unread(c)}
@@ -335,7 +355,8 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                           {isOffline ? (
                             <span className="font-semibold">{c.fullName}</span>
                           ) : (
-                            <Link href={`/dashboard/candidatures/${c.id}`} className="font-semibold hover:underline">
+                            <Link href={`/dashboard/candidatures/${c.id}`} className={`hover:underline ${c.isUnread ? "font-extrabold" : "font-semibold"}`}>
+                              <UnreadDot on={c.isUnread} />
                               {c.fullName}
                               <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                               {unread(c)}

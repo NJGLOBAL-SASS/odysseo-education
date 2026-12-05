@@ -6,6 +6,7 @@ import { seriousnessScore } from "@/lib/scoring";
 import { auth } from "@/lib/auth";
 import { intakeSchema, normalizePhone, ageFrom } from "@/lib/validations/intake";
 import { nextCandidateCode } from "@/lib/candidate-code";
+import { unreadIds } from "@/lib/candidate-reads";
 import { findPartnerByCode, awardPoints, logBlockedAttribution, POINTS_RULES } from "@/lib/points";
 import { notifyNewCandidate } from "@/lib/notifications";
 import { prepareDraftReport, newCandidateTelegram } from "@/lib/report/draft";
@@ -335,11 +336,14 @@ export async function GET(req: NextRequest) {
 
   // ODY-15 : résumé du rapport (badge, filtres rapides), sans les données internes.
   const now = new Date();
+  // ODY-56 · Bloc 5 : non lus de CE membre (Audy).
+  const unread = brand.id === "audy" ? await unreadIds(session.user.id!, candidates.map((c) => c.id)) : null;
   return NextResponse.json({
     candidates: candidates.map(({ admissionReport: _a, reportDocuments: _d, reportReminders: _r, ...c }) => ({
       ...c,
       report: summarize({ ...c, admissionReport: _a, reportDocuments: _d, reportReminders: _r }, now),
       urgency: nearestDeadline(c.recommendations),
+      ...(unread && { isUnread: unread.has(c.id) }),
     })),
   });
 }

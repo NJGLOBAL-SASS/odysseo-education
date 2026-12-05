@@ -2220,12 +2220,12 @@
         "sheetsDenied": "Access denied: share the Sheet with edit access to {email}"
       },
       "push": {
-        "enable": "Enable push notifications",
+        "enable": "Turn on notifications on this phone",
         "enabling": "Enabling…",
         "enabled": "Push notifications are enabled on this device.",
         "unsupported": "This browser does not support push notifications.",
         "denied": "Notifications are blocked for this site. Allow them in your browser settings (padlock icon left of the address), then reload the page.",
-        "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app."
+        "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app.", "test": "Send a test notification", "testSent": "Test notification sent: it should appear on this phone.", "testFailed": "Sending failed: {reason}", "iosSteps": "On iPhone: open the dashboard in Safari → Share → “Add to Home Screen” → open the app from the new icon → tap “Turn on notifications on this phone” → allow."
       }
     }, "stats": {"title": "Statistics", "intro": "Requests and paid applications by seriousness band (A, B, C) and by source.", "band": "Band", "noBand": "No band", "paid": "{count} paid · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Other"}, "note": "\"Paid\": at least one payment confirmed by the team. \"No band\": requests received before the seriousness score."}, "abandons": {"title": "Abandoned forms", "intro": "Forms started and not sent for more than 24 hours. The reminder message contains the link to pick up where the person left off.", "empty": "No abandoned form yet.", "step": "stopped at step {step} of 4", "lastActivity": "last activity on {date}", "remind": "Remind on WhatsApp"}
   },

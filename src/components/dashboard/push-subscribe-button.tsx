@@ -77,16 +77,19 @@ export function PushSubscribeButton() {
 
   if (status === "done") {
     return (
-      <p className="flex items-center gap-2 text-sm font-semibold text-ok">
-        <Check className="h-4 w-4" /> {t("enabled")}
-      </p>
+      <div className="space-y-2">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ok">
+          <Check className="h-4 w-4" /> {t("enabled")}
+        </p>
+        <PushTestButton />
+      </div>
     );
   }
 
   if (status === "unsupported") {
     // Sur iPhone, Safari n'expose PushManager que dans l'application installée.
     const ios = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
-    return <p className="text-sm text-gris">{ios ? t("iosHint") : t("unsupported")}</p>;
+    return <p className="text-sm text-gris">{ios ? t("iosSteps") : t("unsupported")}</p>;
   }
 
   if (status === "denied") {
@@ -102,6 +105,37 @@ export function PushSubscribeButton() {
         {status === "working" ? t("enabling") : t("enable")}
       </button>
       {status === "error" && <p className="mt-2 text-sm text-erreur">{error}</p>}
+      <p className="mt-2 text-xs text-gris">{t("iosSteps")}</p>
+    </div>
+  );
+}
+
+/** ODY-56 · Bloc 5 : notification de test vers les appareils de ce membre. */
+function PushTestButton() {
+  const t = useTranslations("dashboard.settings.push");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        className="btn-sm-ghost"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const res = await fetch("/api/notifications/test", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ channel: "PUSH" }),
+          }).catch(() => null);
+          const json = res ? await res.json().catch(() => ({})) : {};
+          setBusy(false);
+          setMsg(res?.ok && json.ok !== false ? { ok: true, text: t("testSent") } : { ok: false, text: t("testFailed", { reason: json.error ?? "—" }) });
+        }}
+      >
+        <BellRing className="h-4 w-4" /> {t("test")}
+      </button>
+      {msg && <p className={`mt-1 text-sm ${msg.ok ? "text-ok" : "text-erreur"}`}>{msg.text}</p>}
     </div>
   );
 }

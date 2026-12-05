@@ -1071,12 +1071,12 @@
         "sheetsDenied": "Accès refusé : partagez le Sheet en « Éditeur » avec {email}"
       },
       "push": {
-        "enable": "Activer les notifications push",
+        "enable": "Activer les notifications sur ce téléphone",
         "enabling": "Activation…",
         "enabled": "Notifications push activées sur cet appareil.",
         "unsupported": "Ce navigateur ne prend pas en charge les notifications push.",
         "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (icône cadenas à gauche de l'adresse), puis rechargez la page.",
-        "iosHint": "Sur iPhone, installez d'abord l'application (Partager → Sur l'écran d'accueil) : les notifications push n'y fonctionnent que dans l'application installée."
+        "iosHint": "Sur iPhone, installez d'abord l'application (Partager → Sur l'écran d'accueil) : les notifications push n'y fonctionnent que dans l'application installée.", "test": "Envoyer une notification de test", "testSent": "Notification de test envoyée : elle doit apparaître sur ce téléphone.", "testFailed": "Échec de l'envoi : {reason}", "iosSteps": "Sur iPhone : ouvrez le tableau de bord dans Safari → Partager → « Sur l'écran d'accueil » → ouvrez l'application depuis la nouvelle icône → touchez « Activer les notifications sur ce téléphone » → acceptez."
       }
     }, "stats": {"title": "Statistiques", "intro": "Demandes et dossiers payés par tranche de sérieux (A, B, C) et par source.", "band": "Tranche", "noBand": "Sans tranche", "paid": "{count} payé(s) · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Autre"}, "note": "« Payé » : au moins un versement confirmé par l'équipe. « Sans tranche » : demandes reçues avant le score de sérieux."}, "abandons": {"title": "Abandons", "intro": "Formulaires commencés et non envoyés depuis plus de 24 h. Le message de relance contient le lien pour reprendre là où la personne s'est arrêtée.", "empty": "Aucun formulaire abandonné pour l'instant.", "step": "arrêté à l'étape {step} sur 4", "lastActivity": "dernière activité le {date}", "remind": "Relancer sur WhatsApp"}
   },

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { optionLabel } from "@/lib/intake-labels";
 import { cn } from "@/lib/utils";
 import { useDashboardCounts } from "./dashboard-counts";
+import { brand } from "@/brand";
 
 type FeedItem = {
   id: string;
@@ -35,10 +36,12 @@ export function NotificationBell() {
   const locale = useLocale();
   const toast = useToast();
   const router = useRouter();
-  const { refresh: refreshCounts } = useDashboardCounts();
+  const { counts, refresh: refreshCounts } = useDashboardCounts();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [unread, setUnread] = useState(0);
+  // ODY-56 · Bloc 5 : chez Audy, la pastille de la cloche = dossiers non lus par ce membre.
+  const badgeCount = brand.id === "audy" ? counts.candidates : unread;
   const lastTopId = useRef<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -138,13 +141,13 @@ export function NotificationBell() {
       <button
         onClick={() => setOpen((v) => !v)}
         className="relative flex h-10 w-10 items-center justify-center rounded-[10px] text-noir transition-colors hover:bg-fond"
-        aria-label={unread ? t("unread", { count: unread }) : t("title")}
+        aria-label={badgeCount ? t("unread", { count: badgeCount }) : t("title")}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" />
-        {unread > 0 && (
+        {badgeCount > 0 && (
           <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rouge px-1 text-[10px] font-bold text-white ring-2 ring-white">
-            {unread > 9 ? "9+" : unread}
+            {badgeCount > 9 ? "9+" : badgeCount}
           </span>
         )}
       </button>
