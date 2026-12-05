@@ -9,6 +9,10 @@ import type { IntakeDraft, StepErrors, ReferralInfo } from "./types";
 import { brand } from "@/brand";
 import { liveTexts } from "@/brand/audy/live-texts";
 import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
+import { formatPrix } from "@/brand/price";
+import { PAYERS, START_READINESS } from "@/lib/qualification";
+import { PROGRAM_BY_LEVEL, firstInstallment, isSurDevis, tarifOf } from "@/lib/pricing/tarifs";
+import { DocUpload } from "./doc-upload";
 
 export function StepValidation({
   data,
@@ -22,7 +26,11 @@ export function StepValidation({
   referral?: ReferralInfo | null;
 }) {
   const t = useTranslations("intake");
-  const lt = liveTexts(useLocale());
+  const locale = useLocale() === "en" ? "en" : "fr";
+  const lt = liveTexts(locale);
+  const program = PROGRAM_BY_LEVEL[data.targetLevel];
+  const opening = firstInstallment(program);
+  const total = isSurDevis(program) ? null : (tarifOf(program)?.prix ?? null);
 
   return (
     <section>
@@ -101,6 +109,62 @@ export function StepValidation({
             ]}
           />
         </Field>
+      )}
+
+      {/* ODY-55 §2 : questions d'engagement, prix annoncé avant l'envoi, pièces facultatives. */}
+      <Field label={t("fields.readiness.label")} required error={errors.startReadiness}>
+        <ChipGroup
+          name="readiness"
+          value={data.startReadiness}
+          onChange={(v) => onChange("startReadiness", v)}
+          column
+          options={START_READINESS.map((v) => ({ value: v, label: t(`fields.readiness.options.${v}`) }))}
+        />
+      </Field>
+
+      <Field label={t("fields.payer.label")} required error={errors.payer}>
+        <ChipGroup
+          name="payer"
+          value={data.payer}
+          onChange={(v) => onChange("payer", v)}
+          options={PAYERS.map((v) => ({ value: v, label: t(`fields.payer.options.${v}`) }))}
+        />
+      </Field>
+
+      <Field label={t("fields.uploads.title")} hint={t("fields.uploads.hint")}>
+        {!data.averageUnknown && (
+          <DocUpload
+            kind="transcripts"
+            label={t("fields.uploads.transcripts")}
+            value={data.transcriptsUrl}
+            onChange={(url) => onChange("transcriptsUrl", url)}
+          />
+        )}
+        <DocUpload
+          kind="passport"
+          label={t("fields.uploads.passport")}
+          value={data.passportScanUrl}
+          onChange={(url) => onChange("passportScanUrl", url)}
+        />
+      </Field>
+
+      {opening != null && total != null && (
+        <div className={`mb-3.5 rounded-brand border-[1.5px] bg-fond p-3.5 ${errors.priceAcknowledged ? "border-rouge" : "border-noir"}`}>
+          <p className="mb-1 text-[15px] font-extrabold">{t("fields.price.title")}</p>
+          <p className="text-[14.5px]">
+            {t("fields.price.text", { opening: formatPrix(opening, locale), total: formatPrix(total, locale) })}
+          </p>
+          <label className="mt-2.5 flex min-h-[44px] cursor-pointer items-center gap-2 text-[15px] font-bold">
+            <input
+              type="checkbox"
+              checked={data.priceAcknowledged}
+              onChange={(e) => onChange("priceAcknowledged", e.target.checked)}
+              className="h-5 w-5"
+            />
+            {t("fields.price.ack")}
+          </label>
+          {errors.priceAcknowledged && <p className="mt-1 text-[13.5px] font-semibold text-rouge">{errors.priceAcknowledged}</p>}
+        </div>
       )}
 
       <CheckboxField

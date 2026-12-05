@@ -224,7 +224,7 @@
         "optional": "(facultatif)",
         "options": { "tiktok": "TikTok", "facebook": "Facebook", "friend": "Ami ou famille", "partner": "Partenaire", "other": "Autre" }
       },
-      "consent": { "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp et par email." }, "currentDegree": {"label": "Diplôme en cours", "hint": "Ex. vous préparez un DUT et vous avez déjà le BT : choisissez BT ci-dessus et DUT ici.", "placeholder": "Choisir…", "none": "Aucun : je ne suis pas en formation"}, "levelHint": "En Chine, l'accès au Master demande une Licence.", "budget": {"label": "Budget annuel possible en Chine", "hint": "Scolarité et logement, après bourse : ce que vous ou votre famille pouvez payer chaque année.", "options": {"lt1500": "Moins de 1,5 million FCFA", "1500-3000": "1,5 à 3 millions FCFA", "3000-5000": "3 à 5 millions FCFA", "gt5000": "Plus de 5 millions FCFA"}}
+      "consent": { "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp et par email." }, "currentDegree": {"label": "Diplôme en cours", "hint": "Ex. vous préparez un DUT et vous avez déjà le BT : choisissez BT ci-dessus et DUT ici.", "placeholder": "Choisir…", "none": "Aucun : je ne suis pas en formation"}, "levelHint": "En Chine, l'accès au Master demande une Licence.", "budget": {"label": "Budget annuel possible en Chine", "hint": "Scolarité et logement, après bourse : ce que vous ou votre famille pouvez payer chaque année.", "options": {"lt1500": "Moins de 1,5 million FCFA", "1500-3000": "1,5 à 3 millions FCFA", "3000-5000": "3 à 5 millions FCFA", "gt5000": "Plus de 5 millions FCFA"}}, "readiness": {"label": "Quand êtes-vous prêt(e) à démarrer votre dossier ?", "options": {"week": "Cette semaine", "month": "Ce mois-ci", "browsing": "Je me renseigne seulement"}}, "payer": {"label": "Qui paiera les frais d'accompagnement ?", "options": {"self": "Moi-même", "family": "Ma famille", "unknown": "Je ne sais pas encore"}}, "price": {"title": "Avant d'envoyer", "text": "L'analyse est gratuite. Si vous décidez de lancer votre dossier, l'ouverture est de {opening} — accompagnement complet : {total}.", "ack": "J'ai compris"}, "uploads": {"title": "Vos documents (facultatif)", "hint": "Un dossier avec ses documents est étudié en priorité.", "passport": "Photo du passeport (page avec votre photo)", "transcripts": "Photo de vos relevés de notes", "choose": "Photo ou PDF", "replace": "Remplacer", "sent": "Envoyé : {name}", "sending": "Envoi en cours…", "error": "Envoi impossible. Réessayez avec une photo ou un PDF de 10 Mo maximum.", "transcriptsRequired": "Envoyez une photo de vos relevés de notes, ou indiquez votre moyenne."}
     },
     "errors": {
       "required": "Ce champ est obligatoire.",
@@ -239,7 +239,7 @@
       "passportNumber": "Numéro invalide : lettres et chiffres seulement (5 à 15), ex. AA1234567.",
       "passportExpired": "Ce passeport est expiré : faites-le renouveler avant d'envoyer votre demande.",
       "consent": "Cochez cette case pour envoyer votre dossier.",
-      "generic": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez."
+      "generic": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.", "priceAck": "Cochez « J'ai compris » pour envoyer votre demande."
     },
     "navigation": { "prev": "Retour", "next": "Continuer", "submit": "Envoyer mon dossier", "sending": "Envoi en cours…", "retry": "Réessayer l'envoi" },
     "done": {
@@ -691,7 +691,7 @@
         "firstVisit": "Première visite",
         "marketingConsent": "Consentement marketing",
         "yes": "Oui",
-        "no": "Non"
+        "no": "Non", "currentDegree": "Diplôme en cours", "readiness": "Démarrage", "payer": "Paiement par", "priceAck": "Prix annoncé", "priceAckYes": "Compris avant l'envoi", "files": "Pièces déposées", "transcripts": "Relevés de notes", "passportScan": "Passeport"
       },
       "viaLink": "attribué via son lien de parrainage",
       "viaCode": "code saisi par le candidat",

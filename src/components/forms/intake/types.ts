@@ -31,6 +31,12 @@ export type IntakeDraft = {
   averageUnknown: boolean;
   /** ODY-55 : tranche de budget annuel (BUDGET_BANDS), remplace la question « Financement ». */
   budgetBand: string;
+  /** ODY-55 §2 : engagement (dernière étape) et pièces facultatives (adresses privées). */
+  startReadiness: string;
+  payer: string;
+  priceAcknowledged: boolean;
+  transcriptsUrl: string;
+  passportScanUrl: string;
 
   targetLevel: string;
   /** PACK-01 : domaines souhaités (codes, 2 maximum) — remplace l'ancien choix unique. */
@@ -83,6 +89,11 @@ export const emptyDraft: IntakeDraft = {
   currentDegree: "",
   averageUnknown: false,
   budgetBand: "",
+  startReadiness: "",
+  payer: "",
+  priceAcknowledged: false,
+  transcriptsUrl: "",
+  passportScanUrl: "",
   targetLevel: "",
   domains: [],
   fieldOther: "",

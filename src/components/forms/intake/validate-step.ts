@@ -13,6 +13,8 @@ import {
   MAX_DOMAINS,
   BUDGET_BANDS,
   INTAKES,
+  PAYERS,
+  START_READINESS,
   allowedLevels,
   degreeRank,
   isScoredCertificate,
@@ -23,6 +25,7 @@ import {
 import type { IntakeDraft, StepErrors } from "./types";
 import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
+import { PROGRAM_BY_LEVEL, firstInstallment } from "@/lib/pricing/tarifs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -36,7 +39,9 @@ type Errors =
   | "domainsMax"
   | "passportRequired"
   | "passportNumber"
-  | "passportExpired";
+  | "passportExpired"
+  | "priceAck"
+  | "transcriptsRequired";
 export type Messages = Record<Errors, string> & {
   average: (max: number) => string;
   englishScore: (p: { type: string; min: number; max: number; step: number }) => string;
@@ -117,6 +122,7 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (!data.averageUnknown && !isValidAverage(parseDecimal(data.averageValue), "20")) {
       errors.averageValue = m.average(20);
     }
+    if (data.averageUnknown && !data.transcriptsUrl) errors.transcriptsUrl = m.transcriptsRequired;
     req(data.originalDiplomas.length > 0, "originalDiplomas");
   }
 
@@ -160,6 +166,9 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (brand.features.liveTracking) {
       req((DISCOVERY_OPTIONS as readonly string[]).includes(data.discoverySource), "discoverySource");
     }
+    req((START_READINESS as readonly string[]).includes(data.startReadiness), "startReadiness");
+    req((PAYERS as readonly string[]).includes(data.payer), "payer");
+    if (!data.priceAcknowledged && firstInstallment(PROGRAM_BY_LEVEL[data.targetLevel]) != null) errors.priceAcknowledged = m.priceAck;
     if (!data.consentGiven) errors.consentGiven = m.consent;
   }
 

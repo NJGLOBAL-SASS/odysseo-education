@@ -173,6 +173,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           <Section title={t("sections.background")}>
             <Row label={r("situation")} value={optionLabel("currentSituation", candidate.currentSituation, L)} />
             <Row label={r("degree")} value={candidate.highestDegree} />
+            <Row label={r("currentDegree")} value={candidate.currentDegree === "none" ? "—" : candidate.currentDegree} />
             <Row label={r("bacSeries")} value={bacSeriesLabel(candidate.bacSeries, candidate.bacSeriesDetail, L) || null} />
             <Row label={r("degreeYear")} value={candidate.degreeYear} />
             <Row label={r("degreeField")} value={candidate.degreeField} />
@@ -200,6 +201,26 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("bankStatement")} value={optionLabel("bankStatement", candidate.bankStatement, L)} />
             <Row label={r("funding")} value={budgetLabel(candidate, L)} />
             <Row label={r("intake")} value={optionLabel("targetIntake", candidate.targetIntake, L)} />
+            <Row label={r("readiness")} value={optionLabel("startReadiness", candidate.startReadiness, L)} />
+            <Row label={r("payer")} value={optionLabel("payer", candidate.payer, L)} />
+            <Row label={r("priceAck")} value={candidate.priceAcknowledged ? r("priceAckYes") : null} />
+            {(candidate.transcriptsUrl || candidate.passportScanUrl) && (
+              <div className="flex justify-between gap-4 border-b border-bord py-2.5 text-sm last:border-0">
+                <dt className="text-gris">{r("files")}</dt>
+                <dd className="flex gap-3 text-right font-semibold">
+                  {candidate.transcriptsUrl && (
+                    <a href={`/api/candidatures/${candidate.id}/form-files/transcripts`} target="_blank" rel="noreferrer" className="underline">
+                      {r("transcripts")}
+                    </a>
+                  )}
+                  {candidate.passportScanUrl && (
+                    <a href={`/api/candidatures/${candidate.id}/form-files/passport`} target="_blank" rel="noreferrer" className="underline">
+                      {r("passportScan")}
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
           </Section>
 
           {/* ODY-15 : rapport d'admissibilité envoyé, relances et historique, sous le profil. */}

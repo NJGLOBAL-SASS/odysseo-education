@@ -177,6 +177,11 @@ export async function POST(req: NextRequest) {
       budgetFcfaMax: budgetFcfaMax(d.budgetBand),
       currentDegree: d.currentDegree || undefined, // libellé de la liste, ou « none »
       targetIntake: d.targetIntake,
+      startReadiness: d.startReadiness,
+      payer: d.payer,
+      priceAcknowledged: d.priceAcknowledged === true,
+      transcriptsUrl: d.transcriptsUrl || undefined,
+      passportScanUrl: d.passportScanUrl || undefined,
       referredByPartnerDeclared: d.partnerDeclared,
       discoverySource: d.discoverySource,
       consentGiven: d.consentGiven,

@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { attributionSchema } from "@/lib/attribution";
+import { isIntakeFileUrl } from "@/lib/intake-files";
+import { PROGRAM_BY_LEVEL, firstInstallment } from "@/lib/pricing/tarifs";
 import {
+  PAYERS,
+  START_READINESS,
   BUDGET_BANDS,
   INTAKES,
   allowedLevels,
@@ -89,6 +93,12 @@ const intakeBaseSchema = z.object({
   hsk: z.enum(HSK_LEVELS),
   bankStatement: z.enum(BANK_STATEMENT_BANDS),
   budgetBand: z.enum(BUDGET_BANDS),
+  // ODY-55 §2 : engagement et pièces facultatives (adresses du stockage privé du formulaire).
+  startReadiness: z.enum(START_READINESS),
+  payer: z.enum(PAYERS),
+  priceAcknowledged: z.boolean().optional(),
+  transcriptsUrl: z.string().max(500).optional().or(z.literal("")),
+  passportScanUrl: z.string().max(500).optional().or(z.literal("")),
   targetIntake: z.enum(INTAKES),
 
   referred: z.enum(["yes", "no"]),
@@ -117,6 +127,18 @@ export const intakeSchema = intakeBaseSchema.superRefine((d, ctx) => {
   if (d.passportStatus === "valid") {
     if (!isValidPassportNumber(d.passportNumber ?? "")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passportNumber"], message: "passportNumber" });
     if (!isFuturePassportExpiry(d.passportExpiry ?? "")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passportExpiry"], message: "passportExpired" });
+  }
+  if (d.averageScale === "unknown" && !isIntakeFileUrl(d.transcriptsUrl, "transcripts")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["transcriptsUrl"], message: "transcriptsRequired" });
+  }
+  if (d.transcriptsUrl && !isIntakeFileUrl(d.transcriptsUrl, "transcripts")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["transcriptsUrl"], message: "invalid" });
+  }
+  if (d.passportScanUrl && !isIntakeFileUrl(d.passportScanUrl, "passport")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["passportScanUrl"], message: "invalid" });
+  }
+  if (!d.priceAcknowledged && firstInstallment(PROGRAM_BY_LEVEL[d.targetLevel]) != null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["priceAcknowledged"], message: "priceAck" });
   }
   if (!allowedLevels(d.highestDegree).includes(d.targetLevel)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["targetLevel"], message: "required" });

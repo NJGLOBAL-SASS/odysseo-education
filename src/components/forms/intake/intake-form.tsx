@@ -210,6 +210,8 @@ export function IntakeForm() {
       passportRequired: t("errors.passportRequired"),
       passportNumber: t("errors.passportNumber"),
       passportExpired: t("errors.passportExpired"),
+      priceAck: t("errors.priceAck"),
+      transcriptsRequired: t("fields.uploads.transcriptsRequired"),
       average: (max: number) => t("errors.average", { max }),
       englishScore: ({ type, min, max, step }: { type: string; min: number; max: number; step: number }) =>
         t("errors.englishScore", {

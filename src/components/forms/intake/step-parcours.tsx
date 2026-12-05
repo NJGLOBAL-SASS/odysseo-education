@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Field, TextInput, SelectInput, ChipGroup } from "./fields";
+import { DocUpload } from "./doc-upload";
 import type { IntakeDraft, StepErrors } from "./types";
 import {
   degreeRank,
@@ -151,6 +152,15 @@ export function StepParcours({
           />
           <span>{t("fields.degreeAverage.unknown")}</span>
         </label>
+        {data.averageUnknown && (
+          <DocUpload
+            kind="transcripts"
+            label={t("fields.uploads.transcripts")}
+            value={data.transcriptsUrl}
+            onChange={(url) => onChange("transcriptsUrl", url)}
+            error={errors.transcriptsUrl}
+          />
+        )}
       </Field>
 
       <Field label={t("fields.originalDiplomas.label")} required error={errors.originalDiplomas}>

@@ -946,7 +946,7 @@
       },
       "consent": {
         "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp and by email."
-      }, "currentDegree": {"label": "Diploma in progress", "hint": "E.g. you are preparing a DUT and already hold the BT: choose BT above and DUT here.", "placeholder": "Choose…", "none": "None: I am not studying"}, "levelHint": "In China, a Master's requires a Bachelor's degree.", "budget": {"label": "Possible yearly budget in China", "hint": "Tuition and housing, after scholarship: what you or your family can pay each year.", "options": {"lt1500": "Less than 1.5 million FCFA", "1500-3000": "1.5 to 3 million FCFA", "3000-5000": "3 to 5 million FCFA", "gt5000": "More than 5 million FCFA"}}
+      }, "currentDegree": {"label": "Diploma in progress", "hint": "E.g. you are preparing a DUT and already hold the BT: choose BT above and DUT here.", "placeholder": "Choose…", "none": "None: I am not studying"}, "levelHint": "In China, a Master's requires a Bachelor's degree.", "budget": {"label": "Possible yearly budget in China", "hint": "Tuition and housing, after scholarship: what you or your family can pay each year.", "options": {"lt1500": "Less than 1.5 million FCFA", "1500-3000": "1.5 to 3 million FCFA", "3000-5000": "3 to 5 million FCFA", "gt5000": "More than 5 million FCFA"}}, "readiness": {"label": "When are you ready to start your application?", "options": {"week": "This week", "month": "This month", "browsing": "I'm just looking for information"}}, "payer": {"label": "Who will pay the support fees?", "options": {"self": "Myself", "family": "My family", "unknown": "I don't know yet"}}, "price": {"title": "Before you send", "text": "The analysis is free. If you decide to open your application, the opening fee is {opening} — full support: {total}.", "ack": "I understand"}, "uploads": {"title": "Your documents (optional)", "hint": "Applications with documents are reviewed first.", "passport": "Photo of your passport (photo page)", "transcripts": "Photo of your transcripts", "choose": "Photo or PDF", "replace": "Replace", "sent": "Sent: {name}", "sending": "Sending…", "error": "Upload failed. Try again with a photo or a PDF of 10 MB maximum.", "transcriptsRequired": "Send a photo of your transcripts, or enter your average."}
     },
     "errors": {
       "required": "This field is required.",
@@ -961,7 +961,7 @@
       "passportNumber": "Invalid number: letters and digits only (5 to 15), e.g. AA1234567.",
       "passportExpired": "This passport has expired: renew it before submitting your request.",
       "consent": "Check this box to submit your application.",
-      "generic": "The submission failed. Check your connection and try again."
+      "generic": "The submission failed. Check your connection and try again.", "priceAck": "Tick \"I understand\" to send your request."
     },
     "navigation": {
       "prev": "Back",
@@ -1660,7 +1660,7 @@
         "firstVisit": "First visit",
         "marketingConsent": "Marketing consent",
         "yes": "Yes",
-        "no": "No"
+        "no": "No", "currentDegree": "Diploma in progress", "readiness": "Start", "payer": "Paid by", "priceAck": "Price shown", "priceAckYes": "Understood before sending", "files": "Uploaded files", "transcripts": "Transcripts", "passportScan": "Passport"
       },
       "viaLink": "credited through their referral link",
       "viaCode": "code typed by the applicant",

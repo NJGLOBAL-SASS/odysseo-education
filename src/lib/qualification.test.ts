@@ -58,6 +58,8 @@ const messages: Messages = {
   passportRequired: "passportRequired",
   passportNumber: "passportNumber",
   passportExpired: "passportExpired",
+  priceAck: "priceAck",
+  transcriptsRequired: "transcriptsRequired",
   average: (max) => `average/${max}`,
   englishScore: ({ type }) => `englishScore:${type}`,
 };
@@ -99,7 +101,7 @@ test("API : le schéma serveur accepte un dossier complet et refuse un IELTS hor
     degreeYear: "2024", degreeField: "Génie civil", bacSeries: "bac-d", averageValue: "13,5", averageScale: "20", originalDiplomas: "yes",
     targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "aa 1234567",
     passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "5000-10000", budgetBand: "3000-5000", targetIntake: "september",
-    referred: "no", consentGiven: true, submissionDurationSec: 60,
+    referred: "no", consentGiven: true, submissionDurationSec: 60, startReadiness: "week", payer: "self", priceAcknowledged: true,
   };
   assert.equal(intakeSchema.safeParse(base).success, true);
   assert.equal(intakeSchema.safeParse({ ...base, englishScore: "10" }).success, false);
