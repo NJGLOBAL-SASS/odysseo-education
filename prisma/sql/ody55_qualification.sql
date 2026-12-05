@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS intake_drafts (
 );
 CREATE INDEX IF NOT EXISTS intake_drafts_open_idx ON intake_drafts (candidate_id, updated_at);
 
--- 4. Lien privé du rapport (/rapport/{jeton}) sans espace étudiant
+-- 4. Colonne finalement inutilisée : le lien privé /rapport/{jeton} du circuit ODY-15 existait déjà.
+--    Laissée en place, vide (aucune suppression).
 ALTER TABLE admission_reports ADD COLUMN IF NOT EXISTS "publicTokenHash" text;
 CREATE UNIQUE INDEX IF NOT EXISTS admission_reports_token_idx ON admission_reports ("publicTokenHash");

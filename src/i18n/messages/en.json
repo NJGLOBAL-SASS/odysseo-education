@@ -1432,7 +1432,7 @@
       },
       "admission": {
         "title": "Report and documents",
-        "intro": "Eligibility report sent through a private link (or in the student space if it exists), validation, then the document checklist.",
+        "intro": "Offers and program of the application, validation, then the document checklist (in the student space once opened).",
         "noSpace": "First create the student space (« Student space » card): the report is published there.",
         "program": "Programme billed",
         "offers": "Report offers (2 to 4)",
@@ -1523,7 +1523,7 @@
           "redo": "Bonjour {name}, merci pour vos documents. {count} document(s) sont à refaire :\n{list}\n👉 {link}\nTout le reste est validé 👍",
           "prepared": "Bonjour {name}, votre {docs} est prêt. Merci de le relire et de cliquer « Je valide » ou « Demander une modification » :\n👉 {link}",
           "reminder": "Bonjour {name}, il manque encore {count} document(s) pour déposer vos candidatures{deadline}. Besoin d'aide pour l'un d'eux ? Répondez simplement à ce message.\n👉 {link}"
-        }, "privateLinkNote": "No student space: the report is sent through a private link (\"Copy message\" button). The student space opens only after the YES, the accepted contract and the first confirmed payment."
+        }, "privateLinkNote": "The report is sent to the student with \"Upload the report\" (\"Eligibility report\" section) and its private /rapport/… link: no student space is needed. Here, prepare the offers and the program, then publish. The student space opens only after the YES, the accepted contract and the first confirmed payment."
       },
       "back": "Applications",
       "receivedOn": "received on {date}",
@@ -2681,5 +2681,5 @@
     "floatingLabel": "Ask a question on WhatsApp",
     "floatingMessage": "Hello {brand}, I have a question about {page}.",
     "floatingDefaultPage": "your website"
-  }, "privateReport": {"next": "Do these offers suit you? Reply YES on WhatsApp: your advisor will send you the contract. Your personal space opens after the contract is accepted and the first payment is made.", "yes": "Reply YES on WhatsApp", "yesMessage": "Hello, YES: I want to open my application {code}."}
+  }
 }
