@@ -57,8 +57,13 @@ function isMinor(data: IntakeDraft) {
   return age !== null && age >= 0 && age < 18;
 }
 
-function needsGuardian(data: IntakeDraft) {
-  return isMinor(data) || data.managedBy === "parent" || data.managedBy === "guardian";
+export function needsGuardian(data: IntakeDraft) {
+  return isMinor(data) || data.filledBy === "parent" || data.managedBy === "parent" || data.managedBy === "guardian";
+}
+
+/** « À qui envoyer le rapport ? » : seulement pour un majeur dont un parent ou tuteur est dans le dossier (mineur : les deux, d'office). */
+export function asksReportRecipients(data: IntakeDraft) {
+  return needsGuardian(data) && !isMinor(data);
 }
 
 export function validateStep(step: number, data: IntakeDraft, m: Messages, degreeOptions: string[] = []): StepErrors {
@@ -87,6 +92,7 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     }
     req(data.country.length > 0, "country");
     req(data.city.trim().length > 0, "city");
+    req(data.filledBy.length > 0, "filledBy");
     req(data.managedBy.length > 0, "managedBy");
 
     if (needsGuardian(data)) {
@@ -96,6 +102,7 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
       if (data.guardianWhatsapp.trim() && !isAcceptablePhone(data.guardianWhatsapp)) {
         errors.guardianWhatsapp = m.whatsapp;
       }
+      if (asksReportRecipients(data)) req(data.reportRecipients.length > 0, "reportRecipients");
     }
   }
 

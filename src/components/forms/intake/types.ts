@@ -7,7 +7,10 @@ export type IntakeDraft = {
   dateOfBirth: string;
   country: string;
   city: string;
+  /** Destinataires du rapport (06/12/2026) : qui remplit, et à qui envoyer le rapport. */
+  filledBy: "" | "student" | "parent";
   managedBy: "" | "self" | "parent" | "guardian";
+  reportRecipients: "" | "student" | "parent" | "both";
   guardianName: string;
   guardianLink: string;
   guardianWhatsapp: string;
@@ -71,7 +74,9 @@ export const emptyDraft: IntakeDraft = {
   dateOfBirth: "",
   country: "",
   city: "",
+  filledBy: "",
   managedBy: "",
+  reportRecipients: "both",
   guardianName: "",
   guardianLink: "",
   guardianWhatsapp: "",

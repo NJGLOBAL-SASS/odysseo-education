@@ -1,4 +1,5 @@
 import { PROGRAM_BY_LEVEL } from "@/lib/pricing/tarifs";
+import { RECIPIENTS_LABEL, effectiveRecipients, filledByLabel } from "@/lib/report/recipients";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, BellRing, Paperclip, Send } from "lucide-react";
@@ -217,7 +218,9 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("age")} value={candidate.age != null ? t("rows.ageValue", { age: candidate.age }) : null} />
             <Row label={r("country")} value={candidate.country} />
             <Row label={r("city")} value={candidate.city} />
+            <Row label={r("filledBy")} value={filledByLabel(candidate)} />
             <Row label={r("managedBy")} value={optionLabel("managedBy", candidate.managedBy, L)} />
+            <Row label={r("reportRecipients")} value={RECIPIENTS_LABEL[effectiveRecipients(candidate)]} />
             <Row label={r("guardian")} value={candidate.guardianName} />
             <Row label={r("guardianLink")} value={optionLabel("guardianLink", candidate.guardianLink, L)} />
             <Row label={r("guardianWhatsapp")} value={candidate.guardianWhatsapp} />

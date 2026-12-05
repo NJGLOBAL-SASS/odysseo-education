@@ -1,5 +1,22 @@
 # Changelog
 
+## [Non publié] – 2026-12-06 · Destinataires du rapport (étudiant, parent ou les deux)
+
+**Avant :** le formulaire ne demandait pas qui le remplissait. « Rempli par : parent » était déduit de « Qui gère et finance », et le message du rapport s'adressait au parent (son prénom) tout en partant sur le WhatsApp de l'étudiant.
+**Maintenant :** le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent ou tuteur reçoit un message 2 court quand il est destinataire.
+
+### Ajouté
+- **Formulaire, étape « Vous »** : « Qui remplit ce formulaire ? » (étudiant / parent ou tuteur), en premier. Si c'est un parent : rappel de saisir les infos de l'étudiant et bloc parent obligatoire.
+- **Bloc parent ou tuteur** : « À qui envoyer le rapport d'analyse ? » (les deux, recommandé / étudiant / parent). Mineur : question masquée, « les deux » d'office. Sans parent dans le dossier : rien de plus à remplir.
+- **Base** : colonnes `filledBy` et `reportRecipients` (facultatives) · script `prisma/sql/ody57_destinataires_rapport.sql`, à exécuter avant la mise en ligne.
+- **Règles** `src/lib/report/recipients.ts` (+ tests) : destinataires effectifs, y compris pour les anciens dossiers (déduction depuis « Qui gère et finance », signalée « déduit »).
+- **Fiche candidature** : lignes « Formulaire rempli par » et « Rapport à envoyer à » ; bloc « Copie au parent ou tuteur » (message 2 prêt, bouton WhatsApp vers le parent).
+- **Mail « Nouveau dossier »** : « Rempli par », « Rapport à envoyer à » et la ligne « Parent / tuteur ».
+
+### Modifié
+- **Message 1 et modèles d'envoi** : toujours au prénom de l'étudiant.
+- **Relances (OUI, 1er versement)** : envoyées au parent ou tuteur quand c'est lui qui finance et qu'il est destinataire (badge « → au parent ou tuteur » dans la file), sinon à l'étudiant.
+
 ## [0.17.0] – 2026-11-19 · PACK-13 (1re partie) : tout ce qui ne dépend pas de l'API Claude
 
 **Avant :** le rapport était rédigé et mis en page à la main, avec Claude, hors plateforme.

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { RECIPIENTS_LABEL, effectiveRecipients, filledByLabel } from "@/lib/report/recipients";
 import type { Candidate } from "@prisma/client";
 
 import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
@@ -41,9 +42,10 @@ export function profileText(c: Candidate, now = new Date()): string {
   return [
     `Demande ${c.code} · reçue le ${day(c.createdAt)} · source ${v(source)}`,
     `Score : ${c.seriousnessScore != null ? `${c.seriousnessScore}/100 (${c.seriousnessBand ?? "—"})` : "—"}`,
-    `Rempli par : ${c.managedBy === "self" ? "étudiant" : "parent"} · Qui gère et finance : ${v(optionLabel("managedBy", c.managedBy))}`,
+    `Rempli par : ${filledByLabel(c)} · Qui gère et finance : ${v(optionLabel("managedBy", c.managedBy))} · Rapport à envoyer à : ${RECIPIENTS_LABEL[effectiveRecipients({ ...c, age })]}`,
     `Nom : ${v(c.fullName)} · Âge : ${v(age)} (né le ${day(c.dateOfBirth, "UTC")}) · Pays / Ville : ${v([c.country, c.city].filter(Boolean).join(" / "))}`,
     `WhatsApp : ${v(c.whatsapp)} · E-mail : ${v(c.email)}`,
+    `Parent / tuteur : ${c.guardianName ? `${c.guardianName} (${v(optionLabel("guardianLink", c.guardianLink))}) · WhatsApp : ${v(c.guardianWhatsapp)}` : "—"}`,
     `Situation actuelle : ${v(optionLabel("currentSituation", c.currentSituation))}`,
     `Diplôme obtenu : ${v(c.highestDegree)} · Série : ${v(bacSeriesLabel(c.bacSeries, c.bacSeriesDetail))} · Année : ${v(c.degreeYear)} · Filière : ${v(c.degreeField)}`,
     `Diplôme en cours : ${c.currentDegree === "none" ? "aucun" : v(c.currentDegree)}`,

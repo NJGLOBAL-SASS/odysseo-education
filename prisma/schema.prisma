@@ -280,6 +280,9 @@ model Candidate {
   country          String
   city             String
   managedBy        String // "self" | "parent" | "guardian"
+  // 06/12/2026 · destinataires du rapport (null pour les dossiers antérieurs : voir src/lib/report/recipients.ts)
+  filledBy         String? // "student" | "parent" : qui a rempli le formulaire
+  reportRecipients String? // "student" | "parent" | "both" : à qui envoyer le rapport
   guardianName     String?
   guardianLink     String?
   guardianWhatsapp String?

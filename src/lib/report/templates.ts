@@ -2,6 +2,7 @@
  * Messages d'envoi du rapport (PACK-13 §7, config/messages_whatsapp.json) et résumé du
  * profil « à coller dans Claude » (ODY-15 §5.2). Module pur.
  */
+import { brand } from "@/brand";
 import whatsapp from "../../../config/messages_whatsapp.json";
 import { fillTemplate, type MessageVars } from "./reminders";
 
@@ -71,4 +72,22 @@ export function profileForClaude(p: ProfileForClaude) {
     `Bourse : ${v(p.scholarship)}`,
     `Commentaire : ${v(p.comment)}`,
   ].join("\n");
+}
+
+/**
+ * Message 2 (06/12/2026) : copie courte au parent ou tuteur, avec le même rapport.
+ * Le rapport et le message 1 restent rédigés pour l'étudiant.
+ */
+export function parentReportMessage(o: { parentName?: string | null; studentFirstName: string; link: string | null }) {
+  const salut = o.parentName?.trim() ? `Bonjour ${o.parentName.trim().split(/\s+/)[0]}` : "Bonjour";
+  return [
+    `${salut} 👋`,
+    `Voici le rapport d'analyse du profil de ${o.studentFirstName}, réalisé à votre demande.`,
+    o.link ? `📄 ${o.link}` : null,
+    "",
+    "Le tarif et l'échéancier sont détaillés dans le rapport. Nous restons à votre disposition pour toute question sur la procédure et le financement.",
+    `L'équipe ${brand.name}`,
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
 }

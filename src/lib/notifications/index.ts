@@ -1,5 +1,6 @@
 import type { Candidate, NotificationChannel, Partner, PartnerApplication } from "@prisma/client";
 
+import { RECIPIENTS_LABEL, effectiveRecipients, filledByLabel } from "@/lib/report/recipients";
 import { prisma } from "@/lib/prisma";
 import { APP_TIME_ZONE } from "@/lib/utils";
 import { budgetLabel, optionLabel } from "@/lib/intake-labels";
@@ -94,7 +95,10 @@ export async function notifyNewCandidate(candidate: Candidate & { partner?: Part
       ["WhatsApp", candidate.whatsapp],
       ["Email", candidate.email],
       ["Pays / ville", `${candidate.country}, ${candidate.city}`],
+      ["Rempli par", filledByLabel(candidate)],
       ["Géré par", optionLabel("managedBy", candidate.managedBy)],
+      ["Rapport à envoyer à", RECIPIENTS_LABEL[effectiveRecipients(candidate)]],
+      ["Parent / tuteur", candidate.guardianName ? `${candidate.guardianName} · ${candidate.guardianWhatsapp ?? ""}` : ""],
       ["Niveau visé", level],
       ["Domaine", candidate.fieldOfStudy],
       ["Budget", budgetLabel(candidate)],
