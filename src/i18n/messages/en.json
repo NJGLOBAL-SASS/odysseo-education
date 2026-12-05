@@ -1602,7 +1602,7 @@
         "since": "since {date}"
       },
       "recommendations": {
-        "version": "Catalogue {version}",
+        "version": "{version}",
         "none": "No offer found automatically: to be suggested by an advisor.",
         "noneLevel": "Language or Bachelor's level: no automatic recommendation, offers to be sent by an advisor.",
         "partner": "Partner",

@@ -10,7 +10,7 @@ import "server-only";
 import type { Candidate } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { CATALOGUE_VERSION, moteurVersionFor, recommendForCandidate } from "@/lib/matching/catalogue";
+import { catalogueLabel, moteurVersionFor, recommendForCandidate } from "@/lib/matching/catalogue";
 import { PROGRAM_BY_LEVEL } from "@/lib/pricing/tarifs";
 import { appendStage, normalizeHistory } from "@/lib/tracking-stages";
 import { reportStatus } from "./status";
@@ -106,7 +106,7 @@ export async function prepareDraftReport(candidateId: string, opts: { today?: Da
     // PACK-13 §3.6 : profil incomplet → question à l'étudiant avant tout rapport.
     status: missingInfo(c).length ? "infos_manquantes" : "brouillon",
     engineVersion: moteurVersionFor(m.cycle),
-    catalogueVersion: CATALOGUE_VERSION,
+    catalogueVersion: catalogueLabel(),
     proposerBachelor: m.proposerBachelor ?? null,
     repliLangue: m.repliLangue ?? false,
     publishedAt: null,

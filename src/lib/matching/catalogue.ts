@@ -17,24 +17,34 @@ import type { Offer, OfferCatalogue, PublicRecommendation, StoredRecommendation 
 
 const catalogue = catalogueJson as unknown as OfferCatalogue;
 
-/** Version du catalogue enregistrée avec le dossier (meta.version). */
-export const MOTEUR_VERSION = catalogue.meta.version;
+/** Version du fichier d'offres (repli uniquement, si la base ne répond pas). */
 export const CATALOGUE_VERSION = catalogue.meta.version;
 
 /**
- * ODY-53 : catalogue = offres du JSON + offres ouvertes de la base (vue offers_open).
- * Les fonctions restent synchrones : chaque point d'entrée serveur (page, route API) appelle
- * d'abord `await ensureCatalogue()`. Sans cet appel, seul le JSON est vu (jamais d'erreur).
+ * ODY-56 · Bloc 0 : le moteur lit la BASE d'offres (vue offers_open : offres de mars + offres RK
+ * de septembre migrées). Le fichier JSON ne sert plus que de repli si la base ne répond pas, et
+ * pour retrouver une offre citée par un ancien rapport (getOffer).
+ * Les fonctions restent synchrones : chaque point d'entrée serveur appelle d'abord `await ensureCatalogue()`.
  */
 let allOffers: Offer[] = catalogue.offres;
 let byRef = new Map<string, Offer>(allOffers.map((o) => [o.ref, o]));
+let baseUpdatedAt: string | null = null;
 
 export async function ensureCatalogue() {
   const db = await loadDbCatalogue();
-  if (allOffers.length === catalogue.offres.length + db.offers.length && db.offers.every((o) => byRef.get(o.ref) === o)) return;
-  allOffers = [...catalogue.offres, ...db.offers];
-  byRef = new Map(allOffers.map((o) => [o.ref, o]));
+  const next = db.offers.length ? db.offers : catalogue.offres;
+  baseUpdatedAt = db.offers.length ? db.updatedAt : null;
+  if (allOffers.length === next.length && next.every((o, i) => allOffers[i] === o)) return;
+  allOffers = next;
+  byRef = new Map([...catalogue.offres, ...next].map((o) => [o.ref, o]));
   setDbInternalOffers(db.internal);
+}
+
+/** Libellé enregistré avec le dossier : « Base d'offres · mise à jour le 06/12/2026 ». */
+export function catalogueLabel() {
+  if (!baseUpdatedAt) return `Catalogue ${CATALOGUE_VERSION}`;
+  const [y, m, d] = baseUpdatedAt.split("-");
+  return `Base d'offres · mise à jour le ${d}/${m}/${y}`;
 }
 
 export function getOffer(ref: string) {

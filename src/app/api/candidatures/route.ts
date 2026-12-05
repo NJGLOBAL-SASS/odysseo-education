@@ -29,7 +29,7 @@ import {
 } from "@/lib/qualification";
 import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
-import { MOTEUR_VERSION, getOffer, recommendForCandidate } from "@/lib/matching/catalogue";
+import { catalogueLabel, getOffer, recommendForCandidate } from "@/lib/matching/catalogue";
 import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
@@ -222,7 +222,7 @@ export async function POST(req: NextRequest) {
       marketingConsent: d.marketingConsent === true,
       // Recommandations (PACK-02) : références et rôles seulement ([] pour Langue / Licence).
       recommendations: matching.stored.map(({ ref, role }) => ({ ref, role })),
-      matchingVersion: MOTEUR_VERSION,
+      matchingVersion: catalogueLabel(),
       ...liveTracking,
     },
   });

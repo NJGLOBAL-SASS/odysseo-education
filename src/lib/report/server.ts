@@ -10,7 +10,7 @@ import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { publicSiteUrl } from "@/lib/referral";
-import { CATALOGUE_VERSION, getOffer } from "@/lib/matching/catalogue";
+import { catalogueLabel, getOffer } from "@/lib/matching/catalogue";
 import { PROGRAM_BY_LEVEL, TARIFS, firstInstallment as installmentOf } from "@/lib/pricing/tarifs";
 import { optionLabel } from "@/lib/intake-labels";
 import { appendStage, firstNameOf, normalizeHistory, stagePosition, type Stage } from "@/lib/tracking-stages";
@@ -115,7 +115,7 @@ export async function depositDocument(input: DepositInput, actor: Actor) {
         nbOffres: input.nbOffres ?? (input.refs.length || null),
         firstInstallment: firstInstallmentFor(report.program),
         offersSnapshot: input.refs.length ? (snapshotOf(input.refs) as unknown as Prisma.InputJsonValue) : undefined,
-        catalogueVersion: input.refs.length ? CATALOGUE_VERSION : null,
+        catalogueVersion: input.refs.length ? catalogueLabel() : null,
         token: newToken(),
         depositedById: actor.id ?? null,
         depositedByName: actor.name,

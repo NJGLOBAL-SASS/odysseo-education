@@ -41,10 +41,15 @@ interface Row {
   city: string;
   city_fr: string | null;
   province: string | null;
+  /** ODY-56 : fiche complète au format du catalogue (offres RK), null pour les autres. */
+  catalog_data: Offer | null;
+  updated: string | null;
 }
 
 export interface DbCatalogue {
   offers: Offer[];
+  /** Date de la dernière mise à jour de la base d'offres (AAAA-MM-JJ), null si inconnue. */
+  updatedAt: string | null;
   internal: Map<string, InternalOffer & { universityKey: string }>;
 }
 
@@ -68,6 +73,24 @@ function score(r: Row): OfferScore {
 }
 
 export function rowToOffer(r: Row): Offer {
+  // ODY-56 : offre migrée du catalogue (RK) : fiche d'origine, sans rien perdre (filières, allocation, critères).
+  if (r.catalog_data) {
+    const c = r.catalog_data;
+    return {
+      ...c,
+      statut: "active",
+      publiable: true,
+      db: {
+        id: r.id,
+        sourceOfferId: r.source_offer_id,
+        coutAnnuelFcfa: r.total_after_fcfa_year,
+        scolariteGratuite: Boolean(r.tuition_free ?? c.scolarite_offerte_garantie),
+        langueEnseignement: r.teaching_language,
+        nomMasque: c.nom_public,
+        joursRestants: r.days_left,
+      },
+    };
+  }
   const cycle = r.cycle as Cycle;
   const ref = dbOfferRef(r.id, r.ref);
   // Nom de ville comme dans le catalogue JSON (« Beijing », pas « Pékin ») : un seul choix dans le filtre.
@@ -143,8 +166,11 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
            o.tuition_after_rmb_year, o.tuition_free, o.housing_min_rmb_year, o.housing_is_estimate,
            o.total_after_rmb_year, o.total_after_fcfa_year, o.age_min, o.age_max,
            to_char(o.deadline, 'YYYY-MM-DD') AS deadline, o.days_left::int AS days_left,
-           o.city, o.city_fr, o.province
+           o.city, o.city_fr, o.province, o.catalog_data,
+           to_char(max(o.updated_at) OVER (), 'YYYY-MM-DD') AS updated
     FROM offers_open o JOIN universities u ON u.id = o.university_id
+    -- ODY-56 : une note ou un motif « à ne pas utiliser » écarte l'offre, même active.
+    WHERE coalesce(o.internal_note, '') !~* 'ne pas utiliser' AND coalesce(o.inactive_reason, '') !~* 'ne pas utiliser'
     ORDER BY o.deadline NULLS LAST, o.id`);
   const offers: Offer[] = [];
   const internal: DbCatalogue["internal"] = new Map();
@@ -161,11 +187,11 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
       universityKey: r.university_name.trim().toLowerCase(),
     });
   }
-  return { offers, internal };
+  return { offers, internal, updatedAt: rows[0]?.updated ?? null };
 }
 
 const TTL_MS = 5 * 60_000;
-const EMPTY: DbCatalogue = { offers: [], internal: new Map() };
+const EMPTY: DbCatalogue = { offers: [], internal: new Map(), updatedAt: null };
 let cache: { at: number; ttl: number; value: Promise<DbCatalogue> } | null = null;
 
 /** Offres ouvertes de la base (cache 5 min ; en cas d'erreur : aucune, nouvel essai après 30 s). */
