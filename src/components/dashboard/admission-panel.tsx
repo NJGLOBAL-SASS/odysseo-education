@@ -143,6 +143,28 @@ export function AdmissionPanel({
     return true;
   }
 
+  /**
+   * ODY-55 §7 : message WhatsApp du rapport. Sans espace étudiant, il contient le lien privé
+   * /rapport/{jeton} (un nouveau lien à chaque copie ; l'ancien ne fonctionne plus).
+   */
+  async function copyReportMessage() {
+    const count = data?.report?.offers.length ?? 0;
+    let link = `${portalLink}/fr/espace/rapport`;
+    if (!hasSpace) {
+      setBusy("link");
+      const res = await fetch(`/api/candidatures/${candidateId}/admission`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "link" }),
+      }).catch(() => null);
+      setBusy("");
+      const json = res?.ok ? ((await res.json().catch(() => ({}))) as { url?: string }) : {};
+      if (!json.url) return setFlash({ error: t("errors.generic") });
+      link = json.url;
+    }
+    copy(fill(wa.report, { name: firstName, count, link, advisor: advisorName }));
+  }
+
   async function patchItem(id: string, body: Record<string, unknown>) {
     setBusy(id);
     const res = await fetch(`/api/checklist-items/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -232,7 +254,7 @@ export function AdmissionPanel({
 
   return (
     <div className="space-y-5 text-sm">
-      {!hasSpace && <p className="rounded-[8px] bg-[#FFF5D6] px-3 py-2">{t("noSpace")}</p>}
+      {!hasSpace && <p className="rounded-[8px] bg-fond px-3 py-2">{t("privateLinkNote")}</p>}
 
       {/* ── Rapport ── */}
       <div className="space-y-3">
@@ -329,12 +351,12 @@ export function AdmissionPanel({
             {busy === "save" && <Spinner />} {t("save")}
           </button>
           {report && (
-            <button type="button" onClick={() => call("publish")} disabled={Boolean(busy) || !hasSpace} className="btn-sm-dark">
+            <button type="button" onClick={() => call("publish")} disabled={Boolean(busy)} className="btn-sm-dark">
               {busy === "publish" && <Spinner />} {report.publishedAt ? t("republish") : t("publish")}
             </button>
           )}
           {report?.publishedAt && (
-            <button type="button" onClick={() => copy(fill(wa.report, { name: firstName, count: report.offers.length, link: `${portalLink}/fr/espace/rapport`, advisor: advisorName }))} className="btn-sm-ghost">
+            <button type="button" onClick={copyReportMessage} disabled={Boolean(busy)} className="btn-sm-ghost">
               <Copy className="h-4 w-4" /> {t("copyReport")}
             </button>
           )}

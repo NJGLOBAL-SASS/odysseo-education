@@ -10,6 +10,7 @@ import { notifyPortalAccounts } from "@/lib/notifications";
 import { onFirstPayment } from "@/lib/report/server";
 import { REVEAL_REASONS, checklistInclude, ensureChecklist, progressOf, reportDraftSchema, reportOffers } from "@/lib/admission/server";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
+import { newReportLink } from "@/lib/report/private-link";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -48,6 +49,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save") }).merge(reportDraftSchema),
   z.object({ action: z.literal("publish") }),
+  z.object({ action: z.literal("link") }),
   z.object({ action: z.literal("payment"), amount: z.number().int().positive().max(100_000_000), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   z.object({ action: z.literal("reveal"), ref: z.string(), reason: z.enum(REVEAL_REASONS).nullable() }),
   z.object({
@@ -68,7 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (!body.success) return bad("invalid");
   const candidate = await prisma.candidate.findUnique({
     where: { id: params.id },
-    select: { id: true, stage: true, stageHistory: true, createdAt: true },
+    select: { id: true, stage: true, stageHistory: true, createdAt: true, locale: true },
   });
   if (!candidate) return bad("notFound", 404);
   const who = session.user.name || session.user.email || "Équipe";
@@ -107,6 +109,12 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       "/espace/rapport",
     ).catch((err) => console.error("[admission] alerte rapport :", err));
     return NextResponse.json({ ok: true });
+  }
+
+  // ODY-55 §7 : lien privé /rapport/{jeton} pour l'envoyer sur WhatsApp, sans espace étudiant.
+  if (d.action === "link") {
+    if (!report.publishedAt) return bad("notPublished", 409);
+    return NextResponse.json({ ok: true, url: await newReportLink(report.id, candidate.locale) });
   }
 
   if (d.action === "payment") {
