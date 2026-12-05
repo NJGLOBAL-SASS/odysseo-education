@@ -28,8 +28,10 @@ import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue"
 import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 export async function POST(req: NextRequest) {
+  await ensureCatalogue();
   const raw = await req.json();
 
   // Détection anti-robot : honeypot rempli ou soumission trop rapide.
@@ -233,6 +235,7 @@ export async function POST(req: NextRequest) {
 
 /** Liste des candidatures pour le tableau de bord (protégé). */
 export async function GET(req: NextRequest) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });

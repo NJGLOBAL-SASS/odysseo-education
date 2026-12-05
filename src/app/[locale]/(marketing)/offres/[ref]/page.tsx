@@ -6,18 +6,23 @@ import { ArrowLeft, ArrowRight, CalendarClock, Info, MessageCircle } from "lucid
 import { locales } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { formatDeadline, formatIntake } from "@/components/offers/format";
-import { getPublicOffer, publicOfferSlugs, type PublicOffer } from "@/lib/offers/public-catalogue";
+import { FORM_LEVEL } from "@/components/offers/offer-card";
+import { ensurePublicCatalogue, getPublicOffer, publicOfferSlugs, type PublicOffer } from "@/lib/offers/public-catalogue";
 import { buildPageMetadata, toLocale } from "@/lib/seo";
+
+/**
+ * Offres du JSON : pages construites d'avance. ODY-53 : offres de la base, page créée à la première
+ * visite puis recalculée toutes les 5 min (une offre fermée renvoie alors « introuvable »).
+ */
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => publicOfferSlugs().map((ref) => ({ locale, ref })));
 }
 
-/** Niveau du formulaire /postuler correspondant au cycle de l'offre. */
-const FORM_LEVEL = { master: "master", phd: "doctorat", langue: "language", bachelor: "licence", mbbs: "licence" } as const;
-
 export async function generateMetadata({ params }: { params: { locale: string; ref: string } }): Promise<Metadata> {
   const locale = toLocale(params.locale);
+  await ensurePublicCatalogue();
   const offer = getPublicOffer(params.ref, locale);
   if (!offer) return {};
   const t = await getTranslations({ locale, namespace: "offers" });
@@ -39,6 +44,7 @@ export async function generateMetadata({ params }: { params: { locale: string; r
 export default async function OfferPage({ params }: { params: { locale: string; ref: string } }) {
   setRequestLocale(params.locale);
   const locale = toLocale(params.locale);
+  await ensurePublicCatalogue();
   const offer = getPublicOffer(params.ref, locale);
   if (!offer) notFound();
   // URL canonique en minuscules (/fr/offres/MA-24 → /fr/offres/ma-24).
@@ -68,7 +74,7 @@ export default async function OfferPage({ params }: { params: { locale: string; 
             <ArrowLeft className="h-4 w-4" /> {t("detail.back")}
           </Link>
           <p className="text-sm font-extrabold uppercase tracking-wide text-rouge">{t("detail.ref", { ref: offer.ref })}</p>
-          <h1 className="mt-1 text-3xl font-extrabold leading-tight sm:text-5xl">{t("card.university", { place: offer.lieu_affiche })}</h1>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight sm:text-5xl">{offer.nom_masque ?? t("card.university", { place: offer.lieu_affiche })}</h1>
           <p className="mt-3 flex flex-wrap gap-2 text-sm font-bold">
             <span className="rounded-full bg-white px-3 py-1 text-noir">{t(`cycles.${offer.cycle}`)}</span>
             <span className="rounded-full border border-white/30 px-3 py-1">{t("detail.intake", { date: formatIntake(offer.rentree, locale) })}</span>

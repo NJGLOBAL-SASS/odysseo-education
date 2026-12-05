@@ -18,6 +18,7 @@ import { isClosed, isPreSend, reportBadge, reportStatus, type ReportStatus, type
 import { MAX_REMINDERS, isDueToday, planReminders, postponedDate, reminderMessage, validUntilFrom } from "./reminders";
 import { checkOffers, needsRecheck, nearestDeadline, type SnapshotOffer } from "./offers-check";
 import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 export type Actor = { id?: string | null; name: string };
@@ -96,6 +97,7 @@ export interface DepositInput {
 }
 
 export async function depositDocument(input: DepositInput, actor: Actor) {
+  await ensureCatalogue();
   return prisma.$transaction(async (tx) => {
     const report = await ensureReport(tx, input.candidateId);
     const last = await tx.reportDocument.findFirst({ where: { candidateId: input.candidateId }, orderBy: { version: "desc" }, select: { version: true } });
@@ -368,6 +370,7 @@ export function summarize(c: ListRow, now = new Date()): ReportSummary {
 // ── Liste « À relancer aujourd'hui » (ODY-15 §7.3) ──
 
 export async function remindersDueToday(now = new Date()) {
+  await ensureCatalogue();
   const rows = await prisma.reportReminder.findMany({
     where: { status: { in: PENDING_REMINDER }, dueAt: { lte: new Date(now.getTime() + 86_400_000) } },
     orderBy: [{ dueAt: "asc" }],

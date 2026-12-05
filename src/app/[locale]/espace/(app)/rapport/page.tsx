@@ -12,6 +12,7 @@ import { toPortalReport } from "@/lib/admission/server";
 import { ReportOfferCard } from "@/components/portal/report-offer-card";
 import { ReportValidation } from "@/components/portal/report-validation";
 import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ export async function generateMetadata() {
 
 /** Rapport d'admissibilité (PACK-10) : offres proposées, tarif du cursus, validation par l'étudiant. */
 export default async function PortalReportPage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   setRequestLocale(params.locale);
   const session = await getPortalSession();
   if (!session) redirect(`/${params.locale}/espace/connexion`);

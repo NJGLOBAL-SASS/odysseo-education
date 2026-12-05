@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { bulkMarkSent } from "@/lib/report/server";
 import { CASES } from "@/lib/report/status";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 /**
  * Rattrapage (ODY-15 §5.1) : « Marquer rapport envoyé » sur les candidatures déjà traitées
@@ -18,6 +19,7 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
   const body = schema.safeParse(await req.json().catch(() => null));

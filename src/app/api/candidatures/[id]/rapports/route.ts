@@ -30,6 +30,7 @@ import {
   stopReminders,
 } from "@/lib/report/server";
 import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -41,6 +42,7 @@ async function staff() {
 
 /** Bloc « Rapport d'admissibilité » de la fiche (ODY-15 §5.2) : versions, relances, historique. */
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const me = await staff();
   if (!me) return bad("Non authentifié.", 401);
   const c = await prisma.candidate.findUnique({
@@ -144,6 +146,7 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const me = await staff();
   if (!me) return bad("Non authentifié.", 401);
   const body = actionSchema.safeParse(await req.json().catch(() => null));

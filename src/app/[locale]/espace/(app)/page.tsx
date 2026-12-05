@@ -18,11 +18,13 @@ import { getPaymentRules } from "@/lib/content/payment-methods";
 import { DocumentProgressCard, NextActionCard, PaymentsCard } from "@/components/portal/dossier-overview";
 import { PaymentDeclare } from "@/components/portal/payment-declare";
 import { confirmedTotal } from "@/lib/payments/rules";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 export const dynamic = "force-dynamic";
 
 /** Accueil de l'espace : étape du dossier, prochaine action, note du conseiller, offres recommandées. */
 export default async function PortalHomePage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   setRequestLocale(params.locale);
   const session = await getPortalSession();
   if (!session) redirect(`/${params.locale}/espace/connexion`);

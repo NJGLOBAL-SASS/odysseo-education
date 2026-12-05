@@ -2,13 +2,16 @@ import type { MetadataRoute } from "next";
 
 import { locales } from "@/i18n/config";
 import { PROGRAMS } from "@/lib/programs";
-import { publicOfferSlugs } from "@/lib/offers/public-catalogue";
+import { ensurePublicCatalogue, publicOfferSlugs } from "@/lib/offers/public-catalogue";
 import { getUniversityLogos } from "@/lib/content/trust";
 import { LEGAL_PAGE_PATHS, PUBLIC_PAGE_PATHS, SITE_URL } from "@/lib/seo";
 import { brand } from "@/brand";
 
 /** /sitemap.xml — PACK-05. Toutes les pages publiques, en FR et en EN, avec leurs alternatives hreflang. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await ensurePublicCatalogue();
   const paths: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
     { path: PUBLIC_PAGE_PATHS.home, priority: 1, changeFrequency: "weekly" },
     { path: PUBLIC_PAGE_PATHS.programs, priority: 0.9, changeFrequency: "weekly" },

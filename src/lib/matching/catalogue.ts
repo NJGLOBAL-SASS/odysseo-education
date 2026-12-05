@@ -9,7 +9,9 @@ import catalogueJson from "../../../data/offres/offres_2027.json";
 import { profilDepuisCandidature, profilMarsDepuisCandidature, type CandidateForMatching } from "./profil";
 import { toPublicRecommendation } from "./public-offer";
 import { recommander } from "./recommander";
-import { recommanderMars } from "./recommanderMars";
+import { recommanderMars, type MarsResult } from "./recommanderMars";
+import { setDbInternalOffers, universityKey } from "./internes";
+import { loadDbCatalogue } from "../offers/db-offers";
 import type { Offer, OfferCatalogue, PublicRecommendation, StoredRecommendation } from "./types";
 
 const catalogue = catalogueJson as unknown as OfferCatalogue;
@@ -18,7 +20,21 @@ const catalogue = catalogueJson as unknown as OfferCatalogue;
 export const MOTEUR_VERSION = catalogue.meta.version;
 export const CATALOGUE_VERSION = catalogue.meta.version;
 
-const byRef = new Map<string, Offer>(catalogue.offres.map((o) => [o.ref, o]));
+/**
+ * ODY-53 : catalogue = offres du JSON + offres ouvertes de la base (vue offers_open).
+ * Les fonctions restent synchrones : chaque point d'entrée serveur (page, route API) appelle
+ * d'abord `await ensureCatalogue()`. Sans cet appel, seul le JSON est vu (jamais d'erreur).
+ */
+let allOffers: Offer[] = catalogue.offres;
+let byRef = new Map<string, Offer>(allOffers.map((o) => [o.ref, o]));
+
+export async function ensureCatalogue() {
+  const db = await loadDbCatalogue();
+  if (allOffers.length === catalogue.offres.length + db.offers.length && db.offers.every((o) => byRef.get(o.ref) === o)) return;
+  allOffers = [...catalogue.offres, ...db.offers];
+  byRef = new Map(allOffers.map((o) => [o.ref, o]));
+  setDbInternalOffers(db.internal);
+}
 
 export function getOffer(ref: string) {
   return byRef.get(ref);
@@ -26,7 +42,35 @@ export function getOffer(ref: string) {
 
 /** Toutes les offres du catalogue (équipe : choix des offres du rapport, PACK-10). */
 export function listOffers() {
-  return catalogue.offres;
+  return allOffers;
+}
+
+/** Offres soumises au moteur : celles de la base doivent laisser 10 jours pour monter le dossier (ODY-53 §7). */
+function matchingPool() {
+  return allOffers.filter((o) => !o.db || (o.db.joursRestants ?? 999) >= 10);
+}
+
+/**
+ * Une seule offre par université dans un rapport (ODY-53 §7 et §9.4). Les moteurs restent
+ * intacts : si deux offres choisies sont de la même université, la seconde sort du lot et le
+ * moteur est relancé.
+ */
+function onePerUniversity<T extends { ref: string }>(pool: Offer[], run: (pool: Offer[]) => T[]): T[] {
+  let current = pool;
+  for (let i = 0; i < 8; i++) {
+    const picks = run(current);
+    const seen = new Set<string>();
+    const dup = picks.find((p) => {
+      const k = universityKey(p.ref);
+      if (!k) return false;
+      if (seen.has(k)) return true;
+      seen.add(k);
+      return false;
+    });
+    if (!dup) return picks;
+    current = current.filter((o) => o.ref !== dup.ref);
+  }
+  return run(current);
 }
 
 export interface MatchingResult {
@@ -53,7 +97,8 @@ export function recommendForCandidate(c: CandidateForMatching, locale = "fr", to
   const mars = profilMarsDepuisCandidature(c);
   if (mars) {
     try {
-      const r = recommanderMars(mars, catalogue.offres, today);
+      let r!: MarsResult;
+      onePerUniversity(matchingPool(), (pool) => (r = recommanderMars(mars, pool, today)).recommandations);
       return {
         cycle: mars.cycle_vise,
         stored: r.recommandations,
@@ -71,7 +116,7 @@ export function recommendForCandidate(c: CandidateForMatching, locale = "fr", to
   const profil = profilDepuisCandidature(c);
   if (!profil) return { cycle: null, stored: [], offers: [] };
   try {
-    const recos = recommander(catalogue.offres, profil);
+    const recos = onePerUniversity(matchingPool(), (pool) => recommander(pool, profil));
     return {
       cycle: profil.cycle,
       stored: recos.map(({ ref, role }) => ({ ref, role })),

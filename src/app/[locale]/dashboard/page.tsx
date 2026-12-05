@@ -16,6 +16,7 @@ import { listInclude, summarize } from "@/lib/report/server";
 import { brand } from "@/brand";
 import { LiveControl } from "@/components/dashboard/live-control";
 import { currentLive } from "@/lib/live/server";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PIPELINE = Object.keys(STATUS_LABELS_FR);
@@ -54,6 +55,7 @@ function Card({
 }
 
 export default async function DashboardOverviewPage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   const t = await getTranslations("dashboard.overview");
   const tc = await getTranslations("dashboard.common");
   const session = await auth();

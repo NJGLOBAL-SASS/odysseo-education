@@ -3,8 +3,11 @@
  * correspondance (PACK-02). Les noms suivent le JSON et matching_reference.py.
  */
 
-/** Cycles du catalogue (PACK-12 : langue, bachelor et mbbs, rentrée de mars 2027). */
-export type Cycle = "master" | "phd" | "langue" | "bachelor" | "mbbs";
+/**
+ * Cycles du catalogue (PACK-12 : langue, bachelor et mbbs, rentrée de mars 2027 ;
+ * ODY-53 : preparatoire = année préparatoire / Foundation, offres de la base).
+ */
+export type Cycle = "master" | "phd" | "langue" | "bachelor" | "mbbs" | "preparatoire";
 /** Cycles du moteur PACK-02 (Master / PhD). */
 export type ResearchCycle = "master" | "phd";
 export type OfferScore = "or" | "argent" | "bronze";
@@ -70,6 +73,26 @@ export interface Offer {
   cout_annuel_rmb?: number;
   frais_langue_rmb?: number | null;
   frais_candidature_rmb?: number | null;
+  /**
+   * ODY-53 : offre lue dans la base (vue offers_open) et non dans le JSON. Les champs ci-dessous
+   * n'existent que pour ces offres.
+   */
+  db?: DbOfferExtra;
+}
+
+/** ODY-53 : données d'une offre de la base (cartes publiques, moteur, dashboard). */
+export interface DbOfferExtra {
+  id: number;
+  /** Interne : identifiant de l'offre chez la source. Jamais affiché au public. */
+  sourceOfferId: string;
+  /** Coût annuel après bourse (scolarité + logement retenu), en FCFA. */
+  coutAnnuelFcfa: number | null;
+  scolariteGratuite: boolean;
+  /** « chinois » | « anglais » | « bilingue ». */
+  langueEnseignement: string | null;
+  nomMasque: string;
+  /** Jours avant la date limite (null : pas de date). */
+  joursRestants: number | null;
 }
 
 export interface OfferCatalogue {

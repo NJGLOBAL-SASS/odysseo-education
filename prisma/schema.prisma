@@ -1099,3 +1099,60 @@ model CandidateEvent {
   @@index([candidateId, createdAt])
   @@map("candidate_events")
 }
+
+// ─── Catalogue d'offres (ODY-53) ────────────────────────────────────────────
+// Tables importées par scripts/import-offers.ts. La vue offers_open (offres ouvertes) et la
+// contrainte CHECK sur cycle sont créées en SQL brut : prisma/sql/ody53_offers_open.sql.
+// university_name est INTERNE : jamais affiché aux étudiants (uniquement masked_name).
+
+model University {
+  id              Int     @id @default(autoincrement())
+  universityName  String  @unique @map("university_name")
+  maskedName      String  @map("masked_name")
+  city            String
+  cityFr          String? @map("city_fr")
+  province        String?
+  offersCount     Int?    @default(0) @map("offers_count")
+  eligibleAfrique Boolean? @default(true) @map("eligible_afrique")
+  internalNote    String? @map("internal_note")
+  offers          Offer[]
+
+  @@map("universities")
+}
+
+model Offer {
+  id                     Int         @id @default(autoincrement())
+  source                 String
+  sourceOfferId          String      @map("source_offer_id")
+  sourceProductId        String?     @map("source_product_id")
+  ref                    String?
+  universityId           Int?        @map("university_id")
+  university             University? @relation(fields: [universityId], references: [id])
+  programName            String      @map("program_name")
+  cycle                  String
+  teachingLanguage       String?     @map("teaching_language")
+  durationYears          Decimal?    @map("duration_years") @db.Decimal(3, 1)
+  intake                 String
+  scholarshipType        String?     @map("scholarship_type")
+  tuitionOriginalRmbYear Int?        @map("tuition_original_rmb_year")
+  tuitionAfterRmbYear    Int?        @map("tuition_after_rmb_year")
+  tuitionFree            Boolean?    @map("tuition_free")
+  housingOptions         String?     @map("housing_options")
+  housingMinRmbYear      Int?        @map("housing_min_rmb_year")
+  housingMinRoom         String?     @map("housing_min_room")
+  housingIsEstimate      Boolean?    @default(false) @map("housing_is_estimate")
+  totalAfterRmbYear      Int?        @map("total_after_rmb_year")
+  totalAfterFcfaYear     Int?        @map("total_after_fcfa_year")
+  ageMin                 Int?        @map("age_min")
+  ageMax                 Int?        @map("age_max")
+  deadline               DateTime?   @db.Date
+  isActive               Boolean?    @default(true) @map("is_active")
+  inactiveReason         String?     @map("inactive_reason")
+  internalNote           String?     @map("internal_note")
+  importedAt             DateTime?   @default(now()) @map("imported_at") @db.Timestamptz(6)
+  updatedAt              DateTime?   @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([source, sourceOfferId])
+  @@index([cycle, isActive, deadline], map: "offers_match_idx")
+  @@map("offers")
+}

@@ -7,21 +7,26 @@ import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { OffersExplorer } from "@/components/offers/offers-explorer";
 import { OfferCard } from "@/components/offers/offer-card";
 import { formatIntake } from "@/components/offers/format";
-import { getPublicOffers, offerFamilies, toOfferCard } from "@/lib/offers/public-catalogue";
+import { countUniversities, ensurePublicCatalogue, getPublicOffers, offerFamilies, toOfferCard } from "@/lib/offers/public-catalogue";
 import { publicPageMetadata, toLocale } from "@/lib/seo";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("offers", params.locale);
 }
 
-/** /offres — catalogue public filtrable (PACK-03). Page statique : le filtrage se fait dans le navigateur. */
+/** Compteurs et dates limites recalculés au plus toutes les 5 minutes (offres de la base, ODY-53). */
+export const revalidate = 300;
+
+/** /offres — catalogue public filtrable (PACK-03, ODY-53 §8). Le filtrage se fait dans le navigateur. */
 export default async function OffersPage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale);
   const locale = toLocale(params.locale);
   const t = await getTranslations("offers.index");
+  await ensurePublicCatalogue();
   const offers = getPublicOffers(locale);
-  const cards = offers.map(toOfferCard);
+  const cards = offers.map((o) => toOfferCard(o, locale));
   const cities = [...new Set(offers.map((o) => o.ville))].sort((a, b) => a.localeCompare(b, locale));
+  const provinces = [...new Set(offers.map((o) => o.province).filter(Boolean))].sort((a, b) => a.localeCompare(b, locale));
   const intake = offers[0] ? formatIntake(offers[0].rentree, locale) : "";
 
   return (
@@ -30,7 +35,7 @@ export default async function OffersPage({ params }: { params: { locale: string 
       <section className="bg-noir text-white">
         <div className="wrap-site py-12 sm:py-16">
           <p className="mb-2 text-sm font-extrabold uppercase tracking-wide text-rouge">{t("eyebrow")}</p>
-          <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">{t("title", { count: offers.length, intake })}</h1>
+          <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">{t("title", { count: offers.length, universities: countUniversities(offers), intake })}</h1>
           <p className="mt-4 max-w-xl text-[#D4D4DA]">{t("intro")}</p>
           <Link href="/postuler" className="btn-primary mt-6 !w-auto px-5">
             {t("cta")} <ArrowRight className="h-4 w-4" />
@@ -52,7 +57,7 @@ export default async function OffersPage({ params }: { params: { locale: string 
             </ul>
           }
         >
-          <OffersExplorer offers={cards} families={offerFamilies(locale)} cities={cities} />
+          <OffersExplorer offers={cards} families={offerFamilies(locale)} cities={cities} provinces={provinces} />
         </Suspense>
         <p className="mt-8 text-center text-sm text-gris">
           {t("free")}{" "}

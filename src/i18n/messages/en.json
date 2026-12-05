@@ -45,7 +45,7 @@
   "offers": {
     "index": {
       "eyebrow": "Scholarship offers · 2027 intake",
-      "title": "{count} scholarship offers for the 2027 intakes",
+      "title": "{count} open programmes for the 2027 intakes · {universities} universities",
       "intro": "Chinese language, Bachelor's, Medicine, Master's and PhD programmes at Chinese universities. The university's name is shared with you as soon as your application file is opened.",
       "cta": "Free profile assessment",
       "filters": {
@@ -59,7 +59,14 @@
         "reset": "Clear filters",
         "intake": "Intake",
         "allIntakes": "All",
-        "intakeOption": "{date} intake"
+        "intakeOption": "{date} intake",
+        "language": "Teaching language",
+        "province": "Province",
+        "allProvinces": "All provinces",
+        "maxCost": "Maximum yearly cost",
+        "anyCost": "No limit",
+        "upTo": "up to {amount}",
+        "freeOnly": "Free tuition only"
       },
       "results": "{count, plural, =0 {No offers} one {# offer} other {# offers}}",
       "empty": "No offer matches these filters.",
@@ -70,13 +77,23 @@
       "phd": "PhD",
       "langue": "Language",
       "bachelor": "Bachelor's",
-      "mbbs": "Medicine"
+      "mbbs": "Medicine",
+      "preparatoire": "Foundation year"
     },
     "card": {
       "university": "University *** – {place}",
       "majors": "{count, plural, one {# programme} other {# programmes}}",
       "deadline": "Deadline: {date}",
-      "view": "View offer"
+      "view": "View offer",
+      "free": "Free tuition",
+      "closing": "{count, plural, =0 {Closes today} one {Closes tomorrow} other {Closes in # days}}",
+      "cost": "Yearly cost: {amount}",
+      "eligibility": "Check my eligibility",
+      "languages": {
+        "chinois": "Chinese",
+        "anglais": "English",
+        "bilingue": "Bilingual"
+      }
     },
     "detail": {
       "back": "All offers",
@@ -1211,6 +1228,7 @@
       "candidates": "Applications",
       "partners": "Partners",
       "newsletter": "Newsletter",
+      "offers": "Offers",
       "data": "Data",
       "team": "Team",
       "settings": "Settings",

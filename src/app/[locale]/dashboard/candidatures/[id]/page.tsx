@@ -27,6 +27,7 @@ import { listOffers } from "@/lib/matching/catalogue";
 import { portalUrl } from "@/lib/portal/host";
 import { retentionExpired } from "@/lib/admission/retention";
 import { brand } from "@/brand";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 function Row({ label, value }: { label: string; value?: string | number | null }) {
   if (value === null || value === undefined || value === "") return null;
@@ -58,6 +59,7 @@ const LOG_STATUS = {
 type StoredAttachment = { name: string; size: number };
 
 export default async function CandidateDetailPage({ params }: { params: { locale: string; id: string } }) {
+  await ensureCatalogue();
   const [candidate, session, t] = await Promise.all([
     prisma.candidate.findUnique({
       where: { id: params.id },
@@ -107,7 +109,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
   // PACK-10 : rapport et checklist. Offres du catalogue avec la vraie université (équipe seulement).
   const offerOptions = listOffers().map((o) => ({
     ref: o.ref,
-    label: `${o.ref} · ${o.lieu_affiche} · ${o.cycle === "phd" ? "PhD" : "Master"}${getInternalOffer(o.ref) ? ` — ${getInternalOffer(o.ref)!.universite}` : ""}${o.publiable ? "" : " (à vérifier)"}`,
+    label: `${o.ref} · ${o.lieu_affiche} · ${({ phd: "PhD", master: "Master", langue: "Langue", bachelor: "Licence", mbbs: "Médecine", preparatoire: "Préparatoire" } as Record<string, string>)[o.cycle] ?? o.cycle}${getInternalOffer(o.ref) ? ` — ${getInternalOffer(o.ref)!.universite}` : ""}${o.publiable ? "" : " (à vérifier)"}`,
   }));
   const waAdmission = (await getTranslations({ locale: "fr", namespace: "dashboard.candidate.admission" })).raw("wa") as Record<
     "report" | "payment" | "redo" | "prepared" | "reminder",

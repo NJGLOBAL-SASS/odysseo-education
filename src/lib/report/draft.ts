@@ -19,6 +19,7 @@ import { newProfileAlert } from "./messages";
 import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { teamUrl } from "@/lib/notifications";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 type CandidateFields = Pick<
   Candidate,
@@ -78,6 +79,7 @@ export interface DraftResult {
  * un rapport existant. Ne modifie pas un dossier déjà ouvert (1er versement reçu).
  */
 export async function prepareDraftReport(candidateId: string, opts: { today?: Date; renew?: boolean } = {}): Promise<DraftResult> {
+  await ensureCatalogue();
   const today = opts.today ?? new Date();
   const c = await prisma.candidate.findUniqueOrThrow({ where: { id: candidateId } });
   const existing = await prisma.admissionReport.findUnique({ where: { candidateId } });

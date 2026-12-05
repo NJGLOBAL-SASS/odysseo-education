@@ -4,9 +4,11 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { offersClosingSoon, toOfferCard } from "@/lib/offers/public-catalogue";
 import { OfferCard } from "./offer-card";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 /** Accueil (PACK-03) : les 3 offres publiables dont la date limite est la plus proche. */
 export async function OffersClosingSoon({ locale }: { locale: string }) {
+  await ensureCatalogue();
   const offers = offersClosingSoon(locale, 3);
   if (offers.length === 0) return null;
   const t = await getTranslations("offers.home");
