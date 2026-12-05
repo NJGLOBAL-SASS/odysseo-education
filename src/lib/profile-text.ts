@@ -34,7 +34,7 @@ export function profileText(c: Candidate, now = new Date()): string {
     .filter((r) => r?.ref)
     .map((r) => {
       const o = getOffer(r.ref!);
-      const masked = o?.db?.nomMasque ?? (o ? `Université *** – ${o.lieu_affiche}` : null);
+      const masked = o?.db?.nomMasque ?? (o ? "Université ***" : null);
       return [r.ref, v(masked), v(o?.ville), ROLES[r.role ?? ""] ?? v(r.role)].join(" – ");
     });
 
