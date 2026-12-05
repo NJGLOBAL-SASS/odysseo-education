@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { seriousnessScore } from "@/lib/scoring";
 import { auth } from "@/lib/auth";
 import { intakeSchema, normalizePhone, ageFrom } from "@/lib/validations/intake";
 import { generateCandidateCode } from "@/lib/utils";
@@ -27,7 +29,7 @@ import {
 } from "@/lib/qualification";
 import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
-import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue";
+import { MOTEUR_VERSION, getOffer, recommendForCandidate } from "@/lib/matching/catalogue";
 import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
@@ -125,6 +127,18 @@ export async function POST(req: NextRequest) {
     d.locale,
   );
 
+  const seriousness = seriousnessScore({
+    highestDegree: d.highestDegree,
+    targetLevel: d.targetLevel,
+    averageKnown: averageValue != null,
+    transcriptsUrl: d.transcriptsUrl,
+    passportScanUrl: d.passportScanUrl,
+    passportStatus: d.passportStatus,
+    startReadiness: d.startReadiness,
+    payer: d.payer,
+    hasCompatibleOffer: matching.stored.length > 0,
+  });
+
   // ODY-51 §2.1-2.2 : dernier lien suivi (cookie de 30 jours) et live en cours ou terminé depuis moins de 3 h.
   const liveTracking = brand.features.liveTracking
     ? {
@@ -185,6 +199,10 @@ export async function POST(req: NextRequest) {
       priceAcknowledged: d.priceAcknowledged === true,
       transcriptsUrl: d.transcriptsUrl || undefined,
       passportScanUrl: d.passportScanUrl || undefined,
+      // ODY-55 §3 : score de sérieux (équipe uniquement).
+      seriousnessScore: seriousness.score,
+      seriousnessBand: seriousness.band,
+      seriousnessDetail: seriousness.detail as unknown as Prisma.InputJsonValue,
       referredByPartnerDeclared: d.partnerDeclared,
       discoverySource: d.discoverySource,
       consentGiven: d.consentGiven,
@@ -248,6 +266,16 @@ export async function POST(req: NextRequest) {
 }
 
 /** Liste des candidatures pour le tableau de bord (protégé). */
+/** ODY-55 §3 : date limite la plus proche parmi les offres proposées par le moteur (tri « urgence »). */
+function nearestDeadline(recommendations: unknown): string | null {
+  if (!Array.isArray(recommendations)) return null;
+  const dates = recommendations
+    .map((r) => (r && typeof r === "object" && "ref" in r ? getOffer(String(r.ref))?.date_limite : null))
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  return dates[0] ?? null;
+}
+
 export async function GET(req: NextRequest) {
   await ensureCatalogue();
   const session = await auth();
@@ -294,6 +322,7 @@ export async function GET(req: NextRequest) {
     candidates: candidates.map(({ admissionReport: _a, reportDocuments: _d, reportReminders: _r, ...c }) => ({
       ...c,
       report: summarize({ ...c, admissionReport: _a, reportDocuments: _d, reportReminders: _r }, now),
+      urgency: nearestDeadline(c.recommendations),
     })),
   });
 }

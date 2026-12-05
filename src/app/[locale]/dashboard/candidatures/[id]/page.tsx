@@ -20,6 +20,8 @@ import { TrackingEditor } from "@/components/dashboard/tracking-editor";
 import { PortalAccess } from "@/components/dashboard/portal-access";
 import { ChatThread } from "@/components/portal/chat-thread";
 import { ALL_STAGES, firstNameOf, normalizeHistory } from "@/lib/tracking-stages";
+import { BandBadge } from "@/components/dashboard/band-badge";
+import { bandCMessage, waLink } from "@/lib/band-messages";
 import { AdmissionPanel } from "@/components/dashboard/admission-panel";
 import { PaymentsPanel } from "@/components/dashboard/payments-panel";
 import { ReportPanel } from "@/components/dashboard/report/report-panel";
@@ -131,6 +133,22 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           <h1 className="page-title break-words">{candidate.fullName}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gris">
             <StatusBadge status={candidate.status} locale={L} />
+            {candidate.seriousnessBand && (
+              <span className="flex items-center gap-1">
+                <BandBadge band={candidate.seriousnessBand} score={candidate.seriousnessScore} />
+                {candidate.seriousnessScore != null && <span>{t("score", { score: candidate.seriousnessScore })}</span>}
+              </span>
+            )}
+            {candidate.seriousnessBand === "C" && (
+              <a
+                href={waLink(candidate.whatsapp, bandCMessage(firstNameOf(candidate.fullName), candidate.code, candidate.locale))}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-sm-ghost"
+              >
+                {t("bandC")}
+              </a>
+            )}
             <span>
               {candidate.country}, {candidate.city} · {t("receivedOn", { date: dateTime.format(candidate.createdAt) })}
             </span>

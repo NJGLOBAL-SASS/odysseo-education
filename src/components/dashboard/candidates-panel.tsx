@@ -20,6 +20,7 @@ import { optionLabel, optionEntries } from "@/lib/intake-labels";
 import { CASES } from "@/lib/report/status";
 import type { ReportSummary } from "@/lib/report/server";
 import { brand } from "@/brand";
+import { BandBadge } from "./band-badge";
 import { liveTexts } from "@/brand/audy/live-texts";
 import { SOURCES, type Source } from "@/lib/live/sources";
 
@@ -30,7 +31,14 @@ type Row = CandidateExportRow & {
   /** ODY-51 §2 : provenance et live (marque qui suit ses lives). */
   source?: string | null;
   liveSession?: { title: string | null } | null;
+  /** ODY-55 §3 : date limite la plus proche parmi les offres proposées (tri « urgence »). */
+  urgency?: string | null;
 };
+
+/** ODY-55 §3 : tri par défaut = tranche (A, B, C, puis sans tranche) puis urgence. */
+const BAND_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
+const bandRank = (c: Row) => BAND_ORDER[c.seriousnessBand ?? ""] ?? 3;
+const urgencyOf = (c: Row) => (c.urgency ? Date.parse(c.urgency) : Number.POSITIVE_INFINITY);
 
 /** Source enregistrée (dossiers antérieurs au suivi : « direct »). */
 const sourceOf = (c: Row): Source => ((SOURCES as readonly string[]).includes(c.source ?? "") ? (c.source as Source) : "direct");
@@ -70,6 +78,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
   const [status, setStatus] = useState("");
   const [level, setLevel] = useState("");
   const [source, setSource] = useState("");
+  const [band, setBand] = useState("");
   const lt = liveTexts(locale);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -84,6 +93,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
       if (!matches(activeFilter, c.report)) return false;
       if (status && c.status !== status) return false;
       if (level && c.targetLevel !== level) return false;
+      if (band && (c.seriousnessBand ?? "") !== band) return false;
       if (brand.features.liveTracking) {
         if (source && sourceOf(c) !== source) return false;
       } else {
@@ -95,11 +105,17 @@ export function CandidatesPanel({ locale }: { locale: string }) {
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(needle));
     });
-    // « À envoyer » : le plus ancien d'abord.
-    return activeFilter === "envoyer" ? [...rows].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) : rows;
-  }, [data, q, status, level, source, activeFilter]);
+    // ODY-55 : tranche puis urgence ; ensuite « À envoyer » le plus ancien d'abord, sinon le plus récent.
+    const age = (c: Row) => new Date(c.createdAt).getTime();
+    return [...rows].sort(
+      (a, b) =>
+        bandRank(a) - bandRank(b) ||
+        urgencyOf(a) - urgencyOf(b) ||
+        (activeFilter === "envoyer" ? age(a) - age(b) : age(b) - age(a)),
+    );
+  }, [data, q, status, level, source, band, activeFilter]);
 
-  const hasFilters = Boolean(q || status || level || source);
+  const hasFilters = Boolean(q || status || level || source || band);
   const toggle = (id: string) =>
     setSelected((s) => {
       const next = new Set(s);
@@ -176,7 +192,15 @@ export function CandidatesPanel({ locale }: { locale: string }) {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gris" />
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} className="field-input !min-h-[42px] pl-9 text-sm" />
             </div>
-            <div className="grid grid-cols-3 gap-2 lg:flex">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex">
+              <select value={band} onChange={(e) => setBand(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-36" aria-label={t("band")}>
+                <option value="">{t("allBands")}</option>
+                {["A", "B", "C"].map((b) => (
+                  <option key={b} value={b}>
+                    {t("bandOption", { band: b })}
+                  </option>
+                ))}
+              </select>
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-44" aria-label={t("status")}>
                 <option value="">{t("allStatuses")}</option>
                 {Object.entries(statusLabels).map(([value, label]) => (
@@ -216,6 +240,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                   setStatus("");
                   setLevel("");
                   setSource("");
+                  setBand("");
                 }}
                 className="btn-sm-ghost !min-h-[42px]"
               >
@@ -263,6 +288,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                         ) : (
                           <Link href={`/dashboard/candidatures/${c.id}`} className="min-w-0 break-words font-semibold hover:underline">
                             {c.fullName}
+                            <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                             {unread(c)}
                           </Link>
                         )}
@@ -311,6 +337,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                           ) : (
                             <Link href={`/dashboard/candidatures/${c.id}`} className="font-semibold hover:underline">
                               {c.fullName}
+                              <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                               {unread(c)}
                             </Link>
                           )}

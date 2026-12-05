@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap, BarChart3 } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const NAV: { href: string; icon: typeof Users; key: string; count?: keyof Dashbo
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
   { href: "/dashboard/candidatures", icon: Users, key: "candidates", count: "candidates" },
   { href: "/dashboard/offres", icon: GraduationCap, key: "offers" },
+  { href: "/dashboard/statistiques", icon: BarChart3, key: "stats" },
   { href: "/dashboard/lives", icon: Radio, key: "lives" },
   { href: "/dashboard/sources", icon: Route, key: "sources" },
   { href: "/dashboard/partenaires", icon: Handshake, key: "partners", count: "partnerRequests" },

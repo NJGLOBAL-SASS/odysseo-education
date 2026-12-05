@@ -1206,7 +1206,7 @@
       "teamSpace": "Team area",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "newItems": "{count} new"
+      "newItems": "{count} new", "stats": "Statistics"
     },
     "shell": {
       "admin": "Administrator",
@@ -1386,7 +1386,7 @@
         "managedBy": "Managed by",
         "status": "Status",
         "date": "Received"
-      }
+      }, "band": "Band", "allBands": "All bands", "bandOption": "Band {band}"
     },
     "candidate": {
       "payments": {
@@ -1691,7 +1691,7 @@
       "noMessages": "No emails sent from the dashboard yet.",
       "sentBy": "by {name}",
       "attachmentsCount": "{count} attachment(s)",
-      "messageFailed": "Not delivered"
+      "messageFailed": "Not delivered", "bandC": "Band C message (WhatsApp)", "score": "Seriousness score: {score}/100"
     },
     "composer": {
       "title": "Email the applicant",
@@ -2227,7 +2227,7 @@
         "denied": "Notifications are blocked for this site. Allow them in your browser settings (padlock icon left of the address), then reload the page.",
         "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app."
       }
-    }
+    }, "stats": {"title": "Statistics", "intro": "Requests and paid applications by seriousness band (A, B, C) and by source.", "band": "Band", "noBand": "No band", "paid": "{count} paid · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Other"}, "note": "\"Paid\": at least one payment confirmed by the team. \"No band\": requests received before the seriousness score."}
   },
   "partner": {
     "space": {
