@@ -11,6 +11,10 @@ import { TwoFactorSetup } from "@/components/dashboard/two-factor-setup";
 import { PushSubscribeButton } from "@/components/dashboard/push-subscribe-button";
 import { InstallAppCard } from "@/components/dashboard/install-app";
 import { SettingsNav } from "@/components/dashboard/settings-nav";
+import { AlertSettings } from "@/components/dashboard/alert-settings";
+import { getSetting } from "@/lib/settings";
+import { peekNextCandidateNumber } from "@/lib/candidate-code";
+import { brand } from "@/brand";
 import {
   ChannelHealthList,
   NotificationPreferences,
@@ -46,6 +50,17 @@ export default async function DashboardSettingsPage({ params }: { params: { loca
       _count: true,
     }),
   ]);
+
+  // ODY-56 · Blocs 2 et 4 (Audy) : références et destinataires des alertes.
+  const alerts =
+    brand.id === "audy"
+      ? await Promise.all([
+          peekNextCandidateNumber(),
+          getSetting("alert_emails"),
+          getSetting("alert_push_user_ids"),
+          prisma.user.findMany({ select: { id: true, name: true, email: true }, orderBy: { email: "asc" } }),
+        ])
+      : null;
 
   const health = (r: { code: string; params?: Record<string, string | number> }) => t(`health.${r.code}`, r.params ?? {});
   const failures = new Map(recentFailures.map((f) => [f.channel, f._count]));
@@ -130,6 +145,19 @@ export default async function DashboardSettingsPage({ params }: { params: { loca
                 <PushSubscribeButton />
               </div>
             </section>
+            {alerts && (
+              <section className="card p-5">
+                <h3 className="section-title mb-1">Références et alertes « Nouveau dossier »</h3>
+                <p className="mb-4 text-xs text-gris">Chaque dossier reçu déclenche une notification push et un e-mail aux personnes choisies ici.</p>
+                <AlertSettings
+                  nextNumber={alerts[0]}
+                  prefix={brand.filePrefix}
+                  emails={alerts[1]}
+                  pushUserIds={alerts[2]}
+                  members={alerts[3].map((u) => ({ id: u.id, label: u.name ? `${u.name} (${u.email})` : u.email }))}
+                />
+              </section>
+            )}
           </SettingsSection>
 
           <SettingsSection id="integrations" title={t("sections.integrations")} hint={t("sectionsHint.integrations")}>

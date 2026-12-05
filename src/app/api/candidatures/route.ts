@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { seriousnessScore } from "@/lib/scoring";
 import { auth } from "@/lib/auth";
 import { intakeSchema, normalizePhone, ageFrom } from "@/lib/validations/intake";
-import { generateCandidateCode } from "@/lib/utils";
+import { nextCandidateCode } from "@/lib/candidate-code";
 import { findPartnerByCode, awardPoints, logBlockedAttribution, POINTS_RULES } from "@/lib/points";
 import { notifyNewCandidate } from "@/lib/notifications";
 import { prepareDraftReport, newCandidateTelegram } from "@/lib/report/draft";
@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
 
   const candidate = await prisma.candidate.create({
     data: {
-      code: generateCandidateCode(),
+      code: await nextCandidateCode(),
       fullName: d.fullName.trim(),
       whatsapp: normalizePhone(d.whatsapp),
       email: d.email,
