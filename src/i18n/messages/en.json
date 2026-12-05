@@ -1691,7 +1691,7 @@
       "noMessages": "No emails sent from the dashboard yet.",
       "sentBy": "by {name}",
       "attachmentsCount": "{count} attachment(s)",
-      "messageFailed": "Not delivered", "bandC": "Band C message (WhatsApp)", "score": "Seriousness score: {score}/100"
+      "messageFailed": "Not delivered", "bandC": "Band C message (WhatsApp)", "score": "Seriousness score: {score}/100", "copyProfile": "Copy full profile", "copiedProfile": "Profile copied"
     },
     "composer": {
       "title": "Email the applicant",

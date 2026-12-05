@@ -722,7 +722,7 @@
       "noMessages": "Aucun email envoyé depuis le tableau de bord.",
       "sentBy": "par {name}",
       "attachmentsCount": "{count} pièce(s) jointe(s)",
-      "messageFailed": "Non remis", "bandC": "Message tranche C (WhatsApp)", "score": "Score de sérieux : {score}/100"
+      "messageFailed": "Non remis", "bandC": "Message tranche C (WhatsApp)", "score": "Score de sérieux : {score}/100", "copyProfile": "Copier le profil complet", "copiedProfile": "Profil copié"
     },
     "composer": {
       "title": "Écrire au candidat",

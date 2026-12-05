@@ -22,6 +22,8 @@ import { ChatThread } from "@/components/portal/chat-thread";
 import { ALL_STAGES, firstNameOf, normalizeHistory } from "@/lib/tracking-stages";
 import { BandBadge } from "@/components/dashboard/band-badge";
 import { bandCMessage, waLink } from "@/lib/band-messages";
+import { CopyProfileButton } from "@/components/dashboard/copy-profile-button";
+import { profileText } from "@/lib/profile-text";
 import { AdmissionPanel } from "@/components/dashboard/admission-panel";
 import { PaymentsPanel } from "@/components/dashboard/payments-panel";
 import { ReportPanel } from "@/components/dashboard/report/report-panel";
@@ -163,6 +165,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
+          <CopyProfileButton text={profileText(candidate)} label={t("copyProfile")} done={t("copiedProfile")} />
           {brand.features.emails && (
             <EmailComposerButton
               candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}
