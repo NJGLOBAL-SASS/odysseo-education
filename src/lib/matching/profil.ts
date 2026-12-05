@@ -85,6 +85,30 @@ export function aLeBac(highestDegree?: string | null): boolean {
   return idx !== undefined && idx >= 1 && idx <= 5;
 }
 
+/** Index du diplôme le plus élevé dans les options du formulaire (FR ou EN), -1 si inconnu. */
+function degreeIndex(highestDegree?: string | null): number {
+  if (!highestDegree) return -1;
+  return [fr, en]
+    .map((m) => (m.intake.fields.degree.options as string[]).indexOf(highestDegree.trim()))
+    .find((i) => i >= 0) ?? -1;
+}
+
+const LEVEL_ORDER = ["language", "licence", "master", "doctorat"];
+/** Niveau le plus haut accessible par diplôme (index des options) : Probatoire → Langue, Bac et BTS → Licence… */
+const MAX_LEVEL_BY_DEGREE: Record<number, string> = { 0: "language", 1: "licence", 2: "licence", 3: "master", 4: "doctorat", 5: "doctorat" };
+
+/**
+ * ODY-53 §7 : le cycle découle du diplôme. Un niveau demandé au-dessus de ce que permet le diplôme
+ * est ramené au niveau accessible (BTS / HND / DUT → Licence, jamais Master). Un niveau plus bas
+ * (ex. Langue avec le bac) est respecté. Diplôme inconnu ou « Autre » : niveau demandé inchangé.
+ */
+export function niveauAccessible(targetLevel: string, highestDegree?: string | null): string {
+  const max = MAX_LEVEL_BY_DEGREE[degreeIndex(highestDegree)];
+  const want = LEVEL_ORDER.indexOf(targetLevel);
+  if (!max || want < 0) return targetLevel;
+  return want > LEVEL_ORDER.indexOf(max) ? max : targetLevel;
+}
+
 /** Domaines du formulaire → familles du catalogue (sans doublon, dans l'ordre). */
 export function famillesDepuisDomaines(domaines: string[]): string[] {
   return [...new Set(domaines.flatMap((d) => DOMAINE_VERS_FAMILLES[d] ?? []))];

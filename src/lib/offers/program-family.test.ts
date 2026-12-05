@@ -14,3 +14,17 @@ test("famille déduite du nom du programme (ODY-53)", () => {
   assert.deepEqual(familleDuProgramme("Chinese Language (one year)", "langue"), ["langue-chinoise"]);
   assert.deepEqual(familleDuProgramme("Foundation Program", "preparatoire"), []);
 });
+
+import { niveauAccessible } from "../matching/profil";
+
+test("niveau ramené à ce que permet le diplôme (ODY-53 §7)", () => {
+  assert.equal(niveauAccessible("master", "BTS / HND / DUT"), "licence");
+  assert.equal(niveauAccessible("doctorat", "BTS / HND / DUT"), "licence");
+  assert.equal(niveauAccessible("master", "Bac / GCE A Level"), "licence");
+  assert.equal(niveauAccessible("doctorat", "Licence"), "master");
+  assert.equal(niveauAccessible("master", "Licence"), "master");
+  assert.equal(niveauAccessible("doctorat", "Master"), "doctorat");
+  assert.equal(niveauAccessible("language", "Licence"), "language");
+  assert.equal(niveauAccessible("master", "Autre"), "master");
+  assert.equal(niveauAccessible("master", null), "master");
+});

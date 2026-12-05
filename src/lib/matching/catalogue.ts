@@ -6,7 +6,7 @@
 import "server-only";
 
 import catalogueJson from "../../../data/offres/offres_2027.json";
-import { profilDepuisCandidature, profilMarsDepuisCandidature, type CandidateForMatching } from "./profil";
+import { niveauAccessible, profilDepuisCandidature, profilMarsDepuisCandidature, type CandidateForMatching } from "./profil";
 import { toPublicRecommendation } from "./public-offer";
 import { recommander } from "./recommander";
 import { recommanderMars, type MarsResult } from "./recommanderMars";
@@ -93,7 +93,9 @@ export function moteurVersionFor(cycle: MatchingResult["cycle"]) {
  * Recommandations d'un dossier. Ne lève jamais (en cas d'erreur : aucune offre).
  * `today` : date du jour (paramètre pour les tests et le recalcul d'un rapport).
  */
-export function recommendForCandidate(c: CandidateForMatching, locale = "fr", today: Date = new Date()): MatchingResult {
+export function recommendForCandidate(input: CandidateForMatching, locale = "fr", today: Date = new Date()): MatchingResult {
+  // ODY-53 §7 : niveau ramené à ce que permet le diplôme (BTS → Licence, jamais Master).
+  const c = { ...input, targetLevel: niveauAccessible(input.targetLevel, input.highestDegree) };
   const mars = profilMarsDepuisCandidature(c);
   if (mars) {
     try {
