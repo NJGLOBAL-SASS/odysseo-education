@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { getLocale } from "next-intl/server";
-import { MessageCircle } from "lucide-react";
 
 import { brand } from "@/brand";
 import { audyTexts } from "@/brand/audy/texts";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcherLight } from "./locale-switcher-light";
+import { AudyHeaderCta } from "./header-cta";
 import { AudyMobileMenu } from "./mobile-menu";
 import { audyWhatsappLink } from "./wa";
 
@@ -20,7 +20,7 @@ export async function AudyHeader() {
     { href: "/business", label: t.nav.business },
     { href: "/a-propos", label: t.navExtra.about },
   ];
-  // Menu mobile : la page Contact en plus (sur ordinateur, le bouton « Nous écrire » ouvre WhatsApp).
+  // Menu mobile : la page Contact en plus. Bouton d'en-tête : analyse gratuite (WhatsApp sur Business).
   const mobileLinks = [...links, { href: "/contact", label: t.navExtra.contact }];
   const wa = audyWhatsappLink(t.waTag);
 
@@ -39,9 +39,7 @@ export async function AudyHeader() {
         </nav>
         <div className="flex items-center gap-3">
           <LocaleSwitcherLight />
-          <a href={wa} target="_blank" rel="noopener noreferrer" data-track-location="entete" className="btn-primary hidden !min-h-[40px] !px-4 text-sm sm:inline-flex">
-            <MessageCircle className="h-4 w-4" /> {t.nav.contact}
-          </a>
+          <AudyHeaderCta wa={wa} contactLabel={t.nav.contact} applyLabel={locale === "en" ? "Free assessment" : "Analyse gratuite"} />
           <AudyMobileMenu links={mobileLinks} whatsapp={{ href: wa, label: t.nav.contact }} labels={{ menu: t.nav.menu, close: t.nav.close }} />
         </div>
       </div>

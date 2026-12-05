@@ -32,7 +32,7 @@ export default async function OffersPage({ params }: { params: { locale: string 
   return (
     <div className="relative isolate">
       <BrandWatermark />
-      <section className="bg-noir text-white">
+      <section className="relative overflow-hidden bg-noir text-white">
         <div className="wrap-site py-12 sm:py-16">
           <p className="mb-2 text-sm font-extrabold uppercase tracking-wide text-rouge">{t("eyebrow")}</p>
           <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">{t("title", { count: offers.length, universities: countUniversities(offers), intake })}</h1>
