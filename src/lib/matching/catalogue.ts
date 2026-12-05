@@ -11,7 +11,7 @@ import { toPublicRecommendation } from "./public-offer";
 import { recommander } from "./recommander";
 import { recommanderMars, type MarsResult } from "./recommanderMars";
 import { setDbInternalOffers, universityKey } from "./internes";
-import { filterPool, pickToDrop } from "./rules";
+import { ALT_BLOCKS, OTHER_INTAKE, clearlyBetter, filterPool, pickToDrop, type AltKind } from "./rules";
 import { loadDbCatalogue } from "../offers/db-offers";
 import type { Offer, OfferCatalogue, PublicRecommendation, StoredRecommendation } from "./types";
 
@@ -86,6 +86,8 @@ export interface MatchingResult {
   proposerBachelor?: string | null;
   /** PACK-12 : Licence impossible, offres de langue proposées à la place. */
   repliLangue?: boolean;
+  /** ODY-56 : au plus 2 offres d'une autre rentrée, nettement meilleures (bloc séparé). */
+  alternative?: { kind: AltKind; title: string; text: string; stored: StoredRecommendation[] } | null;
 }
 
 /** Version du moteur enregistrée avec le brouillon de rapport. */
@@ -100,13 +102,31 @@ export function moteurVersionFor(cycle: MatchingResult["cycle"]) {
 export function recommendForCandidate(input: CandidateForMatching, locale = "fr", today: Date = new Date()): MatchingResult {
   // ODY-53 §7 : niveau ramené à ce que permet le diplôme (BTS → Licence, jamais Master).
   const c = { ...input, targetLevel: niveauAccessible(input.targetLevel, input.highestDegree) };
-  // ODY-55 §6 : rentrée demandée, passeport, budget (avant les moteurs, qui ne changent pas).
-  const pool = filterPool(matchingPool(), input, today);
+  const main = runEngines(c, filterPool(matchingPool(), input, today), input.budgetFcfaMax, locale, today);
+  // ODY-56 · Bloc 1 : l'autre rentrée, mêmes filtres éliminatoires, gardée si nettement meilleure.
+  const other = OTHER_INTAKE[input.targetIntake ?? ""];
+  if (!other) return main;
+  const alt = runEngines(c, filterPool(matchingPool(), { ...input, targetIntake: other }, today), input.budgetFcfaMax, locale, today);
+  const offersOf = (r: MatchingResult) => r.stored.map((x) => byRef.get(x.ref)).filter((o): o is Offer => Boolean(o));
+  const keep = new Set(clearlyBetter(offersOf(main), offersOf(alt)).map((o) => o.ref));
+  if (!keep.size) return main;
+  const kind: AltKind = other === "september" ? "septembre" : "plus_tot";
+  return { ...main, alternative: { kind, ...ALT_BLOCKS[kind], stored: alt.stored.filter((x) => keep.has(x.ref)) } };
+}
+
+/** Moteurs PACK-12 (langue / licence) ou PACK-02 (master / doctorat) sur un lot d'offres déjà filtré. */
+function runEngines(
+  c: CandidateForMatching,
+  pool: Offer[],
+  budgetFcfaMax: number | null | undefined,
+  locale: string,
+  today: Date,
+): MatchingResult {
   const mars = profilMarsDepuisCandidature(c);
   if (mars) {
     try {
       let r!: MarsResult;
-      refinePicks(pool, input.budgetFcfaMax, (p) => (r = recommanderMars(mars, p, today)).recommandations);
+      refinePicks(pool, budgetFcfaMax, (p) => (r = recommanderMars(mars, p, today)).recommandations);
       return {
         cycle: mars.cycle_vise,
         stored: r.recommandations,
@@ -124,7 +144,7 @@ export function recommendForCandidate(input: CandidateForMatching, locale = "fr"
   const profil = profilDepuisCandidature(c);
   if (!profil) return { cycle: null, stored: [], offers: [] };
   try {
-    const recos = refinePicks(pool, input.budgetFcfaMax, (p) => recommander(p, profil));
+    const recos = refinePicks(pool, budgetFcfaMax, (p) => recommander(p, profil));
     return {
       cycle: profil.cycle,
       stored: recos.map(({ ref, role }) => ({ ref, role })),

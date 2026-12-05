@@ -14,6 +14,7 @@ import { InternalNotes } from "@/components/dashboard/internal-notes";
 import { EmailComposerButton } from "@/components/dashboard/email-composer";
 import { CandidateDocuments } from "@/components/dashboard/documents/candidate-documents";
 import { getOffer } from "@/lib/matching/catalogue";
+import { matchingFor } from "@/lib/report/draft";
 import { getInternalOffer } from "@/lib/matching/internes";
 import type { StoredRecommendation } from "@/lib/matching/types";
 import { TrackingEditor } from "@/components/dashboard/tracking-editor";
@@ -110,6 +111,32 @@ export default async function CandidateDetailPage({ params }: { params: { locale
     date: dateOnly.format(new Date(h.date)),
   }));
   const recommendations = (Array.isArray(candidate.recommendations) ? candidate.recommendations : []) as unknown as StoredRecommendation[];
+  // ODY-56 · Bloc 1 : offres d'une autre rentrée, nettement meilleures (calculées à l'affichage).
+  const alternative = recommendations.length ? matchingFor(candidate).alternative : null;
+  const recoRow = (reco: StoredRecommendation, other: boolean) => {
+    const offer = getOffer(reco.ref);
+    const internal = getInternalOffer(reco.ref);
+    return (
+      <li key={reco.ref} className="py-2.5 text-sm">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-mono text-xs font-bold">{reco.ref}</span>
+          <span className="rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">{t(`recommendations.roles.${reco.role}`)}</span>
+          {other && <span className="rounded-full bg-rouge/10 px-2 py-0.5 text-xs font-semibold text-rouge">{t("recommendations.otherIntake")}</span>}
+          <b className="min-w-0 break-words">{internal?.universite ?? "—"}</b>
+        </div>
+        <p className="mt-0.5 text-xs text-gris">
+          {[
+            offer?.lieu_affiche,
+            offer && (offer.date_limite ? t("recommendations.deadline", { date: offer.date_limite.split("-").reverse().join("/") }) : t("recommendations.deadlineTbc")),
+            internal?.partenaire && `${t("recommendations.partner")} : ${internal.partenaire}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {internal?.note_interne && <p className="mt-1 text-xs text-gris">{internal.note_interne}</p>}
+      </li>
+    );
+  };
   // PACK-10 : rapport et checklist. Offres du catalogue avec la vraie université (équipe seulement).
   const offerOptions = listOffers().map((o) => ({
     ref: o.ref,
@@ -262,29 +289,14 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                   {["master", "doctorat"].includes(candidate.targetLevel) ? t("recommendations.none") : t("recommendations.noneLevel")}
                 </p>
               ) : (
-                <ol className="divide-y divide-bord">
-                  {recommendations.map((reco) => {
-                    const offer = getOffer(reco.ref);
-                    const internal = getInternalOffer(reco.ref);
-                    return (
-                      <li key={reco.ref} className="py-2.5 text-sm">
-                        <div className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-mono text-xs font-bold">{reco.ref}</span>
-                          <span className="rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">
-                            {t(`recommendations.roles.${reco.role}`)}
-                          </span>
-                          <b className="min-w-0 break-words">{internal?.universite ?? "—"}</b>
-                        </div>
-                        <p className="mt-0.5 text-xs text-gris">
-                          {[offer?.lieu_affiche, internal?.partenaire && `${t("recommendations.partner")} : ${internal.partenaire}`]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                        {internal?.note_interne && <p className="mt-1 text-xs text-gris">{internal.note_interne}</p>}
-                      </li>
-                    );
-                  })}
-                </ol>
+                <ol className="divide-y divide-bord">{recommendations.map((reco) => recoRow(reco, false))}</ol>
+              )}
+              {alternative && (
+                <div className="mt-4 rounded-[10px] border border-bord bg-fond p-3">
+                  <p className="text-sm font-bold">{alternative.title}</p>
+                  <p className="mt-0.5 text-xs text-gris">{alternative.text}</p>
+                  <ol className="mt-1 divide-y divide-bord">{alternative.stored.map((reco) => recoRow(reco, true))}</ol>
+                </div>
               )}
             </section>
           )}

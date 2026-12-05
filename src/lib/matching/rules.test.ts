@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { filterPool, pickToDrop } from "./rules";
+import { clearlyBetter, filterPool, pickToDrop } from "./rules";
 import type { Offer } from "./types";
 
 const offer = (ref: string, over: Partial<Offer> = {}): Offer =>
@@ -40,4 +40,18 @@ test("ODY-55 §6 : une université par rapport ; sécurité jamais de premier ra
   assert.equal(pickToDrop([{ ref: "A", role: "ambitieuse" }, { ref: "B", role: "securite" }], get, uni, null), "B");
   assert.equal(pickToDrop([{ ref: "B", role: "ambitieuse" }, { ref: "A", role: "securite" }], get, uni, null), null);
   assert.equal(pickToDrop([{ ref: "C", role: "securite" }], get, uni, 3_000_000), "C", "3,3 M > 3 M");
+});
+
+test("ODY-56 : autre rentrée gardée seulement si nettement meilleure (au plus 2)", () => {
+  const main = [offer("M1", { cout_annuel_rmb: 20_000 }), offer("M2", { cout_annuel_rmb: 15_000 })];
+  const alts = [
+    offer("A1", { scolarite_offerte_garantie: true }),
+    offer("A2", { cout_annuel_rmb: 10_500 }), // 30 % de moins que 15 000 → gardée
+    offer("A3", { cout_annuel_rmb: 11_000 }), // seulement 27 % de moins → écartée
+    offer("A4", { scolarite_offerte_garantie: true }),
+  ];
+  assert.deepEqual(clearlyBetter(main, alts).map((o) => o.ref), ["A1", "A2"]);
+  // Une offre principale déjà gratuite : la gratuité seule ne suffit plus.
+  const freeMain = [offer("M3", { scolarite_offerte_garantie: true, cout_annuel_rmb: 0 })];
+  assert.deepEqual(clearlyBetter(freeMain, alts).map((o) => o.ref), []);
 });

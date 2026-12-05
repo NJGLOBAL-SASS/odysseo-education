@@ -81,3 +81,41 @@ export function pickToDrop(
   }
   return null;
 }
+
+/* ─── ODY-56 · Bloc 1 : option « autre rentrée » ─────────────────────────────────────────── */
+
+/** Rentrée proposée en option : mars → septembre 2027 ; septembre → mars 2027 (« prêt plus tôt »). */
+export const OTHER_INTAKE: Record<string, string> = { march: "september", september: "march" };
+
+/** Seuil « nettement meilleure » : coût annuel inférieur d'au moins 30 % à la meilleure offre principale. */
+export const ALT_COST_RATIO = 0.7;
+export const ALT_MAX = 2;
+
+export const ALT_BLOCKS = {
+  septembre: {
+    title: "Option septembre 2027",
+    text: "Partir en mars, c'est démarrer plus tôt. Attendre septembre peut vous donner une bourse plus complète. Vous pouvez aussi utiliser ces mois pour un semestre de chinois en Chine dès mars, puis entrer en septembre.",
+  },
+  plus_tot: { title: "Si vous êtes prêt plus tôt", text: "Ces offres de mars 2027 sont encore ouvertes." },
+} as const;
+export type AltKind = keyof typeof ALT_BLOCKS;
+
+export const isTuitionFree = (o: Offer) => (o.db ? o.db.scolariteGratuite : o.scolarite_offerte_garantie) === true;
+
+/**
+ * Offres d'une autre rentrée retenues seulement si elles sont NETTEMENT meilleures que la meilleure
+ * offre principale : scolarité offerte alors qu'aucune offre principale ne l'est, OU coût annuel
+ * inférieur d'au moins 30 %. Au plus 2, dans l'ordre du moteur.
+ */
+export function clearlyBetter(main: Offer[], alts: Offer[], max = ALT_MAX): Offer[] {
+  const anyMainFree = main.some(isTuitionFree);
+  const costs = main.map(offerCostFcfa).filter((c): c is number => c != null);
+  const bestCost = costs.length ? Math.min(...costs) : null;
+  return alts
+    .filter((a) => {
+      if (isTuitionFree(a) && !anyMainFree) return true;
+      const c = offerCostFcfa(a);
+      return c != null && bestCost != null && c <= bestCost * ALT_COST_RATIO;
+    })
+    .slice(0, max);
+}
