@@ -228,7 +228,7 @@ export function FaqShort({ locale }: { locale: Locale }) {
   );
 }
 
-/** Appel final : WhatsApp + analyse gratuite. */
+/** Appel final (fondateur, 05/12/2026) : l'analyse gratuite d'abord ; WhatsApp en simple lien, pour une question. */
 export function CtaBand({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
   return (
@@ -239,13 +239,13 @@ export function CtaBand({ locale }: { locale: Locale }) {
           <span className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full border border-or/40" aria-hidden="true" />
           <h2 className="relative text-3xl sm:text-4xl">{t.cta.title}</h2>
           <p className="relative mx-auto mt-3 max-w-lg text-white/85">{t.cta.text}</p>
-          <div className="relative mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="cta-final" className="btn bg-white text-rouge hover:bg-fond">
-              <MessageCircle className="h-5 w-5" /> {t.cta.whatsapp}
-            </a>
-            <Link href="/postuler" className="btn border border-white/60 text-white hover:bg-white/10" data-track-location="cta-final">
+          <div className="relative mt-7 flex flex-col items-center gap-4">
+            <Link href="/postuler" className="btn w-full bg-white text-rouge hover:bg-fond sm:!w-auto sm:px-8" data-track-location="cta-final">
               {t.cta.apply} <ArrowRight className="h-5 w-5" />
             </Link>
+            <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="cta-final-whatsapp" className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-white/85 underline decoration-white/40 underline-offset-4 hover:text-white">
+              <MessageCircle className="h-4 w-4" /> {t.cta.whatsapp}
+            </a>
           </div>
         </div>
       </div>
@@ -273,9 +273,9 @@ export function OnSiteBlock({ locale }: { locale: Locale }) {
           <Eyebrow>{t.onSite.eyebrow}</Eyebrow>
           <h2 className="mt-3 text-3xl sm:text-4xl">{t.onSite.title}</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-gris">{t.onSite.text}</p>
-          <a href={audyWhatsappLink(t.waTag)} target="_blank" rel="noopener noreferrer" data-track-location="etudes-sur-place" className="btn-primary mt-7 w-full sm:!w-auto sm:px-7">
-            <MessageCircle className="h-5 w-5" /> {t.onSite.whatsapp}
-          </a>
+          <Link href="/postuler" data-track-location="etudes-sur-place" className="btn-primary mt-7 w-full sm:!w-auto sm:px-7">
+            {t.cta.apply} <ArrowRight className="h-5 w-5" />
+          </Link>
         </div>
       </div>
     </section>

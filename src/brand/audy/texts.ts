@@ -47,7 +47,7 @@ export const AUDY_TEXTS = {
     },
     trust: "L'admission et la bourse sont décidées par l'université. Nous mettons tout en œuvre pour que votre dossier soit le meilleur possible.",
     faq: { title: "Questions fréquentes", more: "Toutes les questions" },
-    cta: { title: "Parlons de votre projet", text: "Une question ? Écrivez-nous sur WhatsApp, nous répondons sous 24 h.", whatsapp: "Écrire sur WhatsApp", apply: "Analyse gratuite de mon profil" },
+    cta: { title: "Commencez par l'analyse gratuite", text: "Remplissez votre profil : sous 24 h, nous vous envoyons sur WhatsApp les offres adaptées à votre parcours.", whatsapp: "Une question avant ? Écrivez-nous sur WhatsApp", apply: "Analyse gratuite de mon profil" },
     etudes: {
       eyebrow: "Études en Chine",
       title: "Étudier en Chine avec une bourse",
@@ -269,7 +269,7 @@ export const AUDY_TEXTS = {
     },
     trust: "Admission and scholarships are decided by the university. We do everything we can to make your application as strong as possible.",
     faq: { title: "Frequently asked questions", more: "All questions" },
-    cta: { title: "Let's talk about your project", text: "A question? Write to us on WhatsApp, we reply within 24 hours.", whatsapp: "Write on WhatsApp", apply: "Free profile assessment" },
+    cta: { title: "Start with the free assessment", text: "Fill in your profile: within 24 hours, we send you on WhatsApp the offers that fit your background.", whatsapp: "A question first? Write to us on WhatsApp", apply: "Free profile assessment" },
     etudes: {
       eyebrow: "Study in China",
       title: "Study in China with a scholarship",
