@@ -59,7 +59,10 @@ const intakeBaseSchema = z.object({
   }, "dateOfBirth"),
   country: z.string().min(1, "required"),
   city: z.string().trim().min(1, "required"),
+  // 06/12/2026 : qui remplit le formulaire et à qui envoyer le rapport (facultatifs : anciens brouillons).
+  filledBy: z.enum(["student", "parent"]).optional().or(z.literal("")),
   managedBy: z.enum(["self", "parent", "guardian"]),
+  reportRecipients: z.enum(["student", "parent", "both"]).optional().or(z.literal("")),
   guardianName: z.string().optional(),
   guardianLink: z.string().optional(),
   guardianWhatsapp: z.string().optional(),

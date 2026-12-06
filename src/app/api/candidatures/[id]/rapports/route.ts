@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { effectiveRecipients, filledByLabel, sendsToParent } from "@/lib/report/recipients";
+import { parentReportMessage } from "@/lib/report/templates";
 import { head } from "@vercel/blob";
 import { z } from "zod";
 
@@ -58,8 +60,10 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const report = c.admissionReport;
   const program = report?.program;
   const latestSent = c.reportDocuments.find((d) => d.sentAt && !d.archivedAt);
-  const parent = c.managedBy !== "self";
-  const prenom = parent && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName);
+  // 06/12/2026 : le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent reçoit un message 2 court.
+  const recipients = effectiveRecipients(c);
+  const prenom = firstNameOf(c.fullName);
+  const parentNumber = sendsToParent(recipients) && c.guardianWhatsapp ? waNumber(c.guardianWhatsapp, c.country) : null;
   const installment = firstInstallmentFor(program);
   const draftRefs = Array.isArray(report?.offers) ? (report!.offers as { ref: string }[]).map((o) => o.ref) : [];
   const service = program === "langue-chinoise" ? "langue" : program;
@@ -72,6 +76,14 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     ouiAt: report?.ouiAt ?? null,
     ouiByName: report?.ouiByName ?? null,
     whatsappNumber: waNumber(c.whatsapp, c.country),
+    recipients,
+    parent: parentNumber
+      ? {
+          name: c.guardianName ?? "",
+          number: parentNumber,
+          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: prenom, link: "{lien_rapport}" }),
+        }
+      : null,
     // PACK-13 §3.6 : informations manquantes et message de question prêt.
     missing: missingInfo(c),
     missingMessage: sendTemplateText("MSG-INFOS-MANQUANTES", { prenom, liste_infos: joinFr(missingInfo(c)) }),
@@ -79,7 +91,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     profileText: profileForClaude({
       code: c.code,
       createdAt: c.createdAt,
-      filledBy: parent ? "parent" : "étudiant",
+      filledBy: filledByLabel(c),
       fullName: c.fullName,
       whatsapp: c.whatsapp,
       country: c.country,

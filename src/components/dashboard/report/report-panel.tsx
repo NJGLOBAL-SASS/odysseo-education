@@ -48,6 +48,9 @@ type Data = {
   ouiAt: string | null;
   ouiByName: string | null;
   whatsappNumber: string | null;
+  /** 06/12/2026 : destinataires du rapport et message 2 au parent ou tuteur (null si non destinataire). */
+  recipients?: "student" | "parent" | "both";
+  parent?: { name: string; number: string; message: string } | null;
   missing: string[];
   missingMessage: string;
   draftRefs: string[];
@@ -205,6 +208,8 @@ export function ReportPanel({ candidateId, code, firstName }: { candidateId: str
         />
       )}
 
+      {data.parent && (sent || pendingDoc) && <ParentCopy parent={data.parent} link={(sent ?? pendingDoc)?.link ?? null} />}
+
       {data.status === "premier_versement_recu" && <p className="rounded-brand bg-noir px-3 py-2 text-sm font-semibold text-white">{t("paid")}</p>}
       {data.ouiAt && <p className="rounded-brand bg-wa-pale px-3 py-2 text-sm font-semibold text-ok">{t("ouiDone", { date: fmtDate(data.ouiAt), name: data.ouiByName ?? "" })}</p>}
       {data.status === "sans_suite" && (
@@ -297,6 +302,28 @@ export function ReportPanel({ candidateId, code, firstName }: { candidateId: str
 }
 
 // ── Profil incomplet ──
+
+/** Message 2 (06/12/2026) : copie courte du rapport au parent ou tuteur. Le message 1 reste adressé à l'étudiant. */
+function ParentCopy({ parent, link }: { parent: { name: string; number: string; message: string }; link: string | null }) {
+  const t = useTranslations("dashboard.report");
+  const toast = useToast();
+  const text = parent.message.replace("{lien_rapport}", link ?? "").replace(/\n📄 \n/, "\n");
+  return (
+    <div className="space-y-2 rounded-brand border-2 border-[#E8E8EC] p-3 text-sm">
+      <p className="font-bold">{t("parentTitle", { name: parent.name || "—" })}</p>
+      <p className="text-xs text-gris">{t("parentHint")}</p>
+      <p className="whitespace-pre-line rounded-brand bg-fond p-3">{text}</p>
+      <div className="flex flex-wrap gap-2">
+        <a href={waLink(parent.number, text)} target="_blank" rel="noopener noreferrer" className="btn-sm bg-wa text-white">
+          <MessageCircle className="h-4 w-4" /> {t("parentSend")}
+        </a>
+        <button type="button" onClick={async () => toast((await copyText(text)) ? { tone: "success", title: t("messageCopied") } : { tone: "error", title: t("failed") })} className="btn-sm-ghost">
+          <ClipboardCopy className="h-4 w-4" /> {t("copyMessage")}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function MissingInfo({ data, busy, onReceived }: { data: Data; busy: boolean; onReceived: () => void }) {
   const t = useTranslations("dashboard.report");

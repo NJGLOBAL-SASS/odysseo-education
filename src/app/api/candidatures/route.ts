@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { reportRecipientsFor } from "@/lib/report/recipients";
 
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
@@ -169,7 +170,13 @@ export async function POST(req: NextRequest) {
       age: age ?? undefined,
       country: d.country,
       city: d.city.trim(),
+      filledBy: d.filledBy || undefined,
       managedBy: d.managedBy,
+      reportRecipients: reportRecipientsFor({
+        minor: age !== null && age < 18,
+        hasGuardian: Boolean(d.guardianWhatsapp?.trim()),
+        chosen: d.reportRecipients,
+      }),
       guardianName: d.guardianName,
       guardianLink: d.guardianLink,
       guardianWhatsapp: d.guardianWhatsapp ? normalizePhone(d.guardianWhatsapp) : undefined,

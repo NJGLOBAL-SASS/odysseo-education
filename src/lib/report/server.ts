@@ -4,6 +4,7 @@
  * écrivent une ligne d'historique (CandidateEvent).
  */
 import "server-only";
+import { effectiveRecipients, sendsToParent } from "@/lib/report/recipients";
 
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
@@ -378,6 +379,7 @@ export async function remindersDueToday(now = new Date()) {
       candidate: {
         select: {
           id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, guardianName: true, targetIntake: true,
+          guardianWhatsapp: true, reportRecipients: true, age: true,
           admissionReport: { select: { status: true, publishedAt: true, paymentReceivedAt: true } },
         },
       },
@@ -389,7 +391,8 @@ export async function remindersDueToday(now = new Date()) {
   return due.map((r) => {
     const doc = r.documentId ? byId.get(r.documentId) : undefined;
     const c = r.candidate;
-    const parent = c.managedBy !== "self";
+    // 06/12/2026 : les relances (OUI, 1er versement) vont à la personne qui finance, si elle est destinataire du rapport.
+    const parent = c.managedBy !== "self" && sendsToParent(effectiveRecipients(c)) && Boolean(c.guardianWhatsapp);
     const checked = checkSnapshot(doc?.offersSnapshot, now);
     const read = Boolean(doc?.readAt);
     const message = reminderMessage(r.number, {
@@ -412,7 +415,8 @@ export async function remindersDueToday(now = new Date()) {
       id: r.id,
       number: r.number,
       dueAt: r.dueAt.toISOString(),
-      candidate: { id: c.id, code: c.code, firstName: firstNameOf(c.fullName), whatsapp: c.whatsapp, country: c.country },
+      candidate: { id: c.id, code: c.code, firstName: firstNameOf(c.fullName), whatsapp: parent ? c.guardianWhatsapp! : c.whatsapp, country: c.country },
+      toParent: parent,
       cas: doc?.cas ?? "standard",
       read,
       validUntil: doc?.validUntil?.toISOString() ?? null,
