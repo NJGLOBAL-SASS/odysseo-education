@@ -36,6 +36,7 @@ import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
+import { strictIntakeIssues } from "@/lib/strict-intake";
 
 export async function POST(req: NextRequest) {
   await ensureCatalogue();
@@ -67,6 +68,18 @@ export async function POST(req: NextRequest) {
       { error: "Données invalides.", issues: { fieldErrors: { discoverySource: ["required"] } } },
       { status: 400 }
     );
+  }
+
+  // ODY-58 : formulaire en deux voies. Le dossier complet exige passeport valide (numéro, date,
+  // photo), relevé de la dernière année et projet prêt ; sinon c'est une réponse courte (/api/prospects).
+  if (brand.features.strictIntake) {
+    const strict = strictIntakeIssues(d);
+    if (Object.keys(strict).length > 0) {
+      return NextResponse.json(
+        { error: "Données invalides.", issues: { fieldErrors: Object.fromEntries(Object.entries(strict).map(([k, v]) => [k, [v]])) } },
+        { status: 400 }
+      );
+    }
   }
 
   if (isBot) {

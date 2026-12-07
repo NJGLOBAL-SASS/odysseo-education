@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { budgetBandLabel } from "@/brand/price";
+import { brand } from "@/brand";
+import { DocUpload } from "./doc-upload";
 
 import { Field, TextInput, ChipGroup, MultiChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
@@ -74,6 +76,8 @@ export function StepProjet({
         </Field>
       )}
 
+      {/* ODY-58 : avec le formulaire en deux voies, le passeport valide est déjà acquis (premier écran). */}
+      {!brand.features.strictIntake && (
       <Field label={t("fields.passport.label")} required error={errors.passportStatus}>
         <ChipGroup
           name="passport"
@@ -86,6 +90,10 @@ export function StepProjet({
           ]}
         />
       </Field>
+      )}
+      {brand.features.strictIntake && errors.passportStatus && (
+        <p className="mb-3.5 text-[13.5px] font-semibold text-rouge">{errors.passportStatus}</p>
+      )}
 
       {data.passportStatus === "valid" && (
         <>
@@ -118,6 +126,18 @@ export function StepProjet({
               <p className="mt-1.5 text-[13.5px] font-semibold text-rouge">{t("fields.passportExpiry.soon")}</p>
             )}
           </Field>
+
+          {brand.features.strictIntake && (
+            <div className="mb-3.5">
+              <DocUpload
+                kind="passport"
+                label={t("fields.uploads.passport")}
+                value={data.passportScanUrl}
+                onChange={(url) => onChange("passportScanUrl", url)}
+                error={errors.passportScanUrl}
+              />
+            </div>
+          )}
         </>
       )}
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## [Non publié] – 2026-12-07 · ODY-58 · Formulaire en deux voies (Audy)
+
+**Avant :** tout le monde pouvait envoyer une demande complète, même sans passeport ou « juste pour se renseigner ». Chaque demande coûtait une analyse et un rapport.
+**Maintenant :** l'analyse et le rapport sont réservés aux dossiers complets et prouvés. Les autres reçoivent une réponse courte et deviennent des prospects à relancer.
+
+### Ajouté
+- **Premier écran « Avant de commencer »** : « Avez-vous un passeport valide ? » et « Où en êtes-vous dans votre projet ? ». Rappel des pièces à préparer.
+- **Réponse courte** (pas de passeport, passeport en cours, « je me renseigne ») : message clair selon le cas, 4 champs (nom, WhatsApp, pays, niveau et domaine facultatifs), aucun rapport. Lien vers la chaîne WhatsApp et les lives.
+- **Page « Prospects à relancer »** (tableau de bord) : message WhatsApp préparé selon la raison, relance à 30 jours (45 sans passeport), bouton « Prêt : envoyer le formulaire », archivage.
+- **Base** : table `prospects` · script `prisma/sql/ody58_deux_voies.sql`, à exécuter sur la base Audy avant la mise en ligne.
+- Règles `src/lib/strict-intake.ts` (+ tests).
+
+### Modifié (Audy seulement, drapeau `strictIntake`)
+- **Passeport** : numéro, date d'expiration et **photo obligatoires** ; passeport encore valide **6 mois après la rentrée visée**.
+- **Relevé de notes de la dernière année obligatoire pour tous**, même avec la moyenne saisie.
+- « Je me renseigne » retiré de la dernière étape (déjà orienté vers la réponse courte).
+- Contrôle serveur : une demande complète sans ces pièces est refusée.
+- Odysseo : inchangé.
+
 ## [Non publié] – 2026-12-06 · Destinataires du rapport (étudiant, parent ou les deux)
 
 **Avant :** le formulaire ne demandait pas qui le remplissait. « Rempli par : parent » était déduit de « Qui gère et finance », et le message du rapport s'adressait au parent (son prénom) tout en partant sur le WhatsApp de l'étudiant.

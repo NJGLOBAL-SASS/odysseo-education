@@ -64,6 +64,10 @@ export type IntakeDraft = {
   consentGiven: boolean;
 
   siteWeb: string; // honeypot
+
+  /** ODY-58 (formulaire en deux voies) : premier écran validé, et domaine libre de la réponse courte. */
+  gateDone: boolean;
+  prospectField: string;
 };
 
 export const emptyDraft: IntakeDraft = {
@@ -117,6 +121,8 @@ export const emptyDraft: IntakeDraft = {
   discoverySource: "",
   consentGiven: false,
   siteWeb: "",
+  gateDone: false,
+  prospectField: "",
 };
 
 export type StepErrors = Partial<Record<keyof IntakeDraft, string>>;

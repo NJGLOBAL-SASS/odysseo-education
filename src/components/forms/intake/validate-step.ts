@@ -26,6 +26,7 @@ import type { IntakeDraft, StepErrors } from "./types";
 import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
 import { PROGRAM_BY_LEVEL, firstInstallment } from "@/lib/pricing/tarifs";
+import { READY_STATES, passportValidForIntake } from "@/lib/strict-intake";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -41,7 +42,10 @@ type Errors =
   | "passportNumber"
   | "passportExpired"
   | "priceAck"
-  | "transcriptsRequired";
+  | "transcriptsRequired"
+  | "transcriptsAlways"
+  | "passportTooShort"
+  | "passportScanRequired";
 export type Messages = Record<Errors, string> & {
   average: (max: number) => string;
   englishScore: (p: { type: string; min: number; max: number; step: number }) => string;
@@ -130,6 +134,8 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
       errors.averageValue = m.average(20);
     }
     if (data.averageUnknown && !data.transcriptsUrl) errors.transcriptsUrl = m.transcriptsRequired;
+    // ODY-58 : relevé de la dernière année exigé pour tous (une moyenne tapée ne suffit plus).
+    if (brand.features.strictIntake && !data.transcriptsUrl) errors.transcriptsUrl = m.transcriptsAlways;
     req(data.originalDiplomas.length > 0, "originalDiplomas");
   }
 
@@ -147,7 +153,13 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
       req(data.passportExpiry.length > 0, "passportExpiry");
       if (data.passportExpiry && !parseIsoDate(data.passportExpiry)) errors.passportExpiry = m.required;
       else if (data.passportExpiry && !isFuturePassportExpiry(data.passportExpiry)) errors.passportExpiry = m.passportExpired;
+      // ODY-58 : encore valide 6 mois après la rentrée visée, et photo du passeport obligatoire.
+      else if (brand.features.strictIntake && data.passportExpiry && data.targetIntake && !passportValidForIntake(data.passportExpiry, data.targetIntake)) {
+        errors.passportExpiry = m.passportTooShort;
+      }
+      if (brand.features.strictIntake && !data.passportScanUrl) errors.passportScanUrl = m.passportScanRequired;
     }
+    if (brand.features.strictIntake && data.passportStatus !== "valid") errors.passportStatus = m.passportRequired;
     req(data.englishCertificate.length > 0, "englishCertificate");
     if (isScoredCertificate(data.englishCertificate)) {
       const rule = ENGLISH_SCORE_RULES[data.englishCertificate];
@@ -174,6 +186,7 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
       req((DISCOVERY_OPTIONS as readonly string[]).includes(data.discoverySource), "discoverySource");
     }
     req((START_READINESS as readonly string[]).includes(data.startReadiness), "startReadiness");
+    if (brand.features.strictIntake && !(READY_STATES as readonly string[]).includes(data.startReadiness)) errors.startReadiness = m.required;
     req((PAYERS as readonly string[]).includes(data.payer), "payer");
     if (!data.priceAcknowledged && firstInstallment(PROGRAM_BY_LEVEL[data.targetLevel]) != null) errors.priceAcknowledged = m.priceAck;
     if (!data.consentGiven) errors.consentGiven = m.consent;

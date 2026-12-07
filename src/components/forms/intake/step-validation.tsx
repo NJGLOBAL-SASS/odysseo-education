@@ -11,6 +11,7 @@ import { liveTexts } from "@/brand/audy/live-texts";
 import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
 import { formatPrix } from "@/brand/price";
 import { PAYERS, START_READINESS } from "@/lib/qualification";
+import { READY_STATES } from "@/lib/strict-intake";
 import { PROGRAM_BY_LEVEL, firstInstallment, isSurDevis, tarifOf } from "@/lib/pricing/tarifs";
 import { DocUpload } from "./doc-upload";
 
@@ -118,7 +119,7 @@ export function StepValidation({
           value={data.startReadiness}
           onChange={(v) => onChange("startReadiness", v)}
           column
-          options={START_READINESS.map((v) => ({ value: v, label: t(`fields.readiness.options.${v}`) }))}
+          options={(brand.features.strictIntake ? READY_STATES : START_READINESS).map((v) => ({ value: v, label: t(`fields.readiness.options.${v}`) }))}
         />
       </Field>
 
@@ -131,6 +132,8 @@ export function StepValidation({
         />
       </Field>
 
+      {/* ODY-58 : pièces déjà exigées aux étapes Parcours (relevé) et Projet (passeport). */}
+      {!brand.features.strictIntake && (
       <Field label={t("fields.uploads.title")} hint={t("fields.uploads.hint")}>
         {!data.averageUnknown && (
           <DocUpload
@@ -147,6 +150,7 @@ export function StepValidation({
           onChange={(url) => onChange("passportScanUrl", url)}
         />
       </Field>
+      )}
 
       {opening != null && total != null && (
         <div className={`mb-3.5 rounded-brand border-[1.5px] bg-fond p-3.5 ${errors.priceAcknowledged ? "border-rouge" : "border-noir"}`}>

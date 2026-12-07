@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap, BarChart3, UserX } from "lucide-react";
+import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap, BarChart3, UserX, Hourglass } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const NAV: { href: string; icon: typeof Users; key: string; count?: keyof Dashbo
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
   { href: "/dashboard/candidatures", icon: Users, key: "candidates", count: "candidates" },
   { href: "/dashboard/offres", icon: GraduationCap, key: "offers" },
+  { href: "/dashboard/prospects", icon: Hourglass, key: "prospects" },
   { href: "/dashboard/abandons", icon: UserX, key: "abandons" },
   { href: "/dashboard/statistiques", icon: BarChart3, key: "stats" },
   { href: "/dashboard/lives", icon: Radio, key: "lives" },
@@ -30,7 +31,11 @@ const PARTNER_PAGES = ["/dashboard/partenaires", "/dashboard/kits"];
 /** Pages du suivi des lives TikTok (ODY-51 §2.5), seulement pour une marque qui suit ses lives. */
 const LIVE_PAGES = ["/dashboard/lives", "/dashboard/sources"];
 const VISIBLE_NAV = NAV.filter(
-  (item) => (brand.features.partners || !PARTNER_PAGES.includes(item.href)) && (brand.features.liveTracking || !LIVE_PAGES.includes(item.href)),
+  (item) =>
+    (brand.features.partners || !PARTNER_PAGES.includes(item.href)) &&
+    (brand.features.liveTracking || !LIVE_PAGES.includes(item.href)) &&
+    // ODY-58 : « réponses courtes », seulement avec le formulaire en deux voies.
+    (brand.features.strictIntake || item.href !== "/dashboard/prospects"),
 );
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
