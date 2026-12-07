@@ -21,6 +21,9 @@ import { brand, brandKey } from "@/brand";
 import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
 import { LiveWelcome } from "./live-welcome";
 import { ConfirmModal } from "./confirm-modal";
+import { GateScreen } from "./gate-screen";
+import { ShortTrack } from "./short-track";
+import { gateAnswered, shortTrackReason } from "@/lib/strict-intake";
 
 const STEP_COUNT = 4;
 
@@ -197,6 +200,11 @@ export function IntakeForm() {
     }
   }, []);
 
+  // ODY-59 : langue du rapport pré-remplie avec la langue du formulaire (modifiable).
+  useEffect(() => {
+    setData((d) => (d.reportLanguage ? d : { ...d, reportLanguage: locale === "en" ? "en" : "fr" }));
+  }, [locale]);
+
   // ODY-51 §2.3 : « Comment avez-vous connu… » pré-rempli selon le dernier lien utilisé (modifiable).
   useEffect(() => {
     if (!brand.features.liveTracking) return;
@@ -260,6 +268,9 @@ export function IntakeForm() {
       passportExpired: t("errors.passportExpired"),
       priceAck: t("errors.priceAck"),
       transcriptsRequired: t("fields.uploads.transcriptsRequired"),
+      transcriptsAlways: t("fields.uploads.transcriptsAlways"),
+      passportTooShort: t("errors.passportTooShort"),
+      passportScanRequired: t("errors.passportScanRequired"),
       average: (max: number) => t("errors.average", { max }),
       englishScore: ({ type, min, max, step }: { type: string; min: number; max: number; step: number }) =>
         t("errors.englishScore", {
@@ -356,6 +367,51 @@ export function IntakeForm() {
       <div className="wrap py-6">
         <DoneScreen result={result} firstName={firstName} email={data.email.trim()} targetLevel={data.targetLevel} />
         <ConfirmModal firstName={firstName} code={result.code} />
+      </div>
+    );
+  }
+
+  // ODY-58 : formulaire en deux voies. Premier écran (passeport, projet), puis dossier complet
+  // ou réponse courte (prospect, sans rapport).
+  if (brand.features.strictIntake && !data.gateDone) {
+    return (
+      <div className="wrap py-4">
+        {brand.features.liveTracking && <LiveWelcome />}
+        <div className="intake-card card mt-2 p-4">
+          <GateScreen
+            data={data}
+            errors={errors}
+            onChange={onChange}
+            onContinue={() => {
+              const e: StepErrors = {};
+              if (!["valid", "inProgress", "none"].includes(data.passportStatus)) e.passportStatus = t("errors.required");
+              if (!["week", "month", "browsing"].includes(data.startReadiness)) e.startReadiness = t("errors.required");
+              setErrors(e);
+              if (Object.keys(e).length > 0 || !gateAnswered(data.passportStatus, data.startReadiness)) return;
+              setData((d) => ({ ...d, gateDone: true }));
+              setStep(0);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const shortReason = brand.features.strictIntake ? shortTrackReason(data.passportStatus, data.startReadiness) : null;
+  if (shortReason) {
+    return (
+      <div className="wrap py-4">
+        <div className="intake-card card mt-2 p-4">
+          <ShortTrack
+            reason={shortReason}
+            data={data}
+            onChange={onChange}
+            draftId={serverDraftId()}
+            onBack={() => setData((d) => ({ ...d, gateDone: false }))}
+            onDone={clearDraft}
+          />
+        </div>
       </div>
     );
   }

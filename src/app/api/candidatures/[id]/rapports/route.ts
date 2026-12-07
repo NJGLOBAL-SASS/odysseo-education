@@ -1,3 +1,4 @@
+import { reportLanguageOf } from "@/lib/report/language";
 import { NextRequest, NextResponse } from "next/server";
 import { effectiveRecipients, filledByLabel, sendsToParent } from "@/lib/report/recipients";
 import { parentReportMessage } from "@/lib/report/templates";
@@ -63,6 +64,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   // 06/12/2026 : le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent reçoit un message 2 court.
   const recipients = effectiveRecipients(c);
   const prenom = firstNameOf(c.fullName);
+  // ODY-59 : langue du rapport (message d'envoi, message au parent, consigne pour Claude).
+  const lang = reportLanguageOf(c);
   const parentNumber = sendsToParent(recipients) && c.guardianWhatsapp ? waNumber(c.guardianWhatsapp, c.country) : null;
   const installment = firstInstallmentFor(program);
   const draftRefs = Array.isArray(report?.offers) ? (report!.offers as { ref: string }[]).map((o) => o.ref) : [];
@@ -81,12 +84,13 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
       ? {
           name: c.guardianName ?? "",
           number: parentNumber,
-          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: prenom, link: "{lien_rapport}" }),
+          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: prenom, link: "{lien_rapport}", lang }),
         }
       : null,
     // PACK-13 §3.6 : informations manquantes et message de question prêt.
     missing: missingInfo(c),
-    missingMessage: sendTemplateText("MSG-INFOS-MANQUANTES", { prenom, liste_infos: joinFr(missingInfo(c)) }),
+    missingMessage: sendTemplateText("MSG-INFOS-MANQUANTES", { prenom, liste_infos: joinFr(missingInfo(c)) }, lang),
+    reportLanguage: lang,
     draftRefs,
     profileText: profileForClaude({
       code: c.code,
@@ -105,6 +109,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
       budget: [optionLabel("bankStatement", c.bankStatement), optionLabel("fundingPlan", c.fundingPlan)].filter(Boolean).join(" · "),
       scholarship: optionLabel("fundingPlan", c.fundingPlan),
       comment: "",
+      language: lang,
     }),
     // Modèles d'envoi (PACK-13 §7) : modèle proposé + textes, lien ajouté à l'envoi.
     suggestedTemplate: pickSendTemplate({ cas: latestSent?.cas, service, update: Boolean(latestSent) }),
@@ -115,11 +120,11 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
           prenom,
           lien_rapport: "{lien_rapport}",
           nb_offres: draftRefs.length || null,
-          rentree: optionLabel("targetIntake", c.targetIntake) || null,
+          rentree: optionLabel("targetIntake", c.targetIntake, lang) || null,
           premier_versement: installment ? formatFcfa(installment) : null,
           premier_versement_equiv: installment ? equivSuffix(installment) : null,
           date_validite: "{date_validite}",
-        }),
+        }, lang),
       ]),
     ),
     documents: c.reportDocuments.map(({ blobUrl, token, ...d }) => ({

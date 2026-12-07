@@ -3,6 +3,7 @@
  * Toutes les transitions du statut unique (AdmissionReport.status) passent par ici et
  * écrivent une ligne d'historique (CandidateEvent).
  */
+import { reportLanguageOf } from "./language";
 import "server-only";
 import { effectiveRecipients, sendsToParent } from "@/lib/report/recipients";
 
@@ -379,7 +380,7 @@ export async function remindersDueToday(now = new Date()) {
       candidate: {
         select: {
           id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, guardianName: true, targetIntake: true,
-          guardianWhatsapp: true, reportRecipients: true, age: true,
+          guardianWhatsapp: true, reportRecipients: true, age: true, reportLanguage: true, locale: true,
           admissionReport: { select: { status: true, publishedAt: true, paymentReceivedAt: true } },
         },
       },
@@ -395,7 +396,9 @@ export async function remindersDueToday(now = new Date()) {
     const parent = c.managedBy !== "self" && sendsToParent(effectiveRecipients(c)) && Boolean(c.guardianWhatsapp);
     const checked = checkSnapshot(doc?.offersSnapshot, now);
     const read = Boolean(doc?.readAt);
+    const lang = reportLanguageOf(c);
     const message = reminderMessage(r.number, {
+      lang,
       read,
       cas: doc?.cas ?? "standard",
       parent,
@@ -406,7 +409,7 @@ export async function remindersDueToday(now = new Date()) {
         prenom: parent && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName),
         lien_rapport: doc?.blobUrl ? reportLink(doc.token) : null,
         nb_offres: doc?.nbOffres ?? null,
-        rentree: optionLabel("targetIntake", c.targetIntake) || null,
+        rentree: optionLabel("targetIntake", c.targetIntake, lang) || null,
         premier_versement: doc?.firstInstallment ? new Intl.NumberFormat("fr-FR").format(doc.firstInstallment).replace(/ | /g, " ") : null,
         premier_versement_equiv: doc?.firstInstallment ? equivSuffix(doc.firstInstallment) : null,
       },

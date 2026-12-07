@@ -4,6 +4,8 @@
  */
 import { brand } from "@/brand";
 import whatsapp from "../../../config/messages_whatsapp.json";
+import whatsappEn from "../../../config/messages_whatsapp.en.json";
+import { claudeLanguageLine, type ReportLang } from "./language";
 import { fillTemplate, type MessageVars } from "./reminders";
 
 export const SEND_TEMPLATES = [
@@ -31,8 +33,8 @@ export function pickSendTemplate(o: { cas?: string | null; service?: string | nu
   return "MSG-BACHELOR";
 }
 
-export function sendTemplateText(key: SendTemplate, vars: MessageVars) {
-  return fillTemplate(whatsapp[key], vars);
+export function sendTemplateText(key: SendTemplate, vars: MessageVars, lang: ReportLang = "fr") {
+  return fillTemplate((lang === "en" ? whatsappEn : whatsapp)[key], vars);
 }
 
 export interface ProfileForClaude {
@@ -52,6 +54,8 @@ export interface ProfileForClaude {
   budget: string;
   scholarship: string;
   comment: string;
+  /** ODY-59 : langue du rapport (consigne pour Claude). */
+  language?: ReportLang;
 }
 
 /** Résumé texte du profil (champs du formulaire, sans données internes), format ODY-15 §5.2. */
@@ -71,6 +75,7 @@ export function profileForClaude(p: ProfileForClaude) {
     `Budget : ${v(p.budget)}`,
     `Bourse : ${v(p.scholarship)}`,
     `Commentaire : ${v(p.comment)}`,
+    claudeLanguageLine(p.language ?? "fr"),
   ].join("\n");
 }
 
@@ -78,8 +83,21 @@ export function profileForClaude(p: ProfileForClaude) {
  * Message 2 (06/12/2026) : copie courte au parent ou tuteur, avec le même rapport.
  * Le rapport et le message 1 restent rédigés pour l'étudiant.
  */
-export function parentReportMessage(o: { parentName?: string | null; studentFirstName: string; link: string | null }) {
-  const salut = o.parentName?.trim() ? `Bonjour ${o.parentName.trim().split(/\s+/)[0]}` : "Bonjour";
+export function parentReportMessage(o: { parentName?: string | null; studentFirstName: string; link: string | null; lang?: ReportLang }) {
+  const parentFirst = o.parentName?.trim() ? o.parentName.trim().split(/\s+/)[0] : "";
+  if (o.lang === "en") {
+    return [
+      `Hello${parentFirst ? ` ${parentFirst}` : ""} 👋`,
+      `Here is the profile analysis report for ${o.studentFirstName}, prepared at your request.`,
+      o.link ? `📄 ${o.link}` : null,
+      "",
+      "The fee and the payment schedule are detailed in the report. We remain available for any question about the procedure and the financing.",
+      `The ${brand.name} team`,
+    ]
+      .filter((l) => l !== null)
+      .join("\n");
+  }
+  const salut = parentFirst ? `Bonjour ${parentFirst}` : "Bonjour";
   return [
     `${salut} 👋`,
     `Voici le rapport d'analyse du profil de ${o.studentFirstName}, réalisé à votre demande.`,

@@ -11,6 +11,8 @@ export type IntakeDraft = {
   filledBy: "" | "student" | "parent";
   managedBy: "" | "self" | "parent" | "guardian";
   reportRecipients: "" | "student" | "parent" | "both";
+  /** ODY-59 : langue du rapport (pré-remplie avec la langue du formulaire). */
+  reportLanguage: "" | "fr" | "en";
   guardianName: string;
   guardianLink: string;
   guardianWhatsapp: string;
@@ -64,6 +66,10 @@ export type IntakeDraft = {
   consentGiven: boolean;
 
   siteWeb: string; // honeypot
+
+  /** ODY-58 (formulaire en deux voies) : premier écran validé, et domaine libre de la réponse courte. */
+  gateDone: boolean;
+  prospectField: string;
 };
 
 export const emptyDraft: IntakeDraft = {
@@ -77,6 +83,7 @@ export const emptyDraft: IntakeDraft = {
   filledBy: "",
   managedBy: "",
   reportRecipients: "both",
+  reportLanguage: "",
   guardianName: "",
   guardianLink: "",
   guardianWhatsapp: "",
@@ -117,6 +124,8 @@ export const emptyDraft: IntakeDraft = {
   discoverySource: "",
   consentGiven: false,
   siteWeb: "",
+  gateDone: false,
+  prospectField: "",
 };
 
 export type StepErrors = Partial<Record<keyof IntakeDraft, string>>;

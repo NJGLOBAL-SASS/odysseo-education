@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Field, TextInput, SelectInput, ChipGroup } from "./fields";
 import { DocUpload } from "./doc-upload";
+import { brand } from "@/brand";
 import type { IntakeDraft, StepErrors } from "./types";
 import {
   degreeRank,
@@ -152,10 +153,11 @@ export function StepParcours({
           />
           <span>{t("fields.degreeAverage.unknown")}</span>
         </label>
-        {data.averageUnknown && (
+        {/* ODY-58 : relevé de la dernière année obligatoire pour tous (formulaire en deux voies). */}
+        {(data.averageUnknown || brand.features.strictIntake) && (
           <DocUpload
             kind="transcripts"
-            label={t("fields.uploads.transcripts")}
+            label={brand.features.strictIntake ? t("fields.uploads.transcriptsLast") : t("fields.uploads.transcripts")}
             value={data.transcriptsUrl}
             onChange={(url) => onChange("transcriptsUrl", url)}
             error={errors.transcriptsUrl}

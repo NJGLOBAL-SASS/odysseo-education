@@ -136,6 +136,11 @@ export interface Brand {
      * (liens d'activation à copier, messages sans mention d'e-mail).
      */
     emails: boolean;
+    /**
+     * ODY-58 : formulaire en deux voies. Passeport valide (numéro, date, photo), relevés et projet
+     * prêt exigés pour le dossier complet ; sinon « réponse courte » (prospect, sans rapport).
+     */
+    strictIntake: boolean;
   };
   /** Rapport PDF : nuances propres au gabarit (en plus de colors.primary / colors.ink). */
   pdf: {
@@ -261,7 +266,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       city: "Zhenjiang",
     },
     currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
-    features: { partners: true, liveTracking: false, emails: true },
+    features: { partners: true, liveTracking: false, emails: true, strictIntake: false },
     pdf: {
       style: "odysseo",
       watermarkText: "Odysseo Education",
@@ -363,7 +368,7 @@ export const BRANDS: Record<BrandId, Brand> = {
     // Euro (décision du fondateur, remplace ODY-50 D7) : parité fixe 1 € = 655,957 FCFA, arrondi à la dizaine.
     currency: { primary: "XAF", secondary: "EUR", rate: 655.957, round: 10 },
     // D12 : pas d'e-mails tant qu'Audy n'a pas d'adresse (repli WhatsApp).
-    features: { partners: false, liveTracking: true, emails: false },
+    features: { partners: false, liveTracking: true, emails: false, strictIntake: true },
     pdf: {
       style: "audy",
       watermarkText: "Audy Consulting",

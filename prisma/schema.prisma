@@ -333,6 +333,8 @@ model Candidate {
   seriousnessScore  Int? // 0 à 100, visible équipe uniquement
   seriousnessBand   String? // A | B | C
   seriousnessDetail Json? // points par critère
+  // ODY-59 : langue du rapport choisie dans le formulaire (fr | en). NULL (anciens dossiers) : langue du formulaire.
+  reportLanguage    String?
 
   referredByPartnerDeclared String? // code tapé librement par le candidat
   discoverySource           String? // TikTok, Facebook, Ami/famille...
@@ -1190,4 +1192,28 @@ model IntakeDraft {
 
   @@index([candidateId, updatedAt], map: "intake_drafts_open_idx")
   @@map("intake_drafts")
+}
+
+/// ODY-58 : « réponse courte » du formulaire (pas de passeport valide, ou « je me renseigne »).
+/// Aucun rapport ni analyse : message préparé, puis relance à la date followUpAt.
+model Prospect {
+  id           String    @id @default(cuid())
+  fullName     String    @map("full_name")
+  whatsapp     String
+  country      String?
+  targetLevel  String?   @map("target_level")
+  field        String?
+  reason       String // noPassport | passportInProgress | browsing
+  locale       String    @default("fr")
+  source       String?
+  status       String    @default("new") // new | contacted | ready | archived
+  followUpAt   DateTime  @map("follow_up_at") @db.Timestamptz
+  contactedAt  DateTime? @map("contacted_at") @db.Timestamptz
+  contactCount Int       @default(0) @map("contact_count")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, followUpAt], map: "prospects_follow_idx")
+  @@index([whatsapp], map: "prospects_whatsapp_idx")
+  @@map("prospects")
 }

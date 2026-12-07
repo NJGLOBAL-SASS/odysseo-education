@@ -1,5 +1,35 @@
 # Changelog
 
+## [Non publié] – 2026-12-07 · ODY-59 · Langue du rapport (français ou anglais)
+
+**Avant :** le rapport, les messages d'envoi et les relances étaient toujours en français, même pour un étudiant anglophone.
+**Maintenant :** le formulaire demande « En quelle langue souhaitez-vous recevoir votre rapport ? » (pré-rempli avec la langue du formulaire).
+
+### Ajouté
+- **Formulaire, dernière étape** : choix Français / Anglais.
+- **Base** : colonne `reportLanguage` · script `prisma/sql/ody59_langue_rapport.sql`, à exécuter sur la base Audy avant la mise en ligne. Anciens dossiers : langue du formulaire (« déduit »).
+- **Consigne pour Claude** : « Langue du rapport : ANGLAIS (EN). Rédiger tout le rapport et le message en anglais. » dans « Copier le profil complet » et « Copier le profil pour Claude ».
+- **Messages en anglais** : modèles d'envoi (`config/messages_whatsapp.en.json`), relances R1 à R3 (`config/messages_relance.en.json`) et message au parent.
+- **Fiche** : ligne « Langue du rapport » ; badge « Rapport en anglais (EN) » dans le bloc Rapport.
+
+## [Non publié] – 2026-12-07 · ODY-58 · Formulaire en deux voies (Audy)
+
+**Avant :** tout le monde pouvait envoyer une demande complète, même sans passeport ou « juste pour se renseigner ». Chaque demande coûtait une analyse et un rapport.
+**Maintenant :** l'analyse et le rapport sont réservés aux dossiers complets et prouvés. Les autres reçoivent une réponse courte et deviennent des prospects à relancer.
+
+### Ajouté
+- **Premier écran « Avant de commencer »** : « Avez-vous un passeport valide ? » et « Où en êtes-vous dans votre projet ? ». Rappel des pièces à préparer.
+- **Réponse courte** (pas de passeport, passeport en cours, « je me renseigne ») : message clair selon le cas, 4 champs (nom, WhatsApp, pays, niveau et domaine facultatifs), aucun rapport. Lien vers la chaîne WhatsApp et les lives.
+- **Page « Prospects à relancer »** (tableau de bord) : message WhatsApp préparé selon la raison, relance à 30 jours (45 sans passeport), bouton « Prêt : envoyer le formulaire », archivage.
+- **Base** : table `prospects` · script `prisma/sql/ody58_deux_voies.sql`, à exécuter sur la base Audy avant la mise en ligne.
+- Règles `src/lib/strict-intake.ts` (+ tests).
+
+### Modifié (Audy seulement, drapeau `strictIntake`)
+- **Passeport** : numéro, date d'expiration et **photo obligatoires** ; passeport encore valide **6 mois après la rentrée visée**.
+- **Relevé de notes de la dernière année obligatoire pour tous**, même avec la moyenne saisie.
+- « Je me renseigne » retiré de la dernière étape (déjà orienté vers la réponse courte).
+- Contrôle serveur : une demande complète sans ces pièces est refusée.
+- Odysseo : inchangé.
 ## [Non publié] – 2026-12-07 · Tableau de bord sur téléphone : fiche candidature à la bonne largeur
 
 **Avant :** sur téléphone, la fiche d'une candidature était environ 1,5 fois plus large que l'écran (561 px pour 375 px) : il fallait zoomer et dézoomer. En cause, les lignes du bloc « Alertes envoyées à l'équipe » (texte sur une seule ligne) qui élargissaient toute la colonne.
