@@ -228,7 +228,7 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title={t("pipeline")} subtitle={t("pipelineHint")}>
           <BarList
             emptyLabel={t("noData")}

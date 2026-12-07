@@ -209,8 +209,9 @@ export default async function CandidateDetailPage({ params }: { params: { locale
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="grid content-start gap-6 md:grid-cols-2 lg:col-span-2">
+      {/* grid-cols-1 = minmax(0, 1fr) : un texte qui ne se coupe pas (ex. alertes) n'élargit plus la page sur téléphone. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6 md:grid-cols-2 lg:col-span-2">
           <Section title={t("sections.you")}>
             <Row label={r("whatsapp")} value={candidate.whatsapp} />
             <Row label={r("email")} value={candidate.email ?? r("notProvided")} />
@@ -391,7 +392,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className="card p-5">
             <h2 className="section-title mb-1">{t("portal.title")}</h2>
             <PortalAccess
