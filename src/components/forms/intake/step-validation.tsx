@@ -123,6 +123,19 @@ export function StepValidation({
         />
       </Field>
 
+      {/* ODY-59 : langue du rapport (consigne transmise pour la rédaction, messages et relances). */}
+      <Field label={t("fields.reportLanguage.label")} hint={t("fields.reportLanguage.hint")} required error={errors.reportLanguage}>
+        <ChipGroup
+          name="reportLanguage"
+          value={data.reportLanguage}
+          onChange={(v) => onChange("reportLanguage", v as IntakeDraft["reportLanguage"])}
+          options={[
+            { value: "fr", label: t("fields.reportLanguage.options.fr") },
+            { value: "en", label: t("fields.reportLanguage.options.en") },
+          ]}
+        />
+      </Field>
+
       <Field label={t("fields.payer.label")} required error={errors.payer}>
         <ChipGroup
           name="payer"

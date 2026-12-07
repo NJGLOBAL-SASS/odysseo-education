@@ -188,6 +188,7 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     req((START_READINESS as readonly string[]).includes(data.startReadiness), "startReadiness");
     if (brand.features.strictIntake && !(READY_STATES as readonly string[]).includes(data.startReadiness)) errors.startReadiness = m.required;
     req((PAYERS as readonly string[]).includes(data.payer), "payer");
+    req(data.reportLanguage === "fr" || data.reportLanguage === "en", "reportLanguage");
     if (!data.priceAcknowledged && firstInstallment(PROGRAM_BY_LEVEL[data.targetLevel]) != null) errors.priceAcknowledged = m.priceAck;
     if (!data.consentGiven) errors.consentGiven = m.consent;
   }

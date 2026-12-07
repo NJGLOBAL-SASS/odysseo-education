@@ -63,6 +63,8 @@ const intakeBaseSchema = z.object({
   filledBy: z.enum(["student", "parent"]).optional().or(z.literal("")),
   managedBy: z.enum(["self", "parent", "guardian"]),
   reportRecipients: z.enum(["student", "parent", "both"]).optional().or(z.literal("")),
+  // ODY-59 : langue du rapport (facultatif : anciens brouillons ; à défaut, langue du formulaire).
+  reportLanguage: z.enum(["fr", "en"]).optional().or(z.literal("")),
   guardianName: z.string().optional(),
   guardianLink: z.string().optional(),
   guardianWhatsapp: z.string().optional(),

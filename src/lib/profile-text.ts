@@ -1,6 +1,7 @@
 import "server-only";
 
 import { RECIPIENTS_LABEL, effectiveRecipients, filledByLabel } from "@/lib/report/recipients";
+import { claudeLanguageLine, reportLanguageOf } from "@/lib/report/language";
 import type { Candidate } from "@prisma/client";
 
 import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
@@ -42,6 +43,7 @@ export function profileText(c: Candidate, now = new Date()): string {
   return [
     `Demande ${c.code} · reçue le ${day(c.createdAt)} · source ${v(source)}`,
     `Score : ${c.seriousnessScore != null ? `${c.seriousnessScore}/100 (${c.seriousnessBand ?? "—"})` : "—"}`,
+    claudeLanguageLine(reportLanguageOf(c)),
     `Rempli par : ${filledByLabel(c)} · Qui gère et finance : ${v(optionLabel("managedBy", c.managedBy))} · Rapport à envoyer à : ${RECIPIENTS_LABEL[effectiveRecipients({ ...c, age })]}`,
     `Nom : ${v(c.fullName)} · Âge : ${v(age)} (né le ${day(c.dateOfBirth, "UTC")}) · Pays / Ville : ${v([c.country, c.city].filter(Boolean).join(" / "))}`,
     `WhatsApp : ${v(c.whatsapp)} · E-mail : ${v(c.email)}`,

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Non publié] – 2026-12-07 · ODY-59 · Langue du rapport (français ou anglais)
+
+**Avant :** le rapport, les messages d'envoi et les relances étaient toujours en français, même pour un étudiant anglophone.
+**Maintenant :** le formulaire demande « En quelle langue souhaitez-vous recevoir votre rapport ? » (pré-rempli avec la langue du formulaire).
+
+### Ajouté
+- **Formulaire, dernière étape** : choix Français / Anglais.
+- **Base** : colonne `reportLanguage` · script `prisma/sql/ody59_langue_rapport.sql`, à exécuter sur la base Audy avant la mise en ligne. Anciens dossiers : langue du formulaire (« déduit »).
+- **Consigne pour Claude** : « Langue du rapport : ANGLAIS (EN). Rédiger tout le rapport et le message en anglais. » dans « Copier le profil complet » et « Copier le profil pour Claude ».
+- **Messages en anglais** : modèles d'envoi (`config/messages_whatsapp.en.json`), relances R1 à R3 (`config/messages_relance.en.json`) et message au parent.
+- **Fiche** : ligne « Langue du rapport » ; badge « Rapport en anglais (EN) » dans le bloc Rapport.
+
 ## [Non publié] – 2026-12-07 · ODY-58 · Formulaire en deux voies (Audy)
 
 **Avant :** tout le monde pouvait envoyer une demande complète, même sans passeport ou « juste pour se renseigner ». Chaque demande coûtait une analyse et un rapport.

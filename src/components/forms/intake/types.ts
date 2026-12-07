@@ -11,6 +11,8 @@ export type IntakeDraft = {
   filledBy: "" | "student" | "parent";
   managedBy: "" | "self" | "parent" | "guardian";
   reportRecipients: "" | "student" | "parent" | "both";
+  /** ODY-59 : langue du rapport (pré-remplie avec la langue du formulaire). */
+  reportLanguage: "" | "fr" | "en";
   guardianName: string;
   guardianLink: string;
   guardianWhatsapp: string;
@@ -81,6 +83,7 @@ export const emptyDraft: IntakeDraft = {
   filledBy: "",
   managedBy: "",
   reportRecipients: "both",
+  reportLanguage: "",
   guardianName: "",
   guardianLink: "",
   guardianWhatsapp: "",

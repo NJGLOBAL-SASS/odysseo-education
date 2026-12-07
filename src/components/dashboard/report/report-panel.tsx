@@ -55,6 +55,8 @@ type Data = {
   missingMessage: string;
   draftRefs: string[];
   profileText: string;
+  /** ODY-59 : langue du rapport (PDF, message, relances). */
+  reportLanguage?: "fr" | "en";
   suggestedTemplate: string;
   templates: Record<string, string>;
   documents: Doc[];
@@ -135,7 +137,12 @@ export function ReportPanel({ candidateId, code, firstName }: { candidateId: str
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ReportBadge badge={badge} />
+        <span className="flex flex-wrap items-center gap-2">
+          <ReportBadge badge={badge} />
+          {data.reportLanguage === "en" && (
+            <span className="inline-flex rounded-full bg-noir px-2.5 py-1 text-xs font-bold text-white">{t("languageEn")}</span>
+          )}
+        </span>
         <button type="button" onClick={copyProfile} className="btn-sm-ghost">
           <ClipboardCopy className="h-4 w-4" /> {t("copyProfile")}
         </button>

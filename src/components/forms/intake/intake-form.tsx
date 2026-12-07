@@ -200,6 +200,11 @@ export function IntakeForm() {
     }
   }, []);
 
+  // ODY-59 : langue du rapport pré-remplie avec la langue du formulaire (modifiable).
+  useEffect(() => {
+    setData((d) => (d.reportLanguage ? d : { ...d, reportLanguage: locale === "en" ? "en" : "fr" }));
+  }, [locale]);
+
   // ODY-51 §2.3 : « Comment avez-vous connu… » pré-rempli selon le dernier lien utilisé (modifiable).
   useEffect(() => {
     if (!brand.features.liveTracking) return;

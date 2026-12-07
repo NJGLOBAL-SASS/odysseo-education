@@ -333,6 +333,8 @@ model Candidate {
   seriousnessScore  Int? // 0 à 100, visible équipe uniquement
   seriousnessBand   String? // A | B | C
   seriousnessDetail Json? // points par critère
+  // ODY-59 : langue du rapport choisie dans le formulaire (fr | en). NULL (anciens dossiers) : langue du formulaire.
+  reportLanguage    String?
 
   referredByPartnerDeclared String? // code tapé librement par le candidat
   discoverySource           String? // TikTok, Facebook, Ami/famille...

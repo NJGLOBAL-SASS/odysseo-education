@@ -185,6 +185,7 @@ export async function POST(req: NextRequest) {
       city: d.city.trim(),
       filledBy: d.filledBy || undefined,
       managedBy: d.managedBy,
+      reportLanguage: d.reportLanguage || d.locale,
       reportRecipients: reportRecipientsFor({
         minor: age !== null && age < 18,
         hasGuardian: Boolean(d.guardianWhatsapp?.trim()),
