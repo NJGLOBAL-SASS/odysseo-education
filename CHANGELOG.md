@@ -1,5 +1,10 @@
 # Changelog
 
+## [Non publié] – 2026-12-07 · Tableau de bord sur téléphone : fiche candidature à la bonne largeur
+
+**Avant :** sur téléphone, la fiche d'une candidature était environ 1,5 fois plus large que l'écran (561 px pour 375 px) : il fallait zoomer et dézoomer. En cause, les lignes du bloc « Alertes envoyées à l'équipe » (texte sur une seule ligne) qui élargissaient toute la colonne.
+**Maintenant :** les colonnes de la fiche ne s'élargissent plus (`grid-cols-1` = `minmax(0, 1fr)`) ; les textes trop longs sont coupés avec « … ». Les 11 autres pages du tableau de bord ont été mesurées à 375 px : aucune ne déborde.
+
 ## [Non publié] – 2026-12-06 · Destinataires du rapport (étudiant, parent ou les deux)
 
 **Avant :** le formulaire ne demandait pas qui le remplissait. « Rempli par : parent » était déduit de « Qui gère et finance », et le message du rapport s'adressait au parent (son prénom) tout en partant sur le WhatsApp de l'étudiant.
