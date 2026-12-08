@@ -14,7 +14,7 @@
   - **Venir en Chine** : Accompagnement sur place (grille 2 à 14 jours en $, simulateur), Immersion 7 jours, Foire de Canton 2027 ;
   - **Visa d'affaires**, règle du fondateur du 08/12/2026, selon la résidence et la nationalité :
     - passeport exempté (49 pays, jusqu'au 31/12/2028) : pas de procédure, on propose l'accompagnement sur place ;
-    - client en Afrique : prix selon le profil, devis sur WhatsApp (la fourchette s'affichera une fois fixée) ;
+    - client en Afrique : de 550 000 à 750 000 F selon le profil, prix exact par devis sur WhatsApp ;
     - diaspora dont le passeport exige un visa : étude du dossier, puis rapport avec le tarif ;
   - **Logistique** : groupage Afrique au m³ avec estimation, Europe et Canada sur devis ;
   - **S'implanter en Asie** : Pack Installation Chine, Pack Société Hong Kong, tableau comparatif ;

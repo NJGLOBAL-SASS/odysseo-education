@@ -98,8 +98,8 @@ export const BUSINESS = {
    * - diaspora hors d'Afrique dont le passeport exige un visa : étude du dossier, puis rapport avec le tarif.
    */
   visa: {
-    /** [FOURCHETTE À CONFIRMER] Afrique, en FCFA. null = « selon votre profil », sans chiffres. */
-    africaRange: null as { min: number; max: number } | null,
+    /** Fourchette Afrique en FCFA (fondateur, 08/12/2026) ; prix exact selon le profil, par devis. */
+    africaRange: { min: 550_000, max: 750_000 } as { min: number; max: number } | null,
     /** Lettre d'invitation seule (Afrique). */
     invitationLetter: { XAF: 150_000, EUR: 150, CAD: 220 } as Tri,
     /** [LISTE À CONFIRMER] pays où les rendez-vous sont pris. null = non affiché. */

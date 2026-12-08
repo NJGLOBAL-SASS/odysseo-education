@@ -116,10 +116,10 @@ test("visa : les trois cas de la règle du fondateur", () => {
   assert.equal(isVisaFree("France", new Date("2029-01-02T00:00:00Z")), false);
   assert.equal(visaCase("France", "France", new Date("2029-01-02T00:00:00Z")), "diaspora");
   assert.equal(BUSINESS.visa.visaFreeCountries.length, 49);
-  // Fourchette Afrique [À CONFIRMER] : rien d'affiché tant qu'elle est vide.
-  assert.equal(visaAfricaRange(), null);
-  const cfg = { ...BUSINESS, visa: { ...BUSINESS.visa, africaRange: { min: 550_000, max: 750_000 } } } as unknown as typeof BUSINESS;
-  assert.equal(visaAfricaRange(cfg), "de 550 000 à 750 000 F");
+  // Fourchette Afrique (fondateur, 08/12/2026) ; sans fourchette, rien d'affiché.
+  assert.equal(visaAfricaRange(), "de 550 000 à 750 000\u00a0F");
+  const cfg = { ...BUSINESS, visa: { ...BUSINESS.visa, africaRange: null } } as unknown as typeof BUSINESS;
+  assert.equal(visaAfricaRange(cfg), null);
 });
 
 test("formulaire : champs conditionnels (§8)", () => {
