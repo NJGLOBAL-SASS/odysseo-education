@@ -79,7 +79,9 @@ export function PortalHero({ locale }: { locale: Locale }) {
               {doorPhotos.business ? <DoorPhoto src={doorPhotos.business.image} /> : <Briefcase className="h-7 w-7 text-rouge sm:h-8 sm:w-8" strokeWidth={1.5} />}
               <span className="mt-4 block font-heading text-xl leading-tight sm:mt-6 sm:text-2xl">{t.doors.business.label}</span>
               <span className="mt-1 block text-[13px] leading-snug text-gris sm:text-[15px]">{t.doors.business.text}</span>
-              <span className="mt-3 inline-flex sm:mt-4 items-center gap-1.5 rounded-full bg-rouge-100 px-3 py-1 text-xs font-bold text-rouge">{t.doors.business.soon}</span>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-rouge sm:mt-4">
+                {t.doors.business.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
             </Link>
         </div>
       </div>

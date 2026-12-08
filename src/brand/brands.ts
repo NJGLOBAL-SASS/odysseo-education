@@ -141,6 +141,8 @@ export interface Brand {
      * prêt exigés pour le dossier complet ; sinon « réponse courte » (prospect, sans rapport).
      */
     strictIntake: boolean;
+    /** Rubrique Business : page /business complète, demandes BIZ-xxx, onglet « Demandes Business ». */
+    business: boolean;
   };
   /** Rapport PDF : nuances propres au gabarit (en plus de colors.primary / colors.ink). */
   pdf: {
@@ -266,7 +268,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       city: "Zhenjiang",
     },
     currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
-    features: { partners: true, liveTracking: false, emails: true, strictIntake: false },
+    features: { partners: true, liveTracking: false, emails: true, strictIntake: false, business: false },
     pdf: {
       style: "odysseo",
       watermarkText: "Odysseo Education",
@@ -368,7 +370,7 @@ export const BRANDS: Record<BrandId, Brand> = {
     // Euro (décision du fondateur, remplace ODY-50 D7) : parité fixe 1 € = 655,957 FCFA, arrondi à la dizaine.
     currency: { primary: "XAF", secondary: "EUR", rate: 655.957, round: 10 },
     // D12 : pas d'e-mails tant qu'Audy n'a pas d'adresse (repli WhatsApp).
-    features: { partners: false, liveTracking: true, emails: false, strictIntake: true },
+    features: { partners: false, liveTracking: true, emails: false, strictIntake: true, business: true },
     pdf: {
       style: "audy",
       watermarkText: "Audy Consulting",

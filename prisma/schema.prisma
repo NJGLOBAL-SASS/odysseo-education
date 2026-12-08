@@ -1217,3 +1217,29 @@ model Prospect {
   @@index([whatsapp], map: "prospects_whatsapp_idx")
   @@map("prospects")
 }
+
+/// Rubrique Business (Audy) : demandes du formulaire /business, numérotées BIZ-001, BIZ-002…
+/// (séquence business_request_seq, distincte des dossiers étudiants AUD-xxx).
+model BusinessRequest {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  fullName     String   @map("full_name")
+  whatsapp     String
+  country      String // pays de résidence
+  nationality  String
+  formula      String // consultation | premium | product_search | on_site | turnkey | visa | unsure
+  needsVisa    String   @map("needs_visa") // yes | no | unsure
+  products     String
+  resaleMarket String   @map("resale_market") // africa | europe | both
+  budgetRange  String   @map("budget_range") // lt2 | 2to5 | 5to10 | gt10 | unknown
+  travelPeriod String   @map("travel_period") // 2027-03 | remote | undecided
+  status       String   @default("new") // voir BIZ_STATUSES (src/lib/business/options.ts)
+  notes        String?
+  source       String? // bio | live | whatsapp | video
+  locale       String   @default("fr")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt], map: "business_requests_status_idx")
+  @@map("business_requests")
+}

@@ -1,5 +1,28 @@
 # Changelog
 
+## [Non publié] – 2026-12-08 · Audy · Rubrique Business (sourcing, voyage d'achat, visa d'affaires)
+
+**Avant :** /business affichait « Bientôt disponible » et un bouton WhatsApp.
+**Maintenant :** une page complète, avec les offres présentées à Kelly le 07/12/2026 et le visa d'affaires du 08/12/2026, et un formulaire qui crée une demande BIZ-xxx dans le tableau de bord.
+
+### Ajouté
+- **Page /business**, mobile d'abord. Elle contient :
+  - l'en-tête et le bloc « Pour qui » ;
+  - 6 formules en cartes, avec un simulateur pour l'accompagnement sur place (2 à 14 jours, « tout compris » ou « frais à votre charge ») ;
+  - le bloc Visa d'affaires (750 000 FCFA ou 1 200 € fixe), avec les frais d'ambassade non compris bien visibles et la mention « nous ne pouvons pas garantir le visa » ;
+  - les 4 étapes, les exemples terrain (prix indicatifs, sans nom de fournisseur), les lives TikTok, les infos pratiques, la FAQ et le formulaire ;
+  - un seul lien vers le parcours Étudiant, en bas de page.
+- **Un seul fichier de réglages** : `src/brand/audy/business.ts`. Il contient les tarifs, les taux et les pays exemptés de visa. Les valeurs [À CONFIRMER] y sont à `null` et ne sont pas affichées.
+- **Formulaire** (10 questions, un écran) : « Je choisis cette formule » pré-sélectionne la formule. L'envoi donne un numéro BIZ-001, BIZ-002… (séquence distincte des AUD-xxx) et un bouton WhatsApp pré-rempli. La provenance est lue dans `?src=bio|live|whatsapp`.
+- **Alerte à l'équipe** « Nouvelle demande Business » : e-mail aux adresses des alertes (Paramètres), notification et Telegram.
+- **Tableau de bord** : onglet « Demandes Business » avec le statut (nouvelle → terminée / perdue), les notes internes et un lien WhatsApp.
+- **Base** : table `business_requests` et séquence `business_request_seq`. Script : `prisma/sql/biz01_demandes_business.sql`, à exécuter sur la base Audy avant la mise en ligne.
+- **Tests** : prix, commission et simulateur, plus les 4 cas de la demande.
+
+### Modifié
+- **Menu** : « Études en Chine » et « Business en Chine ». Sur /business, l'en-tête, le menu mobile et le pied de page ne montrent plus Cursus, Offres, Universités ni la FAQ Études.
+- **Accueil** : la porte Business affiche « Découvrir » au lieu de « Bientôt ». Le mot « bientôt » est retiré des phrases sur le business.
+
 ## [Non publié] – 2026-12-07 · ODY-59 · Langue du rapport (français ou anglais)
 
 **Avant :** le rapport, les messages d'envoi et les relances étaient toujours en français, même pour un étudiant anglophone.

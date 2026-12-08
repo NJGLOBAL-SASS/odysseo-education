@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Menu, MessageCircle, X } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { visibleLinks, type NavLink } from "./track-nav";
 
 /** Menu mobile Audy : panneau crème qui descend sous l'en-tête. */
 export function AudyMobileMenu({
@@ -11,7 +12,7 @@ export function AudyMobileMenu({
   whatsapp,
   labels,
 }: {
-  links: { href: string; label: string }[];
+  links: NavLink[];
   whatsapp: { href: string; label: string };
   labels: { menu: string; close: string };
 }) {
@@ -42,7 +43,7 @@ export function AudyMobileMenu({
         }`}
       >
         <nav className="flex flex-col">
-          {links.map((l) => (
+          {visibleLinks(links, pathname.startsWith("/business")).map((l) => (
             <Link key={l.href} href={l.href} className="font-heading border-b border-bord py-4 text-2xl text-texte">
               {l.label}
             </Link>
