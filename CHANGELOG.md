@@ -1,5 +1,22 @@
 # Changelog
 
+## [Non publié] – 2026-12-08 · Audy · « Sur le terrain » : photos et vidéos des salons
+
+**Avant :** la rubrique Business ne montrait aucune image réelle de l'équipe en Chine.
+**Maintenant :** une galerie « Sur le terrain » montre les salons où l'équipe rencontre les fabricants, avec un bandeau sur l'accueil.
+
+### Ajouté
+- **Page Business, section « Sur le terrain »** (lien /business#terrain), le salon le plus récent en premier :
+  - Shanghai, 2 décembre 2026 : 1 photo ;
+  - salon des pièces automobiles de Guangzhou, août 2026 : 4 photos et 2 vidéos (contrôle des pièces, une journée au salon).
+- **Accueil : bandeau « Business en Chine »** avec 2 photos, une vidéo et un lien vers la rubrique Business.
+- **Porte « Business en Chine » de l'accueil** : la dernière photo de salon remplace la photo de la Foire de Canton.
+- Légende sous la galerie : les marques visibles sont celles d'exposants rencontrés, pas des partenaires.
+
+### Technique
+- Médias dans `public/brand/audy/business/` : photos en JPEG 1600 px sans données de localisation, vidéos verticales 540 × 960 (8 Mo environ), chargées seulement au clic.
+- Un salon = une entrée dans `src/brand/audy/field.ts` (date, ville, titre, textes FR/EN, photos, vidéos).
+
 ## [Non publié] – 2026-12-08 · Audy · Devis PDF « S'installer en Chine » et « Société à Hong Kong »
 
 **Avant :** les packs Chine et Hong Kong affichaient un prix « à partir de », sans détail ; pour en savoir plus, il fallait écrire sur WhatsApp.

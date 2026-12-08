@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Briefcase, ChevronDown, FileSearch, Graduatio
 import { brand } from "@/brand";
 import { audyTexts } from "@/brand/audy/texts";
 import { AUDREY_PHOTOS } from "@/brand/audy/team";
+import { fieldEvents } from "@/brand/audy/field";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/programs";
 import { getFaq } from "@/lib/content/faq";
@@ -32,8 +33,9 @@ export function PortalHero({ locale }: { locale: Locale }) {
   const t = audyTexts(locale);
   const letters = getAdmissionLetters().length;
   const audrey = t.team.audrey;
-  // Une photo par porte (licence libre, créditée) : une porte d'université, la Foire de Canton.
-  const doorPhotos = { etudes: getSitePhoto("audy-service-candidatures"), business: getSitePhoto("audy-business-canton") };
+  // Une photo par porte : une porte d'université (licence libre, créditée) ; pour le Business, la
+  // dernière photo réelle d'un salon (« Sur le terrain »), sinon la Foire de Canton.
+  const doorPhotos = { etudes: getSitePhoto("audy-service-candidatures"), business: fieldEvents()[0]?.photos[0] ? { image: fieldEvents()[0].photos[0].src } : getSitePhoto("audy-business-canton") };
   return (
     <section className="relative overflow-hidden bg-fond">
       <div className="wrap-site grid grid-cols-[1fr_auto] gap-x-4 pb-10 pt-6 [grid-template-areas:'title_title'_'sub_photo'_'cta_cta'_'doors_doors'] sm:gap-x-8 sm:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-x-14 lg:pb-16 lg:pt-14 lg:[grid-template-areas:'title_photo'_'sub_photo'_'cta_photo'_'doors_photo']">

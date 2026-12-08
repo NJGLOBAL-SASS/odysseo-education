@@ -14,6 +14,7 @@ import { OffersClosingSoon } from "@/components/offers/closing-soon";
 import { AdmissionsGrid, BoursesSection, CtaBand, Eyebrow, FaqShort, HowSteps, OnSiteBlock, PortalHero, StatsBand, TeamSection } from "./sections";
 import { HeroSlides, type HeroSlide } from "@/components/marketing/hero-slides";
 import { audyWhatsappLink } from "./wa";
+import { FieldHomeBand } from "./field";
 
 /** Accueil Audy « portail Chine » (ODY-50 §4) : une idée par bloc, mobile d'abord. */
 /**
@@ -26,6 +27,7 @@ export function AudyHome({ locale }: { locale: Locale }) {
       <PortalHero locale={locale} />
       <UniversityLogos />
       <StatsBand locale={locale} />
+      <FieldHomeBand locale={locale === "en" ? "en" : "fr"} />
       <CtaBand locale={locale} />
     </>
   );

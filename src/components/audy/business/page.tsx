@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { travelMonths, type Offer } from "@/lib/business/options";
 import { money, percent, usd } from "@/lib/business/pricing";
 import { Eyebrow } from "@/components/audy/sections";
+import { FieldSection } from "@/components/audy/field";
 import { audyWhatsappLink } from "@/components/audy/wa";
 import { ChooseButton } from "./choose";
 import { CurrencyProvider, CurrencySwitch, Money, MoneyText } from "./currency";
@@ -178,6 +179,9 @@ export function AudyBusinessPage({ locale = "fr" }: { locale?: QuoteLocale }) {
           </div>
         </div>
       </section>
+
+      {/* 2 bis. Sur le terrain : photos et vidéos réelles des salons */}
+      <FieldSection locale={locale} />
 
       {/* 3. Sourcing */}
       <Group id="sourcing" tone="carte">
