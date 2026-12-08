@@ -1,6 +1,6 @@
 import { reportLanguageOf } from "@/lib/report/language";
 import { NextRequest, NextResponse } from "next/server";
-import { effectiveRecipients, filledByLabel, sendsToParent } from "@/lib/report/recipients";
+import { effectiveRecipients, filledByLabel, mainContact, sendsToParent } from "@/lib/report/recipients";
 import { parentReportMessage } from "@/lib/report/templates";
 import { head } from "@vercel/blob";
 import { z } from "zod";
@@ -63,10 +63,13 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const latestSent = c.reportDocuments.find((d) => d.sentAt && !d.archivedAt);
   // 06/12/2026 : le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent reçoit un message 2 court.
   const recipients = effectiveRecipients(c);
-  const prenom = firstNameOf(c.fullName);
+  // 08/12/2026 : rapport et relances au même numéro ; le parent seulement s'il a rempli le formulaire.
+  const main = mainContact(c);
+  const prenom = main === "parent" && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName);
   // ODY-59 : langue du rapport (message d'envoi, message au parent, consigne pour Claude).
   const lang = reportLanguageOf(c);
-  const parentNumber = sendsToParent(recipients) && c.guardianWhatsapp ? waNumber(c.guardianWhatsapp, c.country) : null;
+  // Copie courte au parent : seulement quand le rapport part à l'étudiant (sinon le parent l'a déjà).
+  const parentNumber = main === "student" && sendsToParent(recipients) && c.guardianWhatsapp ? waNumber(c.guardianWhatsapp, c.country) : null;
   const installment = firstInstallmentFor(program);
   const draftRefs = Array.isArray(report?.offers) ? (report!.offers as { ref: string }[]).map((o) => o.ref) : [];
   const service = program === "langue-chinoise" ? "langue" : program;
@@ -78,13 +81,15 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     stopNote: report?.stopNote ?? null,
     ouiAt: report?.ouiAt ?? null,
     ouiByName: report?.ouiByName ?? null,
-    whatsappNumber: waNumber(c.whatsapp, c.country),
+    whatsappNumber: main === "parent" ? waNumber(c.guardianWhatsapp, c.country) : waNumber(c.whatsapp, c.country),
+    mainContact: main,
+    mainContactName: main === "parent" ? c.guardianName ?? "" : c.fullName,
     recipients,
     parent: parentNumber
       ? {
           name: c.guardianName ?? "",
           number: parentNumber,
-          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: prenom, link: "{lien_rapport}", lang }),
+          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: firstNameOf(c.fullName), link: "{lien_rapport}", lang }),
         }
       : null,
     // PACK-13 §3.6 : informations manquantes et message de question prêt.

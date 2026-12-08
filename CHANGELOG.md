@@ -1,5 +1,18 @@
 # Changelog
 
+## [Non publié] – 2026-12-08 · Relances, suppression d'un profil, étapes du suivi, téléphone
+
+### Corrigé
+- **Relances envoyées au mauvais numéro** : une règle du 06/12 envoyait les relances au parent qui finance, alors que le rapport était parti à l'étudiant. Désormais le rapport et toutes ses relances partent au même numéro : le parent s'il a rempli le formulaire, sinon l'étudiant. Les dossiers antérieurs (sans « rempli par ») restent sur le numéro de l'étudiant. Quand le rapport part à l'étudiant, la copie courte au parent reste proposée. La fiche affiche « Rapport et relances envoyés à ».
+- **Téléphone, zoom forcé** : sur petit écran, tous les champs passent à 16 px (l'iPhone ne zoome plus quand on tape), et la page ne peut plus être plus large que l'écran.
+
+### Ajouté
+- **Supprimer un profil** depuis la fiche dossier (administrateurs) : il faut retaper le code du dossier. Supprime la fiche et tout ce qui en dépend, fichiers privés compris. Refusé si un paiement a été confirmé (on clôture alors le dossier).
+- **Nouvelles étapes du suivi** : Dossier complet (avant le dépôt), Entretien avec l'université (facultatif), JW202 reçu (après l'admission), Visa obtenu (avant le départ).
+
+### Modifié
+- Libellés plus clairs : « Rapport vérifié par l'équipe » (avant l'envoi), « Rapport accepté, offres choisies » (le OUI de l'étudiant), « Dossier ouvert (1er versement reçu) ».
+
 ## [Non publié] – 2026-12-08 · Audy · « Sur le terrain » : photos et vidéos des salons
 
 **Avant :** la rubrique Business ne montrait aucune image réelle de l'équipe en Chine.

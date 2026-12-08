@@ -5,6 +5,10 @@
  * - Le parent ou tuteur reçoit en plus un message court (message 2) quand il est destinataire.
  * - Mineur : toujours les deux. Sans parent ou tuteur renseigné : l'étudiant seul.
  * - Les relances de paiement vont à la personne qui finance ; celles de documents à l'étudiant.
+ *
+ * Règle du fondateur du 08/12/2026 (remplace la précédente pour le rapport et ses relances) :
+ * le rapport et TOUTES ses relances partent au même numéro, celui de la personne qui a rempli
+ * le formulaire (`mainContact`) : le parent s'il l'a rempli, sinon l'étudiant.
  */
 export const REPORT_RECIPIENTS = ["student", "parent", "both"] as const;
 export type ReportRecipients = (typeof REPORT_RECIPIENTS)[number];
@@ -32,6 +36,16 @@ export function effectiveRecipients(c: CandidateLike): ReportRecipients {
   // Anciens dossiers : financé par un parent ou tuteur → les deux ; sinon l'étudiant.
   return c.managedBy === "self" ? "student" : "both";
 }
+
+/** Numéro qui reçoit le rapport et ses relances : le parent s'il a rempli le formulaire, sinon l'étudiant. */
+export function mainContact(c: { filledBy?: string | null; guardianWhatsapp?: string | null }): "student" | "parent" {
+  return c.filledBy === "parent" && Boolean(c.guardianWhatsapp?.trim()) ? "parent" : "student";
+}
+
+export const MAIN_CONTACT_LABEL = {
+  student: "l'étudiant",
+  parent: "le parent ou tuteur (il a rempli le formulaire)",
+} as const;
 
 export const sendsToStudent = (r: ReportRecipients) => r !== "parent";
 export const sendsToParent = (r: ReportRecipients) => r !== "student";

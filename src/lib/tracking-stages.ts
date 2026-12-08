@@ -7,6 +7,8 @@
  * Frise, dans l'ordre. PACK-12 : nouveau (= recu) → rapport_pret → rapport_valide →
  * rapport_envoye → accord → ouvert (1er versement) → suite. « analyse » reste pour les
  * dossiers antérieurs et la saisie manuelle.
+ * 08/12/2026 (fondateur) : ajout de « complet » (dossier prêt à déposer), « entretien » (si une
+ * université le demande, sinon on passe directement à « admis »), « jw202 » et « visa_obtenu ».
  */
 export const STAGES = [
   "recu",
@@ -17,9 +19,13 @@ export const STAGES = [
   "accord",
   "ouvert",
   "documents",
+  "complet",
   "depose",
+  "entretien",
   "admis",
+  "jw202",
   "visa",
+  "visa_obtenu",
   "depart",
   "arrive",
 ] as const;

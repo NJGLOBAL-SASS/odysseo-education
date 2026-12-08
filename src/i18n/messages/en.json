@@ -520,62 +520,7 @@
     "reference": "Reference: {digest}"
   },
   "suivi": {
-    "stages": {
-      "rapport_expire": {"label": "Report expired", "next": "Ask your advisor for a new report"},
-      "perdu": {"label": "File not pursued", "next": "Contact your advisor if you change your mind"},
-      "accord": {"label": "Offer chosen", "next": "Make the first payment to open your file"},
-      "rapport_valide": {"label": "Report approved", "next": "Your report is being sent to you on WhatsApp"},
-      "rapport_pret": {"label": "Report in preparation", "next": "Your advisor is reviewing your eligibility report"},
-      "recu": {
-        "label": "Application received",
-        "next": "An advisor contacts you on WhatsApp within 24 hours"
-      },
-      "analyse": {
-        "label": "Profile analysis",
-        "next": "We are preparing your selection of universities"
-      },
-      "rapport_envoye": {
-        "label": "Eligibility report sent",
-        "next": "Read your report and reply to your advisor on WhatsApp"
-      },
-      "valide_attente_paiement": {
-        "label": "Application confirmed",
-        "next": "Your advisor sends you the payment instructions on WhatsApp"
-      },
-      "ouvert": {
-        "label": "File opened",
-        "next": "Send the documents requested by your advisor"
-      },
-      "documents": {
-        "label": "Documents in preparation",
-        "next": "Translations, CV and study plan in progress"
-      },
-      "depose": {
-        "label": "Applications submitted",
-        "next": "The universities are reviewing your file (several weeks)"
-      },
-      "admis": {
-        "label": "Admission received",
-        "next": "Receiving the Admission Notice and the JW202"
-      },
-      "visa": {
-        "label": "Visa in preparation",
-        "next": "Appointment at the embassy"
-      },
-      "depart": {
-        "label": "Ready to leave",
-        "next": "Send your flight details for the airport welcome"
-      },
-      "arrive": { "label": "Arrived in China 🎉", "next": "" },
-      "en_attente_etudiant": {
-        "label": "Waiting for you",
-        "next": "We are waiting for a document from you"
-      },
-      "clos": {
-        "label": "File closed",
-        "next": "File closed, contact your advisor"
-      }
-    }
+    "stages": {"recu": {"label": "Application received", "next": "An advisor contacts you on WhatsApp within 24 hours"}, "analyse": {"label": "Profile analysis", "next": "We are preparing your selection of universities"}, "rapport_pret": {"label": "Report in preparation", "next": "Your advisor is reviewing your eligibility report"}, "rapport_valide": {"label": "Report checked by the team", "next": "Your report is being sent to you on WhatsApp"}, "rapport_envoye": {"label": "Eligibility report sent", "next": "Read your report and reply to your advisor on WhatsApp"}, "accord": {"label": "Report accepted, offers chosen", "next": "Make the first payment to open your file"}, "valide_attente_paiement": {"label": "Application confirmed", "next": "Your advisor sends you the payment instructions on WhatsApp"}, "ouvert": {"label": "File opened (first payment received)", "next": "Send the documents requested by your advisor"}, "documents": {"label": "Documents in preparation", "next": "Translations, CV and study plan in progress"}, "complet": {"label": "File complete", "next": "Your file is ready: we are submitting your applications"}, "depose": {"label": "Applications submitted", "next": "The universities are reviewing your file (several weeks)"}, "entretien": {"label": "University interview", "next": "Prepare the interview with your advisor"}, "admis": {"label": "Admission received", "next": "Waiting for the JW202 from the university"}, "jw202": {"label": "JW202 received", "next": "Preparing your visa application"}, "visa": {"label": "Visa in preparation", "next": "Appointment at the embassy"}, "visa_obtenu": {"label": "Visa obtained", "next": "Book your flight and send us your itinerary"}, "depart": {"label": "Ready to leave", "next": "Send your flight details for the airport welcome"}, "arrive": {"label": "Arrived in China 🎉", "next": ""}, "en_attente_etudiant": {"label": "Waiting for you", "next": "We are waiting for a document from you"}, "clos": {"label": "File closed", "next": "File closed, contact your advisor"}, "perdu": {"label": "File not pursued", "next": "Contact your advisor if you change your mind"}, "rapport_expire": {"label": "Report expired", "next": "Ask your advisor for a new report"}}
   },
   "countryPicker": {
     "search": "Search for a country…",
@@ -1634,7 +1579,7 @@
         "managedBy": "Who manages and funds the project",
         "guardian": "Parent / guardian",
         "guardianLink": "Relationship",
-        "guardianWhatsapp": "Parent / guardian WhatsApp", "filledBy": "Form filled in by", "reportRecipients": "Report recipients", "reportLanguage": "Report language",
+        "guardianWhatsapp": "Parent / guardian WhatsApp", "filledBy": "Form filled in by", "reportRecipients": "Report and reminders sent to", "reportLanguage": "Report language",
         "situation": "Current situation",
         "degree": "Highest degree",
         "degreeYear": "Year obtained",

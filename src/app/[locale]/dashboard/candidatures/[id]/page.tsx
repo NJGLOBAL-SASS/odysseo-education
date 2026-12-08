@@ -1,5 +1,5 @@
 import { PROGRAM_BY_LEVEL } from "@/lib/pricing/tarifs";
-import { RECIPIENTS_LABEL, effectiveRecipients, filledByLabel } from "@/lib/report/recipients";
+import { MAIN_CONTACT_LABEL, filledByLabel, mainContact } from "@/lib/report/recipients";
 import { REPORT_LANG_LABEL, reportLanguageOf } from "@/lib/report/language";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -31,6 +31,7 @@ import { markRead } from "@/lib/candidate-reads";
 import { profileText } from "@/lib/profile-text";
 import { AdmissionPanel } from "@/components/dashboard/admission-panel";
 import { PaymentsPanel } from "@/components/dashboard/payments-panel";
+import { DeleteCandidate } from "@/components/dashboard/delete-candidate";
 import { ReportPanel } from "@/components/dashboard/report/report-panel";
 import { listOffers } from "@/lib/matching/catalogue";
 import { portalUrl } from "@/lib/portal/host";
@@ -222,7 +223,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("city")} value={candidate.city} />
             <Row label={r("filledBy")} value={filledByLabel(candidate)} />
             <Row label={r("managedBy")} value={optionLabel("managedBy", candidate.managedBy, L)} />
-            <Row label={r("reportRecipients")} value={RECIPIENTS_LABEL[effectiveRecipients(candidate)]} />
+            <Row label={r("reportRecipients")} value={MAIN_CONTACT_LABEL[mainContact(candidate)]} />
             <Row label={r("reportLanguage")} value={REPORT_LANG_LABEL[reportLanguageOf(candidate)] + (candidate.reportLanguage ? "" : " (déduit)")} />
             <Row label={r("guardian")} value={candidate.guardianName} />
             <Row label={r("guardianLink")} value={optionLabel("guardianLink", candidate.guardianLink, L)} />
@@ -392,6 +393,8 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             candidateId={candidate.id}
             currentUser={{ id: session?.user?.id ?? "", role: session?.user?.role ?? "STAFF" }}
           />
+
+          {session?.user?.role === "ADMIN" && <DeleteCandidate candidateId={candidate.id} code={candidate.code} />}
         </div>
 
         <div className="min-w-0 space-y-6">

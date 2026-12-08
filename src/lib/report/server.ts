@@ -5,7 +5,7 @@
  */
 import { reportLanguageOf } from "./language";
 import "server-only";
-import { effectiveRecipients, sendsToParent } from "@/lib/report/recipients";
+import { mainContact } from "@/lib/report/recipients";
 
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
@@ -379,7 +379,7 @@ export async function remindersDueToday(now = new Date()) {
     include: {
       candidate: {
         select: {
-          id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, guardianName: true, targetIntake: true,
+          id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, filledBy: true, guardianName: true, targetIntake: true,
           guardianWhatsapp: true, reportRecipients: true, age: true, reportLanguage: true, locale: true,
           admissionReport: { select: { status: true, publishedAt: true, paymentReceivedAt: true } },
         },
@@ -392,8 +392,8 @@ export async function remindersDueToday(now = new Date()) {
   return due.map((r) => {
     const doc = r.documentId ? byId.get(r.documentId) : undefined;
     const c = r.candidate;
-    // 06/12/2026 : les relances (OUI, 1er versement) vont à la personne qui finance, si elle est destinataire du rapport.
-    const parent = c.managedBy !== "self" && sendsToParent(effectiveRecipients(c)) && Boolean(c.guardianWhatsapp);
+    // 08/12/2026 : les relances partent au numéro qui a reçu le rapport (parent seulement s'il a rempli le formulaire).
+    const parent = mainContact(c) === "parent";
     const checked = checkSnapshot(doc?.offersSnapshot, now);
     const read = Boolean(doc?.readAt);
     const lang = reportLanguageOf(c);

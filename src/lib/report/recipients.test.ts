@@ -42,3 +42,11 @@ test("message 2 : adressé au parent, parle de l'étudiant à la 3e personne", (
   assert.match(txt, /profil de Esther/);
   assert.match(txt, /https:\/\/x\.test\/r\/abc/);
 });
+
+test("08/12/2026 : rapport et relances au numéro de la personne qui a rempli le formulaire", async () => {
+  const { mainContact } = await import("./recipients");
+  assert.equal(mainContact({ filledBy: "parent", guardianWhatsapp: "+237600000000" }), "parent");
+  assert.equal(mainContact({ filledBy: "student", guardianWhatsapp: "+237600000000" }), "student", "l'étudiant a rempli : le parent qui finance ne reçoit pas les relances");
+  assert.equal(mainContact({ filledBy: null, guardianWhatsapp: "+237600000000" }), "student", "dossiers antérieurs : le rapport est parti à l'étudiant");
+  assert.equal(mainContact({ filledBy: "parent", guardianWhatsapp: "" }), "student", "sans numéro du parent");
+});

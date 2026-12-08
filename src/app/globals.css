@@ -12,6 +12,25 @@ body {
   @apply bg-fond text-texte font-sans antialiased;
 }
 
+/*
+ * Téléphone (fondateur, 08/12/2026 : « il faut zoomer ou dézoomer ») :
+ * - iPhone zoome tout seul sur un champ dont le texte fait moins de 16 px : tous les champs
+ *   passent à 16 px sur petit écran, la page ne bouge plus quand on tape ;
+ * - un élément trop large ne doit plus élargir la page (dézoom) : la page est coupée à la largeur
+ *   de l'écran ; les tableaux larges défilent dans leur propre bloc (overflow-x-auto).
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+html,
+body {
+  overflow-x: clip;
+}
+
 @layer components {
   .wrap {
     @apply mx-auto w-full max-w-wrap px-4;

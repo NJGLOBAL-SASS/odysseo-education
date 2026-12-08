@@ -7,6 +7,7 @@ import { syncCandidatePoints } from "@/lib/points";
 import { ALL_STAGES, PUBLIC_NOTE_MAX, appendStage, normalizeHistory } from "@/lib/tracking-stages";
 import { notifyPortalAccounts } from "@/lib/notifications";
 import { en, fr } from "@/i18n/branded-messages";
+import { deleteBlobs } from "@/lib/documents-server";
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   const session = await auth();
@@ -85,4 +86,49 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 
   return NextResponse.json({ candidate });
+}
+
+/**
+ * Suppression définitive d'un profil (fondateur, 08/12/2026) depuis la fiche dossier.
+ * Administrateur seulement, après avoir retapé le code du dossier. Refusée si un paiement a été
+ * confirmé (client réel : on clôture plutôt le dossier). Tout ce qui dépend du dossier est supprimé
+ * (rapports, relances, messages, documents, paiements en attente) ainsi que les fichiers privés.
+ */
+const deleteSchema = z.object({ confirmCode: z.string().trim().min(1) });
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
+  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const body = deleteSchema.safeParse(await req.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+
+  const c = await prisma.candidate.findUnique({
+    where: { id: params.id },
+    select: {
+      id: true,
+      code: true,
+      transcriptsUrl: true,
+      passportScanUrl: true,
+      documentFolders: { select: { files: { select: { blobUrl: true } } } },
+      reportDocuments: { select: { blobUrl: true } },
+      payments: { select: { status: true, proofBlobUrl: true } },
+    },
+  });
+  if (!c) return NextResponse.json({ error: "notFound" }, { status: 404 });
+  if (body.data.confirmCode.toUpperCase() !== c.code.toUpperCase()) return NextResponse.json({ error: "codeMismatch" }, { status: 400 });
+  if (c.payments.some((p) => p.status === "confirme")) return NextResponse.json({ error: "hasPayments" }, { status: 409 });
+
+  const urls = [
+    c.transcriptsUrl,
+    c.passportScanUrl,
+    ...c.documentFolders.flatMap((f) => f.files.map((x) => x.blobUrl)),
+    ...c.reportDocuments.map((d) => d.blobUrl),
+    ...c.payments.map((p) => p.proofBlobUrl),
+  ].filter((u): u is string => Boolean(u) && /^https:\/\//.test(u as string));
+
+  await prisma.candidate.delete({ where: { id: c.id } });
+  await deleteBlobs(urls);
+  console.info(`[candidatures] dossier ${c.code} supprimé par ${session.user.email ?? session.user.id} (${urls.length} fichiers)`);
+  return NextResponse.json({ ok: true, code: c.code, files: urls.length });
 }
