@@ -450,7 +450,7 @@
       "teamSpace": "Espace équipe",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
-      "newItems": "{count} nouveau(x)", "stats": "Statistiques", "abandons": "Abandons", "prospects": "Prospects"
+      "newItems": "{count} nouveau(x)", "stats": "Statistiques", "abandons": "Abandons", "prospects": "Prospects", "business": "Demandes Business"
     },
     "shell": {
       "admin": "Administrateur",

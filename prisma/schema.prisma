@@ -1217,3 +1217,35 @@ model Prospect {
   @@index([whatsapp], map: "prospects_whatsapp_idx")
   @@map("prospects")
 }
+
+/// Rubrique Business (Audy) : demandes du formulaire /business, numérotées BIZ-001, BIZ-002…
+/// (séquence business_request_seq, distincte des dossiers étudiants AUD-xxx). Valeurs : src/lib/business/options.ts.
+model BusinessRequest {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  fullName     String   @map("full_name")
+  whatsapp     String
+  email        String?
+  country      String // pays de résidence (nom FR)
+  currency     String // XAF | EUR | CAD (devise affichée au client)
+  profile      String // trader_africa | diaspora_invest | diaspora_sell | explorer | ecommerce | other
+  offer        String // consultation | product_search | … | unsure
+  products     String
+  budgetRange  String   @map("budget_range") // below_min | b1 | b2 | b3 | b4 | unknown (dans la devise)
+  destination  String? // africa | europe | canada | other
+  needsVisa    String?  @map("needs_visa") // yes | no | unsure
+  nationality  String?
+  visaCase     String?  @map("visa_case") // exempt | africa | diaspora
+  travelPeriod String?  @map("travel_period") // 2027-03 | undecided
+  chinaCity    String?  @map("china_city")
+  ecomLevel    String?  @map("ecom_level")
+  status       String   @default("new")
+  notes        String?
+  source       String?
+  locale       String   @default("fr")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt], map: "business_requests_status_idx")
+  @@map("business_requests")
+}

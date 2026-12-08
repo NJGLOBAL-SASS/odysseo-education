@@ -6,17 +6,17 @@
  */
 export const AUDY_TEXTS = {
   fr: {
-    nav: { etudes: "Études", cursus: "Cursus", offres: "Offres", business: "Business", contact: "Nous écrire", menu: "Menu", close: "Fermer" },
+    nav: { etudes: "Études en Chine", cursus: "Cursus", offres: "Offres", business: "Business en Chine", contact: "Nous écrire", menu: "Menu", close: "Fermer" },
     hero: {
       eyebrow: "Audy Consulting · Chine",
       title: "Votre projet en Chine, guidé de A à Z",
       subtitle:
-        "3 ans d'expérience en Chine : nous vous ouvrons les portes des universités chinoises, et bientôt celles du business.",
+        "3 ans d'expérience en Chine : nous vous ouvrons les portes des universités chinoises, et celles du business.",
       photoCredit: "Université de Xiamen",
     },
     doors: {
       etudes: { label: "Études en Chine", text: "Admission, bourses, visa et accueil à l'arrivée.", cta: "Découvrir" },
-      business: { label: "Business en Chine", text: "Sourcing, visites d'usines, accompagnement sur place.", cta: "Bientôt", soon: "Bientôt" },
+      business: { label: "Business en Chine", text: "Sourcing, visites d'usines, accompagnement sur place.", cta: "Découvrir" },
     },
     apply: {
       eyebrow: "Analyse gratuite",
@@ -56,17 +56,6 @@ export const AUDY_TEXTS = {
       offers: "Voir les offres",
       points: ["Analyse gratuite, sans engagement", "Réponse sur WhatsApp sous 24 h", "Paiement par étapes"],
       audreyCaption: "Audrey sur son campus, en Chine. Photo réelle.",
-    },
-    business: {
-      eyebrow: "Business en Chine",
-      title: "Bientôt disponible",
-      text: "Nous préparons un accompagnement pour vos projets d'affaires en Chine. Écrivez-nous dès maintenant pour en parler.",
-      services: [
-        { title: "Sourcing de fournisseurs", text: "Recherche et vérification de fabricants fiables, échantillons, négociation." },
-        { title: "Visites d'usines et de salons", text: "Organisation de vos visites, dont la Foire de Canton, avec interprète." },
-        { title: "Accompagnement sur place", text: "Accueil, transport, interprétariat et suivi de vos commandes." },
-      ],
-      whatsapp: "En parler sur WhatsApp",
     },
     footer: {
       about: "Accompagnement en Chine : études et business. Basés en Chine, nous suivons chaque dossier de A à Z.",
@@ -177,7 +166,7 @@ export const AUDY_TEXTS = {
     about: {
       eyebrow: "À propos",
       title: "Audy Consulting, une équipe basée en Chine",
-      text: "Nous accompagnons les étudiants francophones qui veulent étudier en Chine avec une bourse, et bientôt les entrepreneurs qui veulent y faire des affaires.",
+      text: "Nous accompagnons les étudiants francophones qui veulent étudier en Chine avec une bourse, et les entrepreneurs qui veulent y faire des affaires.",
       points: [
         { title: "Basés à Zhenjiang, en Chine", text: "3 ans d'expérience en Chine. Nous connaissons les universités, les démarches et la vie sur place." },
         { title: "Un accompagnement personnel", text: "De l'analyse gratuite de votre profil jusqu'à l'accueil à l'aéroport et votre chambre équipée." },
@@ -229,16 +218,16 @@ export const AUDY_TEXTS = {
     },
   },
   en: {
-    nav: { etudes: "Studies", cursus: "Programs", offres: "Offers", business: "Business", contact: "Contact us", menu: "Menu", close: "Close" },
+    nav: { etudes: "Study in China", cursus: "Programs", offres: "Offers", business: "Business in China", contact: "Contact us", menu: "Menu", close: "Close" },
     hero: {
       eyebrow: "Audy Consulting · China",
       title: "Your project in China, guided from A to Z",
-      subtitle: "3 years of experience in China: we open the doors of Chinese universities for you, and soon those of business.",
+      subtitle: "3 years of experience in China: we open the doors of Chinese universities for you, and those of business.",
       photoCredit: "Xiamen University",
     },
     doors: {
       etudes: { label: "Study in China", text: "Admission, scholarships, visa and arrival support.", cta: "Discover" },
-      business: { label: "Business in China", text: "Sourcing, factory visits, on-site support.", cta: "Coming soon", soon: "Coming soon" },
+      business: { label: "Business in China", text: "Sourcing, factory visits, on-site support.", cta: "Discover" },
     },
     apply: {
       eyebrow: "Free assessment",
@@ -278,17 +267,6 @@ export const AUDY_TEXTS = {
       offers: "See the offers",
       points: ["Free, no commitment", "Reply on WhatsApp within 24 hours", "Payment in stages"],
       audreyCaption: "Audrey on her campus in China. Real photo.",
-    },
-    business: {
-      eyebrow: "Business in China",
-      title: "Coming soon",
-      text: "We are preparing support for your business projects in China. Write to us now to discuss it.",
-      services: [
-        { title: "Supplier sourcing", text: "Finding and checking reliable manufacturers, samples, negotiation." },
-        { title: "Factory and trade fair visits", text: "Organising your visits, including the Canton Fair, with an interpreter." },
-        { title: "On-site support", text: "Pick-up, transport, interpreting and order follow-up." },
-      ],
-      whatsapp: "Discuss on WhatsApp",
     },
     footer: {
       about: "Support in China: studies and business. Based in China, we follow every file from A to Z.",
@@ -398,7 +376,7 @@ export const AUDY_TEXTS = {
     about: {
       eyebrow: "About",
       title: "Audy Consulting, a team based in China",
-      text: "We support French-speaking students who want to study in China with a scholarship, and soon entrepreneurs who want to do business there.",
+      text: "We support French-speaking students who want to study in China with a scholarship, and entrepreneurs who want to do business there.",
       points: [
         { title: "Based in Zhenjiang, China", text: "3 years of experience in China. We know the universities, the procedures and life on site." },
         { title: "Personal support", text: "From the free assessment of your profile to the airport pick-up and your furnished room." },

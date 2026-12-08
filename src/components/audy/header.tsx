@@ -8,15 +8,16 @@ import { LocaleSwitcherLight } from "./locale-switcher-light";
 import { AudyHeaderCta } from "./header-cta";
 import { AudyMobileMenu } from "./mobile-menu";
 import { audyWhatsappLink } from "./wa";
+import { AudyNavLinks, type NavLink } from "./track-nav";
 
 /** En-tête Audy : fond crème, filet or, logo bordeaux, menu court (ODY-50 §4). */
 export async function AudyHeader() {
   const locale = await getLocale();
   const t = audyTexts(locale);
-  const links = [
+  const links: NavLink[] = [
     { href: "/etudes", label: t.nav.etudes },
-    { href: "/cursus", label: t.nav.cursus },
-    { href: "/offres", label: t.nav.offres },
+    { href: "/cursus", label: t.nav.cursus, studentOnly: true },
+    { href: "/offres", label: t.nav.offres, studentOnly: true },
     { href: "/business", label: t.nav.business },
     { href: "/a-propos", label: t.navExtra.about },
   ];
@@ -31,11 +32,7 @@ export async function AudyHeader() {
           <Image src={brand.logo.full} alt={brand.name} width={860} height={160} priority className="h-8 w-auto sm:h-9" />
         </Link>
         <nav className="hidden items-center gap-6 text-[15px] lg:gap-7 font-semibold text-texte md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="audy-underline hover:text-rouge">
-              {l.label}
-            </Link>
-          ))}
+          <AudyNavLinks links={links} />
         </nav>
         <div className="flex items-center gap-3">
           <LocaleSwitcherLight />

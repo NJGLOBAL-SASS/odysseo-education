@@ -1216,7 +1216,7 @@
       "teamSpace": "Team area",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "newItems": "{count} new", "stats": "Statistics", "abandons": "Abandoned forms", "prospects": "Prospects"
+      "newItems": "{count} new", "stats": "Statistics", "abandons": "Abandoned forms", "prospects": "Prospects", "business": "Business requests"
     },
     "shell": {
       "admin": "Administrator",

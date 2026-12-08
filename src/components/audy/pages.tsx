@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Check, Factory, FileSearch, Handshake, MapPin, MessageCircle, Music2, PackageSearch } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileSearch, MapPin, MessageCircle, Music2 } from "lucide-react";
 
 import { brand } from "@/brand";
 import { audyTexts } from "@/brand/audy/texts";
@@ -86,67 +86,6 @@ export function AudyEtudes({ locale }: { locale: Locale }) {
       </div>
       <FaqShort locale={locale} />
       <CtaBand locale={locale} />
-    </>
-  );
-}
-
-/**
- * /business (ODY-50 §4, refonte ODY-52) : en-tête photo (illustration d'Audrey, générée à partir de
- * ses photos, jamais présentée comme un événement réel), services, puis WhatsApp. Le service reste
- * « Bientôt disponible » : mêmes textes, nouvelle mise en page.
- */
-export function AudyBusiness({ locale }: { locale: Locale }) {
-  const t = audyTexts(locale);
-  const icons = [PackageSearch, Factory, Handshake];
-  const p = AUDREY_PHOTOS.business;
-  const wa = audyWhatsappLink(`${t.waTag} (Business)`);
-  return (
-    <>
-      <section className="relative isolate overflow-hidden bg-noir text-white">
-        <div className="relative aspect-[16/9] w-full md:absolute md:inset-0 md:-z-10 md:aspect-auto">
-          <Image src={p.src} alt={t.team.audrey.alt} fill priority sizes="100vw" className="object-cover object-[75%_center]" />
-          <div className="absolute inset-0 hidden bg-gradient-to-r from-noir via-noir/80 to-transparent md:block" />
-        </div>
-        <div className="wrap-site pb-12 pt-8 md:flex md:min-h-[540px] md:items-center md:py-20">
-          <div className="reveal max-w-xl">
-            <Eyebrow light>{t.business.eyebrow}</Eyebrow>
-            <h1 className="mt-4 text-[2.3rem] leading-[1.08] sm:text-6xl">{t.business.title}</h1>
-            <p className="mt-4 text-[17px] leading-relaxed text-white/85">{t.business.text}</p>
-            <a href={wa} target="_blank" rel="noopener noreferrer" data-track-location="business" className="btn-primary mt-7 w-full sm:!w-auto sm:px-7">
-              <MessageCircle className="h-5 w-5" /> {t.business.whatsapp}
-            </a>
-            <p className="mt-6 text-[13px] text-white/65">
-              {t.team.audrey.name} · {t.team.audrey.role}
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="bg-fond py-14 sm:py-20">
-        <ul className="wrap-site grid gap-8 md:grid-cols-3 md:gap-10">
-          {t.business.services.map((s, i) => {
-            const Icon = icons[i];
-            return (
-              <li key={s.title} className="reveal border-t border-or pt-6" style={{ transitionDelay: `${i * 110}ms` }}>
-                <Icon className="h-8 w-8 text-rouge" strokeWidth={1.5} />
-                <h2 className="mt-5 text-2xl">{s.title}</h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-gris">{s.text}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <section className="bg-fond pb-14 sm:pb-16">
-        <div className="wrap-site">
-          <div className="reveal relative overflow-hidden rounded-brand bg-rouge px-6 py-10 text-center text-white sm:px-12 sm:py-12">
-            <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full border border-or/50" aria-hidden="true" />
-            <h2 className="relative text-3xl sm:text-4xl">{t.doors.business.label}</h2>
-            <p className="relative mx-auto mt-3 max-w-lg text-white/85">{t.business.text}</p>
-            <a href={wa} target="_blank" rel="noopener noreferrer" data-track-location="business-fin" className="btn relative mt-7 bg-white px-7 text-rouge hover:bg-fond">
-              <MessageCircle className="h-5 w-5" /> {t.business.whatsapp}
-            </a>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

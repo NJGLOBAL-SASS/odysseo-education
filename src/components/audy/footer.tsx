@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { ManageCookiesButton } from "@/components/cookies/manage-cookies-button";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { audyWhatsappLink } from "./wa";
+import { StudentOnly } from "./track-nav";
 
 /** Pied de page Audy : bordeaux foncé, filet or, trois colonnes. */
 export async function AudyFooter() {
@@ -38,11 +39,15 @@ export async function AudyFooter() {
             <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-or">{t.footer.explore}</h3>
             <ul className="space-y-2.5 text-[15px] text-white/85">
               <li><Link href="/etudes" className="hover:text-white">{t.nav.etudes}</Link></li>
-              <li><Link href="/cursus" className="hover:text-white">{t.nav.cursus}</Link></li>
-              <li><Link href="/offres" className="hover:text-white">{t.nav.offres}</Link></li>
-              <li><Link href="/universites" className="hover:text-white">{tNav("universities")}</Link></li>
+              <StudentOnly>
+                <li><Link href="/cursus" className="hover:text-white">{t.nav.cursus}</Link></li>
+                <li><Link href="/offres" className="hover:text-white">{t.nav.offres}</Link></li>
+                <li><Link href="/universites" className="hover:text-white">{tNav("universities")}</Link></li>
+              </StudentOnly>
               <li><Link href="/business" className="hover:text-white">{t.nav.business}</Link></li>
-              <li><Link href="/faq" className="hover:text-white">{tNav("faq")}</Link></li>
+              <StudentOnly>
+                <li><Link href="/faq" className="hover:text-white">{tNav("faq")}</Link></li>
+              </StudentOnly>
               <li><Link href="/a-propos" className="hover:text-white">{t.navExtra.about}</Link></li>
             </ul>
           </div>

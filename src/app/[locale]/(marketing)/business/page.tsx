@@ -3,20 +3,28 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
 import { brand } from "@/brand";
-import { audyTexts } from "@/brand/audy/texts";
-import { AudyBusiness } from "@/components/audy/pages";
+import { BUSINESS_TEXTS } from "@/brand/audy/business-texts";
+import { AudyBusinessPage } from "@/components/audy/business/page";
 import { buildPageMetadata, toLocale } from "@/lib/seo";
 
-/** /business : « Bientôt disponible » (Audy, ODY-50 §4). N'existe pas chez Odysseo. */
+/** /business : rubrique Business d'Audy (formules, visa d'affaires, demande BIZ-xxx). N'existe pas chez Odysseo. */
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-  // Marque sans portail (Odysseo) : page 404, métadonnées par défaut (aucun texte Audy).
-  if (brand.homeVariant !== "portail") return {};
-  const t = audyTexts(params.locale);
-  return buildPageMetadata({ locale: toLocale(params.locale), path: "/business", title: t.business.eyebrow, description: t.business.text, defaultImage: true });
+  // Marque sans rubrique Business (Odysseo) : page 404, métadonnées par défaut (aucun texte Audy).
+  if (!brand.features.business) return {};
+  const m = buildPageMetadata({
+    locale: toLocale(params.locale),
+    path: "/business",
+    title: BUSINESS_TEXTS.seo.title,
+    description: BUSINESS_TEXTS.seo.description,
+    defaultImage: true,
+  });
+  // Le titre contient déjà « Audy Consulting » : pas de suffixe de marque ajouté.
+  const title = BUSINESS_TEXTS.seo.title;
+  return { ...m, title: { absolute: title }, openGraph: { ...m.openGraph, title }, twitter: { ...m.twitter, title } };
 }
 
 export default function BusinessPage({ params }: { params: { locale: string } }) {
-  if (brand.homeVariant !== "portail") notFound();
+  if (!brand.features.business) notFound();
   setRequestLocale(params.locale);
-  return <AudyBusiness locale={toLocale(params.locale)} />;
+  return <AudyBusinessPage />;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap, BarChart3, UserX, Hourglass } from "lucide-react";
+import { LayoutDashboard, Users, Handshake, Mail, Settings, X, UserCog, FolderOpen, MessageCircle, FileCheck2, Megaphone, Radio, Route, GraduationCap, BarChart3, UserX, Hourglass, Briefcase } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { liveTexts } from "@/brand/audy/live-texts";
 const NAV: { href: string; icon: typeof Users; key: string; count?: keyof DashboardCounts }[] = [
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
   { href: "/dashboard/candidatures", icon: Users, key: "candidates", count: "candidates" },
+  { href: "/dashboard/business", icon: Briefcase, key: "business" },
   { href: "/dashboard/offres", icon: GraduationCap, key: "offers" },
   { href: "/dashboard/prospects", icon: Hourglass, key: "prospects" },
   { href: "/dashboard/abandons", icon: UserX, key: "abandons" },
@@ -35,7 +36,9 @@ const VISIBLE_NAV = NAV.filter(
     (brand.features.partners || !PARTNER_PAGES.includes(item.href)) &&
     (brand.features.liveTracking || !LIVE_PAGES.includes(item.href)) &&
     // ODY-58 : « réponses courtes », seulement avec le formulaire en deux voies.
-    (brand.features.strictIntake || item.href !== "/dashboard/prospects"),
+    (brand.features.strictIntake || item.href !== "/dashboard/prospects") &&
+    // Rubrique Business : demandes BIZ-xxx, séparées des candidatures.
+    (brand.features.business || item.href !== "/dashboard/business"),
 );
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
