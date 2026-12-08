@@ -3,21 +3,30 @@
 ## [Non publié] – 2026-12-08 · Audy · Rubrique Business (sourcing, voyage d'achat, visa d'affaires)
 
 **Avant :** /business affichait « Bientôt disponible » et un bouton WhatsApp.
-**Maintenant :** une page complète, avec les offres présentées à Kelly le 07/12/2026 et le visa d'affaires du 08/12/2026, et un formulaire qui crée une demande BIZ-xxx dans le tableau de bord.
+**Maintenant :** une page complète reprise du cahier « Offres, tarifs et parcours client v5 », adaptée à Audy Consulting (couleurs, contacts, aucun nom de partenaire), grille tarifaire inchangée. Le formulaire crée une demande BIZ-xxx dans le tableau de bord.
 
 ### Ajouté
 - **Page /business**, mobile d'abord. Elle contient :
-  - l'en-tête et le bloc « Pour qui » ;
-  - 6 formules en cartes, avec un simulateur pour l'accompagnement sur place (2 à 14 jours, « tout compris » ou « frais à votre charge ») ;
-  - le bloc Visa d'affaires (750 000 FCFA ou 1 200 € fixe), avec les frais d'ambassade non compris bien visibles et la mention « nous ne pouvons pas garantir le visa » ;
-  - les 4 étapes, les exemples terrain (prix indicatifs, sans nom de fournisseur), les lives TikTok, les infos pratiques, la FAQ et le formulaire ;
+  - l'en-tête et 5 profils de clients, chacun menant à son groupe d'offres ;
+  - un sélecteur de devise (FCFA, €, CA$) : chaque prix est fixé séparément dans les trois devises, sans conversion ; le pays de résidence du formulaire change aussi la devise ;
+  - **Sourcing** : Recherche de produits, Audit fournisseur, Pack Premium, Achat clé en main (commission par tranches, calculateur avec taux réel et minimum d'achat) ;
+  - **Conseils** : Consultation, Étude de projet d'équipement ;
+  - **Venir en Chine** : Accompagnement sur place (grille 2 à 14 jours en $, simulateur), Immersion 7 jours, Foire de Canton 2027 ;
+  - **Visa d'affaires**, règle du fondateur du 08/12/2026, selon la résidence et la nationalité :
+    - passeport exempté (49 pays, jusqu'au 31/12/2028) : pas de procédure, on propose l'accompagnement sur place ;
+    - client en Afrique : prix selon le profil, devis sur WhatsApp (la fourchette s'affichera une fois fixée) ;
+    - diaspora dont le passeport exige un visa : étude du dossier, puis rapport avec le tarif ;
+  - **Logistique** : groupage Afrique au m³ avec estimation, Europe et Canada sur devis ;
+  - **S'implanter en Asie** : Pack Installation Chine, Pack Société Hong Kong, tableau comparatif ;
+  - **E-commerce** : sur devis après diagnostic ;
+  - les exemples terrain (sans nom de fournisseur), les lives TikTok, le paiement, la FAQ et le formulaire ;
   - un seul lien vers le parcours Étudiant, en bas de page.
-- **Un seul fichier de réglages** : `src/brand/audy/business.ts`. Il contient les tarifs, les taux et les pays exemptés de visa. Les valeurs [À CONFIRMER] y sont à `null` et ne sont pas affichées.
-- **Formulaire** (10 questions, un écran) : « Je choisis cette formule » pré-sélectionne la formule. L'envoi donne un numéro BIZ-001, BIZ-002… (séquence distincte des AUD-xxx) et un bouton WhatsApp pré-rempli. La provenance est lue dans `?src=bio|live|whatsapp`.
-- **Alerte à l'équipe** « Nouvelle demande Business » : e-mail aux adresses des alertes (Paramètres), notification et Telegram.
-- **Tableau de bord** : onglet « Demandes Business » avec le statut (nouvelle → terminée / perdue), les notes internes et un lien WhatsApp.
+- **Un seul fichier de réglages** : `src/brand/audy/business.ts`. Les valeurs [À CONFIRMER] y sont à `null` et ne sont pas affichées.
+- **Formulaire** (un écran) : questions selon l'offre (destination, visa, nationalité, dates, ville, niveau e-commerce), message si le budget est sous le minimum d'achat. L'envoi donne un numéro BIZ-001, BIZ-002… et un bouton WhatsApp pré-rempli. La provenance est lue dans `?src=bio|live|whatsapp|facebook`.
+- **Alerte à l'équipe** « Nouvelle demande Business » : e-mail aux adresses des alertes (Paramètres), notification et Telegram, avec offre, profil, pays, budget et cas du visa.
+- **Tableau de bord** : onglet « Demandes Business » avec 12 statuts (nouvelle → livrée / perdue), filtres Diaspora, Visa demandé et Budget > 5 M F, notes internes et lien WhatsApp.
 - **Base** : table `business_requests` et séquence `business_request_seq`. Script : `prisma/sql/biz01_demandes_business.sql`, à exécuter sur la base Audy avant la mise en ligne.
-- **Tests** : prix, commission et simulateur, plus les 4 cas de la demande.
+- **Tests** : devises, grille, commission par tranches, accompagnement, groupage, les trois cas du visa, champs du formulaire.
 
 ### Modifié
 - **Menu** : « Études en Chine » et « Business en Chine ». Sur /business, l'en-tête, le menu mobile et le pied de page ne montrent plus Cursus, Offres, Universités ni la FAQ Études.

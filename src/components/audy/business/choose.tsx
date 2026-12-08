@@ -2,20 +2,20 @@
 
 import type { ReactNode } from "react";
 
-import type { Formula } from "@/lib/business/options";
+import type { Offer } from "@/lib/business/options";
 
-/** Événement écouté par le formulaire : la formule choisie sur une carte est pré-sélectionnée. */
-export const CHOOSE_EVENT = "audy-business-formula";
+/** Événement écouté par le formulaire : l'offre choisie sur une carte est pré-sélectionnée. */
+export const CHOOSE_EVENT = "audy-business-offer";
 
-export function chooseFormula(formula: Formula) {
-  window.dispatchEvent(new CustomEvent<Formula>(CHOOSE_EVENT, { detail: formula }));
+export function chooseOffer(offer: Offer) {
+  window.dispatchEvent(new CustomEvent<Offer>(CHOOSE_EVENT, { detail: offer }));
   document.getElementById("demande")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/** Bouton « Je choisis cette formule » : ouvre le formulaire avec la formule pré-sélectionnée. */
-export function ChooseButton({ formula, children, className }: { formula: Formula; children: ReactNode; className?: string }) {
+/** Bouton « Je choisis cette offre » : ouvre le formulaire avec l'offre pré-sélectionnée. */
+export function ChooseButton({ offer, children, className }: { offer: Offer; children: ReactNode; className?: string }) {
   return (
-    <button type="button" onClick={() => chooseFormula(formula)} className={className} data-track-location={`business-formule-${formula}`}>
+    <button type="button" onClick={() => chooseOffer(offer)} className={className} data-track-location={`business-offre-${offer}`}>
       {children}
     </button>
   );

@@ -1,37 +1,57 @@
 import { notFound } from "next/navigation";
+import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { brand } from "@/brand";
+import type { Currency } from "@/brand/audy/business";
 import { waLink } from "@/lib/band-messages";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { Link } from "@/i18n/navigation";
 import { BusinessRequestActions } from "@/components/dashboard/business-request-actions";
 import {
+  BIZ_CLOSED,
   BIZ_STATUS_LABEL,
-  BUDGET_LABEL,
-  FORMULA_LABEL,
+  CHINA_CITY_LABEL,
+  DESTINATION_LABEL,
+  ECOM_LEVEL_LABEL,
   NEEDS_VISA_LABEL,
-  RESALE_LABEL,
+  OFFER_LABEL,
+  PROFILE_LABEL,
+  budgetLabel,
   travelLabel,
-  type BizStatus,
-  type Formula,
 } from "@/lib/business/options";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/** Vues : en cours (ni terminée ni perdue), toutes, terminées, perdues. */
-const VIEWS = { open: "En cours", all: "Toutes", done: "Terminées", lost: "Perdues" } as const;
+/** Vues : en cours (ni livrée ni perdue), toutes, livrées, perdues. */
+const VIEWS = { open: "En cours", all: "Toutes", delivered: "Livrées", lost: "Perdues" } as const;
 type View = keyof typeof VIEWS;
 
-const lbl = <T extends string>(map: Record<T, string>, v: string) => map[v as T] ?? v;
+/** Filtres rapides (cumulables avec la vue). */
+const FILTERS = { diaspora: "Diaspora", visa: "Visa demandé", gros: "Budget > 5 M F" } as const;
+type Filter = keyof typeof FILTERS;
+
+const VISA_CASE_LABEL: Record<string, string> = {
+  exempt: "Exempté, pas de procédure",
+  africa: "Afrique : devis selon le profil",
+  diaspora: "Diaspora : étude puis rapport",
+};
+
+const lbl = (map: Record<string, string>, v: string | null | undefined) => (v ? (map[v] ?? v) : "");
 
 /** Rubrique Business : demandes BIZ-xxx du formulaire /business, séparées des candidatures étudiantes. */
-export default async function BusinessRequestsPage({ searchParams }: { searchParams: { vue?: string; demande?: string } }) {
+export default async function BusinessRequestsPage({ searchParams }: { searchParams: { vue?: string; filtre?: string; demande?: string } }) {
   if (!brand.features.business) notFound();
   const view: View = (searchParams.vue ?? "") in VIEWS ? (searchParams.vue as View) : "open";
-  const where =
-    view === "open" ? { status: { notIn: ["done", "lost"] } } : view === "all" ? {} : { status: view };
+  const filter: Filter | null = (searchParams.filtre ?? "") in FILTERS ? (searchParams.filtre as Filter) : null;
+
+  const where: Prisma.BusinessRequestWhereInput = {
+    ...(view === "open" ? { status: { notIn: BIZ_CLOSED } } : view === "all" ? {} : { status: view }),
+    ...(filter === "diaspora" ? { profile: { in: ["diaspora_invest", "diaspora_sell"] } } : {}),
+    ...(filter === "visa" ? { OR: [{ offer: "visa" }, { needsVisa: { in: ["yes", "unsure"] } }] } : {}),
+    ...(filter === "gros" ? { budgetRange: { in: ["b3", "b4"] } } : {}),
+  };
 
   const [requests, newCount] = await Promise.all([
     prisma.businessRequest.findMany({ where, orderBy: { createdAt: "desc" }, take: 300 }).catch((err) => {
@@ -41,23 +61,33 @@ export default async function BusinessRequestsPage({ searchParams }: { searchPar
     prisma.businessRequest.count({ where: { status: "new" } }).catch(() => 0),
   ]);
   const date = new Intl.DateTimeFormat("fr", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Douala" });
+  const href = (v: View, f: Filter | null) => {
+    const q = new URLSearchParams();
+    if (v !== "open") q.set("vue", v);
+    if (f) q.set("filtre", f);
+    const s = q.toString();
+    return s ? `/dashboard/business?${s}` : "/dashboard/business";
+  };
 
   return (
     <div>
       <h1 className="page-title">Demandes Business</h1>
       <p className="mb-4 text-sm text-gris">
-        Demandes du formulaire de la page Business (BIZ-xxx) : consultation, Premium, recherche de produits, accompagnement sur place,
-        achat clé en main, visa d&apos;affaires. {newCount > 0 && <strong className="text-rouge">{newCount} nouvelle(s).</strong>}
+        Demandes du formulaire de la page Business (BIZ-xxx), séparées des candidatures étudiantes.{" "}
+        {newCount > 0 && <strong className="text-rouge">{newCount} nouvelle(s).</strong>}
       </p>
 
-      <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <Link
-            key={v}
-            href={v === "open" ? "/dashboard/business" : `/dashboard/business?vue=${v}`}
-            className={cn(v === view ? "chip-selected" : "chip", "whitespace-nowrap")}
-          >
+          <Link key={v} href={href(v, filter)} className={cn(v === view ? "chip-selected" : "chip", "whitespace-nowrap")}>
             {VIEWS[v]}
+          </Link>
+        ))}
+      </div>
+      <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
+        {(Object.keys(FILTERS) as Filter[]).map((f) => (
+          <Link key={f} href={href(view, filter === f ? null : f)} className={cn(f === filter ? "chip-selected" : "chip", "whitespace-nowrap text-sm")}>
+            {FILTERS[f]}
           </Link>
         ))}
       </div>
@@ -69,6 +99,20 @@ export default async function BusinessRequestsPage({ searchParams }: { searchPar
           {requests.map((r) => {
             const highlighted = searchParams.demande === r.code;
             const wa = waLink(r.whatsapp, `Bonjour ${firstNameOf(r.fullName)}, c'est Audy (Audy Consulting). Merci pour votre demande ${r.code}.`);
+            const rows: [string, string][] = [
+              ["Offre", lbl(OFFER_LABEL, r.offer)],
+              ["Profil", lbl(PROFILE_LABEL, r.profile)],
+              ["Budget", budgetLabel(r.budgetRange, r.currency as Currency)],
+              ["Destination", lbl(DESTINATION_LABEL, r.destination)],
+              ["Besoin d'un visa", lbl(NEEDS_VISA_LABEL, r.needsVisa)],
+              ["Nationalité", r.nationality ?? ""],
+              ["Cas du visa", lbl(VISA_CASE_LABEL, r.visaCase)],
+              ["Dates", r.travelPeriod ? travelLabel(r.travelPeriod) : ""],
+              ["Ville en Chine", lbl(CHINA_CITY_LABEL, r.chinaCity)],
+              ["Niveau e-commerce", lbl(ECOM_LEVEL_LABEL, r.ecomLevel)],
+              ["E-mail", r.email ?? ""],
+              ["Provenance", r.source ?? ""],
+            ];
             return (
               <li key={r.id} id={r.code} className={cn("card p-4", highlighted && "ring-2 ring-rouge")}>
                 <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
@@ -77,21 +121,26 @@ export default async function BusinessRequestsPage({ searchParams }: { searchPar
                       <span className="tabular-nums text-rouge">{r.code}</span> · {r.fullName}
                     </p>
                     <p className="break-words text-sm text-gris">
-                      <span className="tabular-nums">{r.whatsapp}</span> · {r.country} · nationalité {r.nationality}
+                      <span className="tabular-nums">{r.whatsapp}</span> · {r.country}
                     </p>
                   </div>
                   <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", r.status === "new" ? "bg-rouge text-white" : "bg-fond")}>
-                    {lbl(BIZ_STATUS_LABEL, r.status as BizStatus)}
+                    {lbl(BIZ_STATUS_LABEL, r.status)}
                   </span>
                 </div>
                 <dl className="mb-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-                  <div className="min-w-0"><dt className="inline text-gris">Formule : </dt><dd className="inline font-semibold">{lbl(FORMULA_LABEL, r.formula as Formula)}</dd></div>
-                  <div className="min-w-0"><dt className="inline text-gris">Visa : </dt><dd className="inline">{lbl(NEEDS_VISA_LABEL, r.needsVisa)}</dd></div>
-                  <div className="min-w-0"><dt className="inline text-gris">Budget : </dt><dd className="inline">{lbl(BUDGET_LABEL, r.budgetRange)}</dd></div>
-                  <div className="min-w-0"><dt className="inline text-gris">Dates : </dt><dd className="inline">{travelLabel(r.travelPeriod)}</dd></div>
-                  <div className="min-w-0"><dt className="inline text-gris">Revente : </dt><dd className="inline">{lbl(RESALE_LABEL, r.resaleMarket)}</dd></div>
-                  <div className="min-w-0"><dt className="inline text-gris">Provenance : </dt><dd className="inline">{r.source ?? "—"}</dd></div>
-                  <div className="min-w-0 sm:col-span-2"><dt className="inline text-gris">Produits : </dt><dd className="inline break-words">{r.products}</dd></div>
+                  {rows
+                    .filter(([, v]) => v)
+                    .map(([k, v]) => (
+                      <div key={k} className="min-w-0">
+                        <dt className="inline text-gris">{k} : </dt>
+                        <dd className={cn("inline break-words", k === "Offre" && "font-semibold")}>{v}</dd>
+                      </div>
+                    ))}
+                  <div className="min-w-0 sm:col-span-2">
+                    <dt className="inline text-gris">Produits ou projet : </dt>
+                    <dd className="inline break-words">{r.products}</dd>
+                  </div>
                 </dl>
                 <p className="mb-3 text-[13px] text-gris">Reçue le {date.format(r.createdAt)}</p>
                 <BusinessRequestActions id={r.id} status={r.status} notes={r.notes ?? ""} waHref={wa} />

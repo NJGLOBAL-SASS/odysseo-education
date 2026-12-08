@@ -7,17 +7,23 @@ CREATE TABLE IF NOT EXISTS business_requests (
   code           text NOT NULL UNIQUE,          -- BIZ-001
   full_name      text NOT NULL,
   whatsapp       text NOT NULL,
+  email          text,
   country        text NOT NULL,                 -- pays de résidence
-  nationality    text NOT NULL,
-  formula        text NOT NULL,                 -- consultation | premium | product_search | on_site | turnkey | visa | unsure
-  needs_visa     text NOT NULL,                 -- yes | no | unsure
+  currency       text NOT NULL,                 -- XAF | EUR | CAD
+  profile        text NOT NULL,
+  offer          text NOT NULL,
   products       text NOT NULL,
-  resale_market  text NOT NULL,                 -- africa | europe | both
-  budget_range   text NOT NULL,                 -- lt2 | 2to5 | 5to10 | gt10 | unknown
-  travel_period  text NOT NULL,                 -- 2027-03 | remote | undecided
+  budget_range   text NOT NULL,                 -- below_min | b1 | b2 | b3 | b4 | unknown
+  destination    text,
+  needs_visa     text,                          -- yes | no | unsure
+  nationality    text,
+  visa_case      text,                          -- exempt | africa | diaspora
+  travel_period  text,                          -- 2027-03 | undecided
+  china_city     text,
+  ecom_level     text,
   status         text NOT NULL DEFAULT 'new',
   notes          text,
-  source         text,                          -- bio | live | whatsapp | video
+  source         text,
   locale         text NOT NULL DEFAULT 'fr',
   created_at     timestamptz NOT NULL DEFAULT now(),
   updated_at     timestamptz NOT NULL DEFAULT now()

@@ -2,75 +2,147 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { BUSINESS } from "@/brand/audy/business";
-import { fcfa, fcfaEquivalents, maybeVisaFree, onSiteQuote, turnkeyCommission, usdToFcfa } from "./pricing";
-import { bizConfirmMessage, formatBizCode, isTravelPeriod, parseBizSource, travelLabel, travelMonths, visaWhatsappMessage } from "./options";
+import {
+  currencyFor,
+  groupageEstimate,
+  isAfrica,
+  isVisaFree,
+  money,
+  onSiteQuote,
+  priceIn,
+  turnkeyCommission,
+  usdApprox,
+  visaAfricaRange,
+  visaCase,
+} from "./pricing";
+import {
+  bizConfirmMessage,
+  budgetLabel,
+  formatBizCode,
+  isTravelPeriod,
+  parseBizSource,
+  showCity,
+  showDestination,
+  showEcomLevel,
+  showMinPurchase,
+  showNationality,
+  showTravel,
+  showVisaQuestion,
+  travelLabel,
+  travelMonths,
+} from "./options";
 
-test("accompagnement sur place : paliers, minimum 2 jours, sur devis au-delà de 14", () => {
+const NOW = new Date("2026-12-08T10:00:00Z");
+
+test("devise selon le pays de résidence : Afrique → FCFA, Canada → CA$, ailleurs → €", () => {
+  assert.equal(currencyFor("Cameroun"), "XAF");
+  assert.equal(currencyFor("Guinée"), "XAF");
+  assert.equal(currencyFor("Maroc"), "XAF");
+  assert.equal(currencyFor("France"), "EUR");
+  assert.equal(currencyFor("Suisse"), "EUR");
+  assert.equal(currencyFor("Canada"), "CAD");
+  assert.equal(currencyFor(""), "XAF");
+  assert.ok(isAfrica("Côte d'Ivoire") && !isAfrica("Belgique"));
+});
+
+test("grille : trois prix fixés séparément (cas « visiteur au Cameroun » : Pack Premium = 150 000 F)", () => {
+  assert.equal(money(priceIn(BUSINESS.premium.price, currencyFor("Cameroun")), "XAF"), "150 000 F");
+  assert.equal(money(priceIn(BUSINESS.immersion.price, "EUR"), "EUR"), "2 500 €");
+  assert.equal(money(priceIn(BUSINESS.consultation.price, "CAD"), "CAD"), "139 CA$");
+  assert.equal(money(BUSINESS.hongKong.from.EUR, "EUR"), "1 450 €");
+});
+
+test("achat clé en main : commission par tranches, minimum et taux réel (§5.6)", () => {
+  assert.deepEqual(turnkeyCommission(500_000, "XAF"), { fee: 50_000, realRate: 10, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(3_000_000, "XAF"), { fee: 280_000, realRate: 9.3, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(5_000_000, "XAF"), { fee: 440_000, realRate: 8.8, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(10_000_000, "XAF"), { fee: 740_000, realRate: 7.4, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(20_000_000, "XAF"), { fee: 1_240_000, realRate: 6.2, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(5_000, "EUR"), { fee: 460, realRate: 9.2, belowMinimum: false });
+  assert.deepEqual(turnkeyCommission(10_000, "CAD"), { fee: 888, realRate: 8.9, belowMinimum: false });
+  // Budget de 400 000 F : sous le minimum d'achat, commission minimum.
+  assert.equal(turnkeyCommission(400_000, "XAF").belowMinimum, true);
+  assert.equal(turnkeyCommission(400_000, "XAF").fee, 50_000);
+  // Acheter plus ne coûte jamais moins cher.
+  let prev = 0;
+  for (let a = 500_000; a <= 30_000_000; a += 250_000) {
+    const { fee } = turnkeyCommission(a, "XAF");
+    assert.ok(fee >= prev, `${a}`);
+    prev = fee;
+  }
+});
+
+test("accompagnement sur place : nouvelle grille, total croissant de 2 à 14 jours (§5.7)", () => {
   assert.equal(onSiteQuote(1, "allIn"), null);
-  assert.deepEqual(onSiteQuote(2, "allIn"), { perDay: 240, total: 480, deposit: 240 });
-  assert.deepEqual(onSiteQuote(4, "expenses"), { perDay: 150, total: 600, deposit: 300 });
-  // Cas 1 : commerçante camerounaise, voyage de 5 jours.
-  assert.deepEqual(onSiteQuote(5, "allIn"), { perDay: 200, total: 1000, deposit: 500 });
-  assert.equal(onSiteQuote(9, "expenses")?.total, 1080);
-  // Cas 2 : entrepreneuse en France, 10 jours (exemple de la spécification).
-  assert.equal(onSiteQuote(10, "allIn")?.total, 1800);
-  assert.equal(onSiteQuote(10, "expenses")?.total, 1000);
-  assert.equal(onSiteQuote(14, "allIn")?.total, 2520);
   assert.equal(onSiteQuote(15, "allIn"), null);
-  assert.equal(onSiteQuote(2.5, "allIn"), null);
+  assert.equal(onSiteQuote(9, "expenses")?.total, 1125);
+  assert.equal(onSiteQuote(10, "expenses")?.total, 1150);
+  const expected = { 4: [960, 600], 5: [1000, 625], 9: [1800, 1125], 10: [1850, 1150], 14: [2590, 1610] } as const;
+  for (const [d, [a, e]] of Object.entries(expected)) {
+    assert.equal(onSiteQuote(Number(d), "allIn")?.total, a);
+    assert.equal(onSiteQuote(Number(d), "expenses")?.total, e);
+  }
+  for (const f of ["allIn", "expenses"] as const) {
+    for (let d = 3; d <= 14; d++) assert.ok(onSiteQuote(d, f)!.total > onSiteQuote(d - 1, f)!.total, `${f} ${d}`);
+  }
+  assert.equal(onSiteQuote(5, "allIn")?.deposit, 500);
+  // Taux $ non fourni : pas d'équivalent « env. ».
+  assert.equal(usdApprox(240, "XAF"), null);
+  const cfg = { ...BUSINESS, rates: { ...BUSINESS.rates, usd: { XAF: 610, EUR: 0.93, CAD: 1.38 } } } as unknown as typeof BUSINESS;
+  assert.equal(usdApprox(240, "XAF", cfg), "env. 145 000 F");
+  assert.equal(usdApprox(240, "EUR", cfg), "env. 225 €");
 });
 
-test("achat clé en main : 10 / 9 / 8 %, minimum 50 000 FCFA, négociable au-delà de 10 M", () => {
-  assert.deepEqual(turnkeyCommission(300_000), { percent: 10, fee: 50_000 }); // minimum
-  assert.deepEqual(turnkeyCommission(1_500_000), { percent: 10, fee: 150_000 });
-  // Cas 1 : budget de 2 M FCFA → palier « 2 à 5 M ».
-  assert.deepEqual(turnkeyCommission(2_000_000), { percent: 9, fee: 180_000 });
-  assert.deepEqual(turnkeyCommission(5_000_000), { percent: 9, fee: 450_000 });
-  assert.deepEqual(turnkeyCommission(8_000_000), { percent: 8, fee: 640_000 });
-  assert.deepEqual(turnkeyCommission(10_000_000), { percent: 8, fee: 800_000 });
-  assert.equal(turnkeyCommission(10_000_001), null);
+test("groupage Afrique : volume × tarif de la destination, sur devis ailleurs", () => {
+  assert.equal(groupageEstimate(2, "douala"), 700_000);
+  assert.equal(groupageEstimate(1.5, "abidjan"), 480_000);
+  assert.equal(groupageEstimate(2, "paris"), null);
+  assert.equal(groupageEstimate(0, "douala"), null);
 });
 
-test("prix affichés : FCFA, équivalent en euros, rien en $ tant que le taux n'est pas confirmé", () => {
-  assert.equal(fcfa(50_000), "50 000 FCFA");
-  assert.equal(fcfaEquivalents(BUSINESS.consultation.fcfa), "environ 76 €");
-  assert.equal(fcfaEquivalents(BUSINESS.premium.fcfa), "environ 152 €");
-  assert.equal(fcfaEquivalents(BUSINESS.productSearch.fcfa), "environ 46 €");
-  assert.equal(BUSINESS.rates.usdFcfa, null);
-  assert.equal(usdToFcfa(240), null);
-  const withUsd = { ...BUSINESS, rates: { ...BUSINESS.rates, usdFcfa: 600 } };
-  assert.equal(fcfaEquivalents(60_000, withUsd as typeof BUSINESS), "environ 91 € · 100 $");
-  // Visa : prix en euros fixé, jamais recalculé (750 000 / 655,957 ≈ 1 143 €, mais on affiche 1 200 €).
-  assert.equal(BUSINESS.visa.eur, 1200);
+test("visa : les trois cas de la règle du fondateur", () => {
+  // Diaspora exemptée (passeport français, belge, canadien…) : pas de procédure.
+  assert.equal(visaCase("France", "France", NOW), "exempt");
+  assert.equal(visaCase("Canada", "Canada", NOW), "exempt");
+  assert.equal(visaCase("Cameroun", "Suisse", NOW), "exempt");
+  // Client résidant en Afrique, passeport soumis au visa : fourchette, devis selon le profil.
+  assert.equal(visaCase("Cameroun", "Cameroun", NOW), "africa");
+  assert.equal(visaCase("Gabon", "Gabon", NOW), "africa");
+  // Ivoirien résidant en France : diaspora non exemptée → étude puis rapport avec le tarif.
+  assert.equal(visaCase("France", "Côte d'Ivoire", NOW), "diaspora");
+  assert.equal(visaCase("Canada", "Cameroun", NOW), "diaspora");
+  assert.equal(visaCase("France", "", NOW), null);
+  // Fin de la règle d'exemption : le passeport français redevient soumis au visa.
+  assert.equal(isVisaFree("France", new Date("2029-01-02T00:00:00Z")), false);
+  assert.equal(visaCase("France", "France", new Date("2029-01-02T00:00:00Z")), "diaspora");
+  assert.equal(BUSINESS.visa.visaFreeCountries.length, 49);
+  // Fourchette Afrique [À CONFIRMER] : rien d'affiché tant qu'elle est vide.
+  assert.equal(visaAfricaRange(), null);
+  const cfg = { ...BUSINESS, visa: { ...BUSINESS.visa, africaRange: { min: 550_000, max: 750_000 } } } as unknown as typeof BUSINESS;
+  assert.equal(visaAfricaRange(cfg), "de 550 000 à 750 000 F");
 });
 
-test("visa : pays exemptés tenus par l'équipe (liste vide au départ), message WhatsApp", () => {
-  assert.equal(maybeVisaFree("Cameroun"), false);
-  const cfg = { ...BUSINESS, visa: { ...BUSINESS.visa, visaFreeCountries: ["Singapour"] } };
-  assert.equal(maybeVisaFree("singapour", cfg as typeof BUSINESS), true);
-  assert.equal(maybeVisaFree("", cfg as typeof BUSINESS), false);
-  // Cas 4 : client qui demande seulement le visa d'affaires.
-  assert.equal(visaWhatsappMessage(" Gabon "), "Bonjour Audy, je souhaite un visa d'affaires pour la Chine. Mon pays : Gabon.");
+test("formulaire : champs conditionnels (§8)", () => {
+  assert.ok(showDestination("turnkey") && showDestination("groupage") && !showDestination("premium"));
+  assert.ok(showVisaQuestion("immersion") && showVisaQuestion("unsure") && !showVisaQuestion("turnkey"));
+  assert.ok(showNationality("visa", "") && showNationality("on_site", "unsure") && !showNationality("on_site", "no"));
+  assert.ok(showTravel("visa") && !showTravel("unsure"));
+  assert.ok(showCity("install_china") && !showCity("hong_kong"));
+  assert.ok(showEcomLevel("ecommerce"));
+  assert.ok(showMinPurchase("turnkey", "below_min") && !showMinPurchase("premium", "below_min") && !showMinPurchase("turnkey", "b1"));
+  assert.equal(budgetLabel("below_min", "EUR"), "Moins de 750 €");
+  assert.equal(budgetLabel("b2", "XAF"), "2 à 5 M F");
 });
 
 test("demande : numéro BIZ, message de confirmation, période de voyage, provenance", () => {
   assert.equal(formatBizCode(7), "BIZ-007");
-  assert.equal(formatBizCode(1234), "BIZ-1234");
-  // Cas 3 : client sans voyage, Recherche de produits.
-  assert.equal(
-    bizConfirmMessage("BIZ-012", "product_search"),
-    "Bonjour Audy, je viens du site. Ma demande : BIZ-012, formule Recherche de produits.",
-  );
-  const months = travelMonths(new Date("2026-12-08T10:00:00Z"));
+  assert.equal(bizConfirmMessage("BIZ-012", "premium"), "Bonjour Audy, je viens du site. Ma demande : BIZ-012, offre Pack Premium.");
+  const months = travelMonths(NOW);
   assert.equal(months.length, 12);
-  assert.deepEqual(months[0], { value: "2026-12", label: "décembre 2026" });
   assert.deepEqual(months[3], { value: "2027-03", label: "mars 2027" });
-  assert.ok(isTravelPeriod("2027-03") && isTravelPeriod("remote") && isTravelPeriod("undecided"));
-  assert.ok(!isTravelPeriod("2027-13") && !isTravelPeriod("demain"));
-  assert.equal(travelLabel("remote"), "Achat à distance, sans voyage");
+  assert.ok(isTravelPeriod("2027-03") && isTravelPeriod("undecided") && !isTravelPeriod("2027-13"));
   assert.equal(travelLabel("2027-04"), "avril 2027");
-  assert.equal(parseBizSource("bio"), "bio");
   assert.equal(parseBizSource("tiktok-live"), "live");
-  assert.equal(parseBizSource("WA"), "whatsapp");
-  assert.equal(parseBizSource("facebook"), null);
+  assert.equal(parseBizSource("fb"), "facebook");
+  assert.equal(parseBizSource("instagram"), null);
 });

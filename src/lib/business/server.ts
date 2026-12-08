@@ -11,7 +11,18 @@ import { sendEmail, emailLayout, emailRows } from "@/lib/notifications/email";
 import { sendPush } from "@/lib/notifications/push";
 import { sendTelegram } from "@/lib/notifications/telegram";
 import { teamUrl } from "@/lib/notifications";
-import { BUDGET_LABEL, FORMULA_LABEL, NEEDS_VISA_LABEL, RESALE_LABEL, formatBizCode, travelLabel, type Formula } from "./options";
+import {
+  CHINA_CITY_LABEL,
+  DESTINATION_LABEL,
+  ECOM_LEVEL_LABEL,
+  NEEDS_VISA_LABEL,
+  OFFER_LABEL,
+  PROFILE_LABEL,
+  budgetLabel,
+  formatBizCode,
+  travelLabel,
+} from "./options";
+import type { Currency } from "@/brand/audy/business";
 
 /** Prochain numéro BIZ-xxx (séquence Postgres, sûre en cas d'envois simultanés). */
 export async function nextBizCode(): Promise<string> {
@@ -23,17 +34,21 @@ export async function nextBizCode(): Promise<string> {
   throw new Error("business_request_seq : aucun numéro libre");
 }
 
-const label = <T extends string>(map: Record<T, string>, v: string) => map[v as T] ?? v;
+const label = <T extends string>(map: Record<T, string>, v: string | null | undefined) => (v ? (map[v as T] ?? v) : "");
 
-/** En-tête de l'alerte : « BIZ-001 · Formule : … · Pays : … · Visa : … · Budget : … · Dates : … ». */
-export function bizAlertHeadline(r: Pick<BusinessRequest, "code" | "formula" | "country" | "needsVisa" | "budgetRange" | "travelPeriod">) {
+const VISA_CASE_LABEL = { exempt: "Exempté (pas de procédure)", africa: "Afrique : devis selon le profil", diaspora: "Diaspora : étude puis rapport" };
+
+/** En-tête de l'alerte : « BIZ-001 · Offre : … · Profil : … · Pays : … · Budget : … · Visa : … ». */
+export function bizAlertHeadline(
+  r: Pick<BusinessRequest, "code" | "offer" | "profile" | "country" | "budgetRange" | "currency" | "needsVisa" | "visaCase">,
+) {
   return [
     r.code,
-    `Formule : ${label(FORMULA_LABEL, r.formula as Formula)}`,
+    `Offre : ${label(OFFER_LABEL, r.offer)}`,
+    `Profil : ${label(PROFILE_LABEL, r.profile)}`,
     `Pays : ${r.country}`,
-    `Visa : ${label(NEEDS_VISA_LABEL, r.needsVisa)}`,
-    `Budget : ${label(BUDGET_LABEL, r.budgetRange)}`,
-    `Dates : ${travelLabel(r.travelPeriod)}`,
+    `Budget : ${budgetLabel(r.budgetRange, r.currency as Currency)}`,
+    `Visa : ${r.visaCase ? label(VISA_CASE_LABEL, r.visaCase) : label(NEEDS_VISA_LABEL, r.needsVisa) || "—"}`,
   ].join(" · ");
 }
 
@@ -52,14 +67,19 @@ export async function notifyNewBusinessRequest(r: BusinessRequest) {
     bodyHtml: emailRows([
       ["Nom", r.fullName],
       ["WhatsApp", r.whatsapp],
+      ["E-mail", r.email],
       ["Pays de résidence", r.country],
+      ["Profil", label(PROFILE_LABEL, r.profile)],
+      ["Offre", label(OFFER_LABEL, r.offer)],
+      ["Produits ou projet", r.products],
+      ["Budget d'achat", budgetLabel(r.budgetRange, r.currency as Currency)],
+      ["Destination", label(DESTINATION_LABEL, r.destination)],
+      ["Besoin d'un visa", label(NEEDS_VISA_LABEL, r.needsVisa)],
       ["Nationalité", r.nationality],
-      ["Formule", label(FORMULA_LABEL, r.formula as Formula)],
-      ["Visa d'affaires", label(NEEDS_VISA_LABEL, r.needsVisa)],
-      ["Produits / secteur", r.products],
-      ["Marché de revente", label(RESALE_LABEL, r.resaleMarket)],
-      ["Budget d'achat", label(BUDGET_LABEL, r.budgetRange)],
-      ["Dates", travelLabel(r.travelPeriod)],
+      ["Cas du visa", label(VISA_CASE_LABEL, r.visaCase)],
+      ["Dates de voyage", r.travelPeriod ? travelLabel(r.travelPeriod) : ""],
+      ["Ville en Chine", label(CHINA_CITY_LABEL, r.chinaCity)],
+      ["Niveau e-commerce", label(ECOM_LEVEL_LABEL, r.ecomLevel)],
       ["Provenance", r.source ?? ""],
     ]),
     cta: { label: "Ouvrir les demandes Business", url: teamUrl(path) },
