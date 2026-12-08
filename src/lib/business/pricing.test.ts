@@ -49,7 +49,26 @@ test("grille : trois prix fixés séparément (cas « visiteur au Cameroun » : 
   assert.equal(money(priceIn(BUSINESS.premium.price, currencyFor("Cameroun")), "XAF"), "150 000 F");
   assert.equal(money(priceIn(BUSINESS.immersion.price, "EUR"), "EUR"), "2 500 €");
   assert.equal(money(priceIn(BUSINESS.consultation.price, "CAD"), "CAD"), "139 CA$");
-  assert.equal(money(BUSINESS.hongKong.from.EUR, "EUR"), "1 450 €");
+  assert.equal(money(BUSINESS.hongKong.from.EUR, "EUR"), "1 405 €");
+});
+
+test("devis 2027 : les lignes font le total dans chaque devise (Chine et Hong Kong)", () => {
+  const C = BUSINESS.installChina;
+  const H = BUSINESS.hongKong;
+  for (const k of ["XAF", "EUR", "CAD"] as const) {
+    assert.equal(C.lines.company[k] + C.lines.permits[k] + C.lines.fee[k], C.lines.pack[k], `pack Chine ${k}`);
+    assert.equal(C.lines.pack[k] + C.lines.virtualOffice[k], C.from[k], `total Chine ${k}`);
+    assert.equal(C.fee[k], C.lines.fee[k]);
+    assert.equal(H.lines.company[k] + H.lines.account[k] + H.lines.fee[k], H.from[k], `pack Hong Kong ${k}`);
+    assert.equal(H.fee[k], H.lines.fee[k]);
+    assert.ok(C.otherCities.min[k] < C.otherCities.max[k]);
+  }
+  // Cahier 2027 : FCFA et euros des totaux repris tels quels.
+  assert.deepEqual([C.from.XAF, C.from.EUR, H.from.XAF, H.from.EUR], [2_283_000, 3_480, 923_000, 1_405]);
+  // CA$ = euros × 1,46, arrondis à 5.
+  for (const t of [C.lines.company, C.lines.permits, C.lines.fee, C.lines.virtualOffice, H.lines.company, H.lines.account, H.lines.fee, H.yearly]) {
+    assert.equal(t.CAD, Math.round((t.EUR * 1.46) / 5) * 5, `CA$ ${t.EUR} €`);
+  }
 });
 
 test("achat clé en main : commission par tranches, minimum et taux réel (§5.6)", () => {

@@ -172,52 +172,6 @@ export const BUSINESS_TEXTS = {
         `Tarifs indicatifs, devis final selon la nature et le volume de la marchandise.${delays ? ` Délai moyen : ${delays}.` : ""}`,
       calculator: { title: "Estimez votre groupage", volume: "Volume (m³)", destination: "Destination", estimate: "Estimation" },
     },
-    installChina: {
-      name: "Pack Installation Chine",
-      subtitle: "Société, permis de travail et de résidence",
-      intro:
-        "Pour créer votre propre société en Chine (société à capitaux 100 % étrangers, de commerce ou de services), obtenir votre permis de travail et de résidence, puis inviter vos partenaires sous votre propre société. Les démarches sont réalisées par un cabinet local ; Audy pilote votre dossier en français, de bout en bout.",
-      price: (from: string, fee: string) =>
-        `Budget total à partir de ${from} pour Guangzhou avec bureau virtuel, dont ${fee} d'honoraires Audy Consulting. Devis exact après étude de votre dossier.`,
-      cities: (list: string) => `Villes disponibles : ${list}.`,
-      included:
-        "Ce qui est compris : étude de faisabilité, choix de la ville, de la structure et du type de bureau, préparation des documents, interface en français avec le cabinet et les administrations, suivi jusqu'à la remise des permis, aide à l'ouverture du compte bancaire, accueil en Chine.",
-      excluded:
-        "Non compris : frais de visa payés à l'immigration, traductions et légalisations de vos documents, visite médicale en Chine, capital social de la société, billets et séjour.",
-      documents:
-        "Documents demandés (liste indicative) : diplôme et casier judiciaire légalisés par l'ambassade de Chine, attestation d'expérience professionnelle, passeport, photo d'identité numérique ; en Chine : visite médicale et déclaration d'hébergement. La liste exacte vous est envoyée après étude.",
-      delay: (d: string) => `Délai indicatif : ${d}.`,
-      disclaimer:
-        "Le permis de travail et le permis de résidence sont accordés par les autorités chinoises. Nous vérifions votre éligibilité avant de commencer, mais nous ne pouvons pas garantir leur décision.",
-      path: "Parcours : consultation de 45 minutes (vérification de l'éligibilité, déduite des honoraires si vous signez), puis devis en deux lignes (frais du cabinet au réel + honoraires Audy Consulting), puis signature.",
-      followUp: (v: string) => `Suivi annuel (option) : rappels et renouvellements du bureau et des permis, relais avec le comptable : ${v} par an.`,
-    },
-    hongKong: {
-      name: "Pack Société Hong Kong",
-      intro:
-        "Une société internationale, créée à distance en quelques jours, avec un compte bancaire multidevises, pour acheter en Chine et facturer vos clients partout dans le monde.",
-      price: (from: string) => `Votre société à Hong Kong à partir de ${from}, honoraires compris. Devis exact après étude.`,
-      included:
-        "Ce qui est compris : choix de la structure, préparation des documents, interface en français avec le cabinet, accompagnement pour l'ouverture du compte bancaire, conseils pour facturer et payer vos fournisseurs.",
-      account:
-        "Votre société reçoit un compte professionnel multidevises, ouvert chez Airwallex ou XTransfer, ou dans une banque selon votre éligibilité, vérifiée au moment de la création.",
-      delays: "Société créée en 3 à 5 jours ouvrés après réception des documents ; compte bancaire en 5 à 10 jours.",
-      disclaimer:
-        "La création dépend de l'approbation du registre des sociétés de Hong Kong. L'ouverture du compte est décidée par l'établissement (banque ou plateforme de paiement) : nous ne pouvons pas la garantir.",
-      warning: "Une société à Hong Kong ne donne pas de visa ni de permis de séjour en Chine ou à Hong Kong. Pour vivre et travailler en Chine, voir le Pack Installation Chine.",
-      yearly: (a: string, b: string) =>
-        `À partir de la 2e année, maintenance annuelle tout compris (revue annuelle, renouvellement de l'adresse, comptabilité, audit et déclaration fiscale) : à partir de ${a} par an, ou ${b} avec notre suivi.`,
-    },
-    compareAsia: {
-      title: "Chine ou Hong Kong ?",
-      rows: [
-        ["Pour qui", "Vivre et travailler en Chine", "Commercer à l'international depuis chez soi"],
-        ["Permis de travail et de résidence", "Oui", "Non"],
-        ["Présence en Chine", "Nécessaire (visite médicale, permis)", "Non, tout à distance"],
-        ["Délai", "20 à 40 jours ouvrés", "3 à 5 jours ouvrés (+ banque 5 à 10 jours)"],
-      ] as const,
-      budget: "Budget total de départ",
-    },
     ecommerce: {
       name: "Accompagnement e-commerce",
       points: [

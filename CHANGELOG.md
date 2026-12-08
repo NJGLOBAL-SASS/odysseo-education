@@ -1,5 +1,24 @@
 # Changelog
 
+## [Non publié] – 2026-12-08 · Audy · Devis PDF « S'installer en Chine » et « Société à Hong Kong »
+
+**Avant :** les packs Chine et Hong Kong affichaient un prix « à partir de », sans détail ; pour en savoir plus, il fallait écrire sur WhatsApp.
+**Maintenant :** chaque pack propose un devis PDF détaillé, établi au nom du client, en français ou en anglais. Pour aller plus loin, le client réserve une consultation payante (déduite s'il signe).
+
+### Ajouté
+- **Deux devis PDF séparés**, repris du cahier « S'installer en Chine, tarifs 2027 » et adaptés à Audy Consulting (aucun nom de partenaire, pas de bureau à Douala) :
+  - **S'installer en Chine** (3 pages) : formule Guangzhou à prix fixes, autres villes sur devis, ce qui n'est pas compris, documents, étapes, bon à savoir ;
+  - **Société à Hong Kong** (2 pages) : pack, maintenance à partir de la 2e année, étapes, comparatif Chine / Hong Kong.
+- **Français et anglais** : le site en français donne le PDF français, le site en anglais le PDF anglais ; un lien permet de prendre l'autre langue.
+- **Téléchargement contre nom et WhatsApp** : le devis porte le nom du client et un numéro BIZ-xxx. Le contact arrive dans « Demandes Business » (provenance « Devis PDF téléchargé ») avec l'alerte habituelle. Même numéro et même pack dans les 30 jours : le même devis est renvoyé, sans nouvelle alerte.
+- **Bloc « S'implanter en Asie » en anglais** sur /en/business (le reste de la page reste en français pour l'instant).
+
+### Modifié
+- **Prix Chine et Hong Kong** alignés sur la grille 2027, prix fermes en FCFA, € et CA$ (CA$ = € × 1,46), valables jusqu'au 31 mars 2027 :
+  - Chine, Guangzhou : 1 513 000 F / 2 305 € / 3 365 CA$ ; avec bureau virtuel : 2 283 000 F / 3 480 € / 5 080 CA$ ;
+  - Hong Kong : 923 000 F / 1 405 € / 2 055 CA$ ; maintenance : 568 000 F / 865 € / 1 265 CA$ par an.
+- **Tests** : les lignes de chaque devis font le total dans les trois monnaies.
+
 ## [Non publié] – 2026-12-08 · Audy · Rubrique Business (sourcing, voyage d'achat, visa d'affaires)
 
 **Avant :** /business affichait « Bientôt disponible » et un bouton WhatsApp.

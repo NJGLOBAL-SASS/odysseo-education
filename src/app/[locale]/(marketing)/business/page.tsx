@@ -5,6 +5,7 @@ import { setRequestLocale } from "next-intl/server";
 import { brand } from "@/brand";
 import { BUSINESS_TEXTS } from "@/brand/audy/business-texts";
 import { AudyBusinessPage } from "@/components/audy/business/page";
+import { quoteLocale } from "@/brand/audy/quote-texts";
 import { buildPageMetadata, toLocale } from "@/lib/seo";
 
 /** /business : rubrique Business d'Audy (formules, visa d'affaires, demande BIZ-xxx). N'existe pas chez Odysseo. */
@@ -26,5 +27,5 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
 export default function BusinessPage({ params }: { params: { locale: string } }) {
   if (!brand.features.business) notFound();
   setRequestLocale(params.locale);
-  return <AudyBusinessPage />;
+  return <AudyBusinessPage locale={quoteLocale(params.locale)} />;
 }

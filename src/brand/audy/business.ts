@@ -141,21 +141,45 @@ export const BUSINESS = {
     delays: null as string | null,
   },
 
-  /** Pack Installation Chine : honoraires Audy + frais du partenaire au réel. */
+  /**
+   * Grille « S'installer en Chine, tarifs 2027 » (fondateur, 08/12/2026) : prix FERMES dans chaque
+   * devise (pas de « environ »). FCFA du cahier ; euros du cahier, ajustés au plus près pour que les
+   * lignes fassent le total ; CA$ = euros × 1,46 arrondis à 5 (taux choisi par le fondateur).
+   * Valables jusqu'au `validUntil`, sous réserve d'une hausse des frais administratifs chinois.
+   */
+  quotesValidUntil: "2027-03-31",
+  /** Pack Installation Chine (formule 1 Guangzhou, prix fixes ; formule 2 autres villes, sur devis). */
   installChina: {
-    fee: { XAF: 450_000, EUR: 690, CAD: 990 } as Tri,
-    /** Budget total « à partir de » (Guangzhou, bureau virtuel). */
-    from: { XAF: 2_230_000, EUR: 3_400, CAD: 4_950 } as Tri,
+    /** Lignes du devis Guangzhou. `null` = inclus. */
+    lines: {
+      company: { XAF: 577_000, EUR: 880, CAD: 1_285 } as Tri,
+      permits: { XAF: 481_000, EUR: 735, CAD: 1_075 } as Tri,
+      fee: { XAF: 455_000, EUR: 690, CAD: 1_005 } as Tri,
+      pack: { XAF: 1_513_000, EUR: 2_305, CAD: 3_365 } as Tri,
+      virtualOffice: { XAF: 770_000, EUR: 1_175, CAD: 1_715 } as Tri,
+    },
+    /** Honoraires Audy (accompagnement). */
+    fee: { XAF: 455_000, EUR: 690, CAD: 1_005 } as Tri,
+    /** Total Guangzhou avec bureau virtuel (« à partir de »). */
+    from: { XAF: 2_283_000, EUR: 3_480, CAD: 5_080 } as Tri,
+    /** Formule 2 (autres villes, ou bureau réel) : budget indicatif, devis après consultation. */
+    otherCities: { min: { XAF: 1_942_000, EUR: 2_960, CAD: 4_320 } as Tri, max: { XAF: 3_254_000, EUR: 4_960, CAD: 7_240 } as Tri },
+    /** Loyer d'un bureau réel, en yuans par mois, payé au propriétaire. */
+    realOfficeRmb: { min: 1_500, max: 10_000 },
     cities: ["Guangzhou", "Shenzhen", "Foshan", "Yiwu", "Haikou (Hainan)"],
     delay: "20 à 40 jours ouvrés",
   },
-  /** Pack Société Hong Kong : honoraires Audy + frais du partenaire au réel. */
+  /** Pack Société Hong Kong (création à distance, jusqu'à 2 dirigeants ou actionnaires). */
   hongKong: {
-    fee: { XAF: 195_000, EUR: 300, CAD: 440 } as Tri,
-    from: { XAF: 950_000, EUR: 1_450, CAD: 2_120 } as Tri,
-    /** Maintenance à partir de la 2e année, « à partir de 870 € par an, ou 1 100 € avec notre suivi ». */
-    yearlyFromEur: 870,
-    yearlyWithFollowUpEur: 1_100,
+    lines: {
+      company: { XAF: 586_000, EUR: 890, CAD: 1_300 } as Tri,
+      account: { XAF: 140_000, EUR: 215, CAD: 315 } as Tri,
+      fee: { XAF: 197_000, EUR: 300, CAD: 440 } as Tri,
+    },
+    fee: { XAF: 197_000, EUR: 300, CAD: 440 } as Tri,
+    from: { XAF: 923_000, EUR: 1_405, CAD: 2_055 } as Tri,
+    /** Maintenance tout compris à partir de la 2e année, par an. */
+    yearly: { XAF: 568_000, EUR: 865, CAD: 1_265 } as Tri,
   },
   /** Suivi annuel (Chine ou Hong Kong). [PROPOSITION À VALIDER] : null = masqué. */
   annualFollowUp: null as Tri | null,

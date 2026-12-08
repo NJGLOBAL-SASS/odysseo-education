@@ -111,7 +111,7 @@ export default async function BusinessRequestsPage({ searchParams }: { searchPar
               ["Ville en Chine", lbl(CHINA_CITY_LABEL, r.chinaCity)],
               ["Niveau e-commerce", lbl(ECOM_LEVEL_LABEL, r.ecomLevel)],
               ["E-mail", r.email ?? ""],
-              ["Provenance", r.source ?? ""],
+              ["Provenance", r.source === "devis_pdf" ? "Devis PDF téléchargé" : (r.source ?? "")],
             ];
             return (
               <li key={r.id} id={r.code} className={cn("card p-4", highlighted && "ring-2 ring-rouge")}>

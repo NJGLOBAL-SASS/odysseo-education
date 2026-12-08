@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, Check, ChevronDown, MessageCircle, Music2, Shiel
 import { brand } from "@/brand";
 import { BUSINESS, type Tri } from "@/brand/audy/business";
 import { BUSINESS_TEXTS as T } from "@/brand/audy/business-texts";
+import { QUOTE_TEXTS, type QuoteLocale } from "@/brand/audy/quote-texts";
 import { AUDREY_PHOTOS } from "@/brand/audy/team";
 import { Link } from "@/i18n/navigation";
 import { travelMonths, type Offer } from "@/lib/business/options";
@@ -13,6 +14,7 @@ import { audyWhatsappLink } from "@/components/audy/wa";
 import { ChooseButton } from "./choose";
 import { CurrencyProvider, CurrencySwitch, Money, MoneyText } from "./currency";
 import { BusinessForm } from "./form";
+import { QuoteDownload } from "./quote-download";
 import { GroupageCalculator, OnSiteSimulator, TurnkeyCalculator } from "./simulator";
 import { VisaCountry } from "./visa-country";
 
@@ -60,8 +62,8 @@ function Choose({ offer, primary = false, label = O.choose }: { offer: Offer; pr
   );
 }
 
-function Group({ id, g, tone, children }: { id: keyof typeof T.groups; g?: string; tone: "fond" | "carte"; children: React.ReactNode }) {
-  const head = T.groups[id];
+function Group({ id, g, tone, head: override, children }: { id: keyof typeof T.groups; g?: string; tone: "fond" | "carte"; head?: { eyebrow: string; title: string }; children: React.ReactNode }) {
+  const head = override ?? T.groups[id];
   return (
     <section id={g ?? id} className={`scroll-mt-20 py-14 sm:py-20 ${tone === "fond" ? "bg-fond" : "bg-carte"}`}>
       <div className="wrap-site">
@@ -105,7 +107,8 @@ function Table({ head, rows }: { head: readonly string[]; rows: readonly (readon
 }
 
 /** Page /business d'Audy : offres par besoin, calculateurs, visa d'affaires, implantation en Asie, preuves, FAQ, demande. */
-export function AudyBusinessPage() {
+export function AudyBusinessPage({ locale = "fr" }: { locale?: QuoteLocale }) {
+  const Q = QUOTE_TEXTS[locale].page;
   const wa = audyWhatsappLink(T.hero.waText);
   const p = AUDREY_PHOTOS.business;
   const faq = T.faq.items({ replyDelay: B.replyDelay, visaFreeDays: B.visa.visaFreeMaxDays });
@@ -395,66 +398,68 @@ export function AudyBusinessPage() {
         </ul>
       </Group>
 
-      {/* 7. S'implanter en Asie */}
-      <Group id="asie" tone="carte">
+      {/* 7. S'implanter en Asie : Chine et Hong Kong, devis PDF au nom du client (FR ou EN) */}
+      <Group id="asie" tone="carte" head={{ eyebrow: Q.eyebrow, title: Q.title }}>
         <ul className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card>
-            <h3 className="text-2xl">{O.installChina.name}</h3>
-            <p className="text-[15px] font-semibold text-gris">{O.installChina.subtitle}</p>
-            <Price value={B.installChina.from} from big />
-            <p className="mt-4 text-[15px] leading-relaxed">{O.installChina.intro}</p>
+            <h3 className="text-2xl">{Q.china.name}</h3>
+            <p className="text-[15px] font-semibold text-gris">{Q.china.subtitle}</p>
+            <Price value={B.installChina.lines.pack} from={false} big />
+            <p className="mt-4 text-[15px] leading-relaxed">{Q.china.intro}</p>
             <p className="mt-3 text-sm">
-              <MoneyText template={O.installChina.price(slot(0), slot(1))} values={[B.installChina.from, B.installChina.fee]} />
+              <MoneyText template={Q.china.guangzhou(slot(0), slot(1), slot(2))} values={[B.installChina.lines.pack, B.installChina.from, B.installChina.fee]} />
             </p>
-            <p className="mt-2 text-sm">{O.installChina.cities(B.installChina.cities.join(", "))}</p>
-            <p className="mt-3 text-sm text-gris">{O.installChina.included}</p>
-            <p className="mt-2 text-sm text-gris">{O.installChina.excluded}</p>
-            <p className="mt-2 text-sm text-gris">{O.installChina.documents}</p>
-            <p className="mt-2 text-sm">{O.installChina.delay(B.installChina.delay)}</p>
-            <p className="mt-2 text-sm">{O.installChina.path}</p>
-            {B.annualFollowUp && (
-              <p className="mt-2 text-sm">
-                <MoneyText template={O.installChina.followUp(slot(0))} values={[B.annualFollowUp]} />
-              </p>
-            )}
+            <p className="mt-2 text-sm">
+              <MoneyText template={Q.china.others(slot(0), slot(1))} values={[B.installChina.otherCities.min, B.installChina.otherCities.max]} />
+            </p>
+            <p className="mt-2 text-sm">{Q.china.delay}</p>
             <p className="mt-3 flex items-start gap-2 rounded-brand border border-or bg-fond p-3 text-sm font-semibold">
-              <ShieldAlert className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" /> {O.installChina.disclaimer}
+              <ShieldAlert className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" /> {Q.china.disclaimer}
             </p>
-            <Choose offer="install_china" primary />
+            <div className="mt-auto">
+              <QuoteDownload pack="china" locale={locale} packName={Q.china.name} />
+            </div>
           </Card>
 
           <Card>
-            <h3 className="text-2xl">{O.hongKong.name}</h3>
-            <Price value={B.hongKong.from} from big />
-            <p className="mt-4 text-[15px] leading-relaxed">{O.hongKong.intro}</p>
+            <h3 className="text-2xl">{Q.hongkong.name}</h3>
+            <Price value={B.hongKong.from} big />
+            <p className="mt-4 text-[15px] leading-relaxed">{Q.hongkong.intro}</p>
             <p className="mt-3 text-sm">
-              <MoneyText template={O.hongKong.price(slot(0))} values={[B.hongKong.from]} />
+              <MoneyText template={Q.hongkong.price(slot(0), slot(1))} values={[B.hongKong.from, B.hongKong.yearly]} />
             </p>
-            <p className="mt-3 text-sm text-gris">{O.hongKong.included}</p>
-            <p className="mt-2 text-sm text-gris">{O.hongKong.account}</p>
-            <p className="mt-2 text-sm">{O.hongKong.delays}</p>
-            <p className="mt-2 text-sm">{O.hongKong.yearly(money(B.hongKong.yearlyFromEur, "EUR"), money(B.hongKong.yearlyWithFollowUpEur, "EUR"))}</p>
-            <p className="mt-3 text-sm font-semibold">{O.hongKong.warning}</p>
+            <p className="mt-3 text-sm font-semibold">{Q.hongkong.warning}</p>
             <p className="mt-3 flex items-start gap-2 rounded-brand border border-or bg-fond p-3 text-sm font-semibold">
-              <ShieldAlert className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" /> {O.hongKong.disclaimer}
+              <ShieldAlert className="mt-0.5 h-4 w-4 flex-shrink-0 text-rouge" /> {Q.hongkong.disclaimer}
             </p>
-            <Choose offer="hong_kong" />
+            <div className="mt-auto">
+              <QuoteDownload pack="hongkong" locale={locale} packName={Q.hongkong.name} />
+            </div>
           </Card>
         </ul>
 
+        <div className="reveal mt-6 flex flex-col gap-3 rounded-brand border border-bord bg-fond p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[15px]">
+            <MoneyText template={Q.consultation(slot(0))} values={[B.consultation.price]} />
+          </p>
+          <ChooseButton offer="consultation" className="btn-ghost flex-shrink-0 sm:!w-auto sm:px-5">
+            {Q.bookConsultation} <ArrowRight className="h-4 w-4" />
+          </ChooseButton>
+        </div>
+
         <div className="reveal mt-8">
-          <h3 className="text-2xl">{O.compareAsia.title}</h3>
+          <h3 className="text-2xl">{Q.compareTitle}</h3>
           <Table
-            head={["", "Chine", "Hong Kong"]}
+            head={Q.compareHead}
             rows={[
-              ...O.compareAsia.rows.map(([a, b, c]) => [<strong key="k">{a}</strong>, b, c]),
+              ...QUOTE_TEXTS[locale].hongkong.compare("", "").slice(0, 3).map(([a, b, c]) => [<strong key="k">{a}</strong>, b, c]),
               [
-                <strong key="k">{O.compareAsia.budget}</strong>,
+                <strong key="k">{Q.budget}</strong>,
                 <span key="c">
-                  {O.from} <Money value={B.installChina.from} className="font-bold" />
+                  {Q.from} <Money value={B.installChina.from} className="font-bold" />
                 </span>,
                 <span key="h">
-                  {O.from} <Money value={B.hongKong.from} className="font-bold" />
+                  {Q.from} <Money value={B.hongKong.from} className="font-bold" />
                 </span>,
               ],
             ]}
