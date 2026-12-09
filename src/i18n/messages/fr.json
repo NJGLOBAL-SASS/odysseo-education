@@ -155,7 +155,7 @@
       "vous": { "name": "Vous", "title": "Vous", "intro": "Pour vous identifier et vous contacter." },
       "parcours": { "name": "Parcours", "title": "Votre parcours", "intro": "Les universités regardent d'abord votre dernier diplôme." },
       "projet": { "name": "Projet", "title": "Votre projet en Chine", "intro": "Pour vous proposer les bonnes offres." },
-      "validation": { "name": "Validation", "title": "Dernière étape", "intro": "Encore 3 petites questions." }
+      "validation": { "name": "Validation", "title": "Dernière étape", "intro": "Encore quelques questions, puis votre passeport." }
     },
     "fields": {
       "fullName": { "label": "Nom et prénom", "placeholder": "Ex. KAMGA Paul" },
@@ -215,7 +215,7 @@
         "label": "Parlez-vous anglais ?",
         "options": { "yes": "Oui", "little": "Un peu", "no": "Non" }
       },
-      "englishCertificate": {"label": "Avez-vous un certificat d'anglais ?", "options": {"ielts": "IELTS", "toefl": "TOEFL", "duolingo": "Duolingo", "studiedInEnglish": "Pas de certificat, mais études faites en anglais", "none": "Pas de certificat"}},
+      "englishCertificate": {"label": "Avez-vous un certificat d'anglais ?", "options": {"ielts": "IELTS", "toefl": "TOEFL", "duolingo": "Duolingo", "studiedInEnglish": "Pas de certificat, mais études faites en anglais", "none": "Pas de certificat"}, "noneYes": "Pas de certificat, mais je parle anglais", "noneLittle": "Pas de certificat, peu ou pas d'anglais"}, "passportBlock": "Votre passeport",
       "englishScore": {"label": "Votre score {type}", "hint": {"ielts": "Entre 0 et 9, ex. 6,5", "toefl": "Entre 0 et 120, ex. 85", "duolingo": "Entre 10 et 160, ex. 110"}},
       "hsk": {"label": "Niveau de chinois (HSK)", "options": {"0": "Aucun", "2": "HSK 1-2", "3": "HSK 3", "4": "HSK 4", "5": "HSK 5", "6": "HSK 6"}},
       "bankStatement": {"label": "Moi ou ma famille pouvons montrer sur un relevé bancaire environ…", "hint": "Certaines universités demandent un relevé au nom de l'étudiant ou d'un parent. Ce n'est pas un paiement.", "options": {"lt2500": "Moins de 2 500 USD", "2500-5000": "2 500 à 5 000 USD", "5000-10000": "5 000 à 10 000 USD", "gt10000": "Plus de 10 000 USD", "unknown": "Je ne sais pas"}},

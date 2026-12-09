@@ -70,6 +70,23 @@ export function asksReportRecipients(data: IntakeDraft) {
   return needsGuardian(data) && !isMinor(data);
 }
 
+/** Numéro, date d'expiration et (formulaire strict) photo du passeport, quand il est déclaré valide. */
+function passportErrors(data: IntakeDraft, m: Messages): StepErrors {
+  const errors: StepErrors = {};
+  if (data.passportStatus !== "valid") return errors;
+  if (!data.passportNumber.trim()) errors.passportNumber = m.required;
+  else if (!isValidPassportNumber(data.passportNumber)) errors.passportNumber = m.passportNumber;
+  if (!data.passportExpiry) errors.passportExpiry = m.required;
+  else if (!parseIsoDate(data.passportExpiry)) errors.passportExpiry = m.required;
+  else if (!isFuturePassportExpiry(data.passportExpiry)) errors.passportExpiry = m.passportExpired;
+  // ODY-58 : encore valide 6 mois après la rentrée visée, et photo du passeport obligatoire.
+  else if (brand.features.strictIntake && data.targetIntake && !passportValidForIntake(data.passportExpiry, data.targetIntake)) {
+    errors.passportExpiry = m.passportTooShort;
+  }
+  if (brand.features.strictIntake && !data.passportScanUrl) errors.passportScanUrl = m.passportScanRequired;
+  return errors;
+}
+
 export function validateStep(step: number, data: IntakeDraft, m: Messages, degreeOptions: string[] = []): StepErrors {
   const errors: StepErrors = {};
   const req = (cond: boolean, field: keyof IntakeDraft) => {
@@ -146,19 +163,8 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
     if (data.domains.length > MAX_DOMAINS) errors.domains = m.domainsMax;
     if (data.domains.includes("autre")) req(data.fieldOther.trim().length > 0, "fieldOther");
     req(data.passportStatus.length > 0, "passportStatus");
-    // ODY-55 : « Oui valide / En cours / Non » obligatoire ; sans passeport la demande part quand même (score plus bas).
-    if (data.passportStatus === "valid") {
-      req(data.passportNumber.trim().length > 0, "passportNumber");
-      if (data.passportNumber.trim() && !isValidPassportNumber(data.passportNumber)) errors.passportNumber = m.passportNumber;
-      req(data.passportExpiry.length > 0, "passportExpiry");
-      if (data.passportExpiry && !parseIsoDate(data.passportExpiry)) errors.passportExpiry = m.required;
-      else if (data.passportExpiry && !isFuturePassportExpiry(data.passportExpiry)) errors.passportExpiry = m.passportExpired;
-      // ODY-58 : encore valide 6 mois après la rentrée visée, et photo du passeport obligatoire.
-      else if (brand.features.strictIntake && data.passportExpiry && data.targetIntake && !passportValidForIntake(data.passportExpiry, data.targetIntake)) {
-        errors.passportExpiry = m.passportTooShort;
-      }
-      if (brand.features.strictIntake && !data.passportScanUrl) errors.passportScanUrl = m.passportScanRequired;
-    }
+    // 2026-12-10 : formulaire strict → numéro, date et photo vérifiés à la dernière étape.
+    if (!brand.features.strictIntake) Object.assign(errors, passportErrors(data, m));
     if (brand.features.strictIntake && data.passportStatus !== "valid") errors.passportStatus = m.passportRequired;
     req(data.englishCertificate.length > 0, "englishCertificate");
     if (isScoredCertificate(data.englishCertificate)) {
@@ -168,13 +174,17 @@ export function validateStep(step: number, data: IntakeDraft, m: Messages, degre
       }
     }
     if (asksEnglishLevel(data)) req(data.englishLevel.length > 0, "englishLevel");
-    req(data.hsk.length > 0, "hsk");
-    req(data.bankStatement.length > 0, "bankStatement");
+    // 2026-12-10 : formulaire strict → HSK facultatif (« Aucun » par défaut), relevé bancaire retiré.
+    if (!brand.features.strictIntake) {
+      req(data.hsk.length > 0, "hsk");
+      req(data.bankStatement.length > 0, "bankStatement");
+    }
     req((BUDGET_BANDS as readonly string[]).includes(data.budgetBand), "budgetBand");
     req((INTAKES as readonly string[]).includes(data.targetIntake), "targetIntake");
   }
 
   if (step === 3) {
+    if (brand.features.strictIntake) Object.assign(errors, passportErrors(data, m));
     if (brand.features.partners) {
       req(data.referred.length > 0, "referred");
       if (data.referred === "yes") {

@@ -705,7 +705,7 @@
       "validation": {
         "name": "Validation",
         "title": "Last step",
-        "intro": "Just 3 more short questions."
+        "intro": "A few more questions, then your passport."
       }
     },
     "fields": {
@@ -839,8 +839,11 @@
           "duolingo": "Duolingo",
           "studiedInEnglish": "No certificate, but I studied in English",
           "none": "No certificate"
-        }
+        },
+        "noneYes": "No certificate, but I speak English",
+        "noneLittle": "No certificate, little or no English"
       },
+      "passportBlock": "Your passport",
       "englishScore": {
         "label": "Your {type} score",
         "hint": {

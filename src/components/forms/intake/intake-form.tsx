@@ -321,6 +321,9 @@ export function IntakeForm() {
       bacSeriesDetail: BAC_DETAIL_SHOWN.includes(bacSeries) ? data.bacSeriesDetail.trim() : "",
       passportNumber: passportValid ? normalizePassportNumber(data.passportNumber) : "",
       passportExpiry: passportValid ? data.passportExpiry : "",
+      // 2026-12-10 : formulaire strict → HSK facultatif et relevé bancaire non demandé.
+      hsk: data.hsk || "0",
+      bankStatement: data.bankStatement || "unknown",
       // ODY-55 : moyenne toujours sur 20 ; « inconnue » seulement avec la photo des relevés.
       averageScale: data.averageUnknown ? "unknown" : "20",
       averageValue: data.averageUnknown ? "" : data.averageValue,

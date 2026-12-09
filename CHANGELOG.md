@@ -1,5 +1,15 @@
 # Changelog
 
+## [Non publié] – 2026-12-10 · Étape 3 du formulaire allégée (Audy)
+
+### Modifié
+- **Étape « Projet » : 6 questions au lieu de 11.** Beaucoup d'abandons à cette étape. Retirés ou déplacés (formulaire strict, Audy seulement) :
+  - **relevé bancaire en USD** retiré (le budget en FCFA suffit ; enregistré « Je ne sais pas ») ;
+  - **anglais en une seule question** (certificat, ou « pas de certificat, je parle anglais / peu ou pas d'anglais ») ;
+  - **niveau de chinois (HSK) facultatif** (« Aucun » si non répondu) ;
+  - **numéro, date d'expiration et photo du passeport** déplacés à la dernière étape, juste avant l'envoi. Mêmes contrôles qu'avant (validité 6 mois après la rentrée, photo obligatoire).
+- **Dernière étape** : « Où en êtes-vous ? » n'est plus reposée (déjà au premier écran). Titre « Dernière étape ».
+
 ## [Non publié] – 2026-12-10 · Diplôme au premier écran, liste des diplômes réduite
 
 ### Modifié

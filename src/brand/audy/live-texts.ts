@@ -54,7 +54,7 @@ interface LiveTexts {
 
 const FR: LiveTexts = {
   form: {
-    intro: "Une dernière question, et c'est envoyé.",
+    intro: "Quelques questions et votre passeport, puis c'est envoyé.",
     question: (b) => `Comment avez-vous connu ${b} ?`,
     options: {
       live: "En live TikTok",
@@ -141,7 +141,7 @@ const FR: LiveTexts = {
 
 const EN: LiveTexts = {
   form: {
-    intro: "One last question and you are done.",
+    intro: "A few questions and your passport, then you are done.",
     question: (b) => `How did you hear about ${b}?`,
     options: {
       live: "A TikTok live",

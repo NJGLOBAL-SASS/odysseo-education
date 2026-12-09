@@ -11,9 +11,9 @@ import { liveTexts } from "@/brand/audy/live-texts";
 import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
 import { formatPrix } from "@/brand/price";
 import { PAYERS, START_READINESS } from "@/lib/qualification";
-import { READY_STATES } from "@/lib/strict-intake";
 import { PROGRAM_BY_LEVEL, firstInstallment, isSurDevis, tarifOf } from "@/lib/pricing/tarifs";
 import { DocUpload } from "./doc-upload";
+import { PassportDetails } from "./passport-details";
 
 export function StepValidation({
   data,
@@ -113,15 +113,18 @@ export function StepValidation({
       )}
 
       {/* ODY-55 §2 : questions d'engagement, prix annoncé avant l'envoi, pièces facultatives. */}
-      <Field label={t("fields.readiness.label")} required error={errors.startReadiness}>
-        <ChipGroup
-          name="readiness"
-          value={data.startReadiness}
-          onChange={(v) => onChange("startReadiness", v)}
-          column
-          options={(brand.features.strictIntake ? READY_STATES : START_READINESS).map((v) => ({ value: v, label: t(`fields.readiness.options.${v}`) }))}
-        />
-      </Field>
+      {/* 2026-12-10 : formulaire strict → déjà posée au premier écran. */}
+      {!brand.features.strictIntake && (
+        <Field label={t("fields.readiness.label")} required error={errors.startReadiness}>
+          <ChipGroup
+            name="readiness"
+            value={data.startReadiness}
+            onChange={(v) => onChange("startReadiness", v)}
+            column
+            options={START_READINESS.map((v) => ({ value: v, label: t(`fields.readiness.options.${v}`) }))}
+          />
+        </Field>
+      )}
 
       {/* ODY-59 : langue du rapport (consigne transmise pour la rédaction, messages et relances). */}
       <Field label={t("fields.reportLanguage.label")} hint={t("fields.reportLanguage.hint")} required error={errors.reportLanguage}>
@@ -163,6 +166,11 @@ export function StepValidation({
           onChange={(url) => onChange("passportScanUrl", url)}
         />
       </Field>
+      )}
+
+      {/* 2026-12-10 : passeport en dernier (formulaire strict), quand le dossier est presque envoyé. */}
+      {brand.features.strictIntake && data.passportStatus === "valid" && (
+        <PassportDetails data={data} errors={errors} onChange={onChange} withScan title={t("fields.passportBlock")} />
       )}
 
       {opening != null && total != null && (
