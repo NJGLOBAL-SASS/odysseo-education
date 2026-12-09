@@ -67,16 +67,18 @@ const messages: Messages = {
   englishScore: ({ type }) => `englishScore:${type}`,
 };
 const degrees = fr.intake.fields.degree.options;
+// Liste du 2026-12-10 : 0 Bac / BT / GCE A Level · 1 Licence / Bachelor · 2 Diplôme d'ingénieur · 3 Master.
 
 const step2 = (over: Partial<IntakeDraft>) =>
-  validateStep(1, { ...emptyDraft, currentSituation: "student", currentDegree: "none", highestDegree: degrees[5], degreeYear: "2024", averageScale: "20", averageValue: "13,5", originalDiplomas: "yes", degreeField: "Génie civil", country: "Cameroun", bacSeries: "bac-c", ...over }, messages, degrees);
+  validateStep(1, { ...emptyDraft, currentSituation: "student", currentDegree: "none", highestDegree: degrees[1], degreeYear: "2024", averageScale: "20", averageValue: "13,5", originalDiplomas: "yes", degreeField: "Génie civil", country: "Cameroun", bacSeries: "bac-c", ...over }, messages, degrees);
 
-test("étape 2 : filière obligatoire pour Licence / Master, jamais pour Bac / BT", () => {
+test("étape 2 : filière obligatoire pour Licence, ingénieur, Master ; jamais pour le Bac", () => {
   assert.deepEqual(step2({}), {});
   assert.equal(step2({ degreeField: "" }).degreeField, "required");
-  assert.equal(step2({ highestDegree: degrees[6], degreeField: "" }).degreeField, "required");
+  assert.equal(step2({ highestDegree: degrees[3], degreeField: "" }).degreeField, "required");
+  assert.equal(step2({ highestDegree: degrees[2], degreeField: "" }).degreeField, "required", "ingénieur");
   assert.equal(step2({ highestDegree: degrees[0], degreeField: "" }).degreeField, undefined);
-  assert.equal(step2({ highestDegree: degrees[1], degreeField: "" }).degreeField, undefined);
+  assert.equal(step2({ highestDegree: "BTS" }).highestDegree, "required", "BTS / HND / DUT retirés de la liste");
   assert.equal(step2({ averageValue: "25" }).averageValue, "average/20");
   assert.equal(step2({ averageValue: "" }).averageValue, "average/20", "ODY-55 : moyenne obligatoire");
   assert.equal(step2({ averageUnknown: true, averageValue: "" }).averageValue, undefined);
@@ -85,7 +87,7 @@ test("étape 2 : filière obligatoire pour Licence / Master, jamais pour Bac / B
 });
 
 const step3 = (over: Partial<IntakeDraft>) =>
-  validateStep(2, { ...emptyDraft, highestDegree: degrees[5], targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "AA1234567", passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "2500-5000", budgetBand: "1500-3000", targetIntake: "september", ...over }, messages, degrees);
+  validateStep(2, { ...emptyDraft, highestDegree: degrees[1], targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "AA1234567", passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "2500-5000", budgetBand: "1500-3000", targetIntake: "september", ...over }, messages, degrees);
 
 test("étape 3 : IELTS sans score bloque, 6,5 passe, 10 est refusé ; 2 domaines maximum", () => {
   assert.deepEqual(step3({}), {});
@@ -100,7 +102,7 @@ test("étape 3 : IELTS sans score bloque, 6,5 passe, 10 est refusé ; 2 domaines
 test("API : le schéma serveur accepte un dossier complet et refuse un IELTS hors bornes", () => {
   const base = {
     fullName: "Paul Kamga", whatsapp: "+237600000000", email: "paul@example.com", dateOfBirth: "2000-01-01",
-    country: "Cameroun", city: "Douala", managedBy: "self", currentSituation: "student", highestDegree: degrees[5],
+    country: "Cameroun", city: "Douala", managedBy: "self", currentSituation: "student", highestDegree: degrees[1],
     degreeYear: "2024", degreeField: "Génie civil", bacSeries: "bac-d", averageValue: "13,5", averageScale: "20", originalDiplomas: "yes",
     targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "aa 1234567",
     passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "5000-10000", budgetBand: "3000-5000", targetIntake: "september",
@@ -112,7 +114,7 @@ test("API : le schéma serveur accepte un dossier complet et refuse un IELTS hor
   assert.equal(intakeSchema.safeParse({ ...base, englishCertificate: "none" }).success, false, "niveau d'anglais requis");
   // ODY-55 : sans passeport la demande passe (numéro non demandé) ; série du bac exigée dès le bac.
   assert.equal(intakeSchema.safeParse({ ...base, passportStatus: "none", passportNumber: "", passportExpiry: "" }).success, true);
-  assert.equal(intakeSchema.safeParse({ ...base, targetLevel: "master", highestDegree: degrees[3] }).success, false, "DUT → pas de Master");
+  assert.equal(intakeSchema.safeParse({ ...base, targetLevel: "master", highestDegree: "DUT" }).success, false, "ancien DUT → pas de Master");
   assert.equal(intakeSchema.safeParse({ ...base, targetIntake: "later" }).success, false, "plus de « Plus tard »");
   assert.equal(intakeSchema.safeParse({ ...base, averageScale: "100" }).success, false, "moyenne sur 20");
   assert.equal(intakeSchema.safeParse({ ...base, passportNumber: "" }).success, false);
@@ -122,13 +124,13 @@ test("API : le schéma serveur accepte un dossier complet et refuse un IELTS hor
   assert.equal(intakeSchema.safeParse({ ...base, bacSeries: "bac-tech-industrial", bacSeriesDetail: "F4" }).success, true);
   assert.equal(intakeSchema.safeParse({ ...base, country: "Sénégal", bacSeries: "foreign", bacSeriesDetail: "Bac S1" }).success, true);
   assert.equal(intakeSchema.safeParse({ ...base, country: "Sénégal", bacSeries: "foreign" }).success, false);
-  assert.equal(intakeSchema.safeParse({ ...base, highestDegree: degrees[1], targetLevel: "licence", degreeField: "", bacSeries: "" }).success, true, "BT : pas de série de bac");
+  assert.equal(intakeSchema.safeParse({ ...base, highestDegree: "BT (Brevet de technicien)", targetLevel: "licence", degreeField: "", bacSeries: "" }).success, true, "ancien BT : pas de série de bac");
 });
 
 test("étape 2 : série du bac obligatoire dès le bac (menu au Cameroun, texte libre ailleurs)", () => {
   assert.equal(step2({ bacSeries: "" }).bacSeries, "required");
   assert.equal(step2({ highestDegree: degrees[0], bacSeries: "" }).bacSeries, "required");
-  assert.equal(step2({ highestDegree: degrees[1], bacSeries: "" }).bacSeries, undefined, "BT");
+  assert.equal(step2({ highestDegree: degrees[2], bacSeries: "" }).bacSeries, "required", "ingénieur : série du bac aussi");
   assert.equal(step2({ bacSeries: "gce-science" }).bacSeriesDetail, undefined, "matières GCE facultatives");
   assert.equal(step2({ bacSeries: "bac-tech-commercial" }).bacSeriesDetail, "required");
   assert.equal(step2({ bacSeries: "other", bacSeriesDetail: "Bac F7" }).bacSeriesDetail, undefined);
@@ -139,7 +141,8 @@ test("étape 2 : série du bac obligatoire dès le bac (menu au Cameroun, texte 
 test("étape 3 : statut du passeport obligatoire ; numéro et date d'expiration si valide ; niveau filtré", () => {
   assert.equal(step3({ passportStatus: "" }).passportStatus, "required");
   assert.deepEqual(step3({ passportStatus: "none", passportNumber: "", passportExpiry: "" }), {});
-  assert.equal(step3({ highestDegree: degrees[3] }).targetLevel, "required", "DUT → pas de Master");
+  assert.equal(step3({ highestDegree: degrees[0] }).targetLevel, "required", "Bac → pas de Master");
+  assert.deepEqual(step3({ highestDegree: degrees[2] }), {}, "ingénieur → Master possible");
   assert.equal(step3({ budgetBand: "" }).budgetBand, "required");
   assert.equal(step3({ targetIntake: "later" }).targetIntake, "required");
   assert.equal(step3({ passportNumber: "" }).passportNumber, "required");
@@ -160,4 +163,16 @@ test("ODY-55 : rang des diplômes (nouvelle et ancienne liste) et niveaux propos
   assert.deepEqual(allowedLevels("Master"), ["doctorat"]);
   assert.equal(budgetFcfaMax("1500-3000"), 3_000_000);
   assert.equal(budgetFcfaMax("gt5000"), null);
+});
+
+test("liste réduite (2026-12-10) : Bac / BT / GCE, Licence, Diplôme d'ingénieur, Master", () => {
+  assert.equal(degreeRank("Bac / BT / GCE A Level"), 1);
+  assert.equal(degreeRank("Licence / Bachelor"), 3);
+  assert.equal(degreeRank("Bachelor's degree (Licence)"), 3);
+  assert.equal(degreeRank("Diplôme d'ingénieur"), 4);
+  assert.equal(degreeRank("Engineering degree"), 4);
+  assert.equal(degreeRank("Master's degree"), 4);
+  assert.equal(degreeRank("__terminale"), -1, "« en terminale » n'est pas un diplôme");
+  assert.deepEqual([...allowedLevels("Diplôme d'ingénieur")], ["master", "doctorat"]);
+  assert.deepEqual([...allowedLevels("Master")], ["doctorat"]);
 });

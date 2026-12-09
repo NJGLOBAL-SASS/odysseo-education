@@ -23,7 +23,7 @@ import { LiveWelcome } from "./live-welcome";
 import { ConfirmModal } from "./confirm-modal";
 import { GateScreen } from "./gate-screen";
 import { ShortTrack } from "./short-track";
-import { gateAnswered, shortTrackReason } from "@/lib/strict-intake";
+import { BAC_PENDING, gateAnswered, shortTrackReason } from "@/lib/strict-intake";
 
 const STEP_COUNT = 4;
 
@@ -385,6 +385,7 @@ export function IntakeForm() {
             onContinue={() => {
               const e: StepErrors = {};
               if (!["valid", "inProgress", "none"].includes(data.passportStatus)) e.passportStatus = t("errors.required");
+              if (data.highestDegree !== BAC_PENDING && !degreeOptions.includes(data.highestDegree)) e.highestDegree = t("errors.required");
               if (!["week", "month", "browsing"].includes(data.startReadiness)) e.startReadiness = t("errors.required");
               setErrors(e);
               if (Object.keys(e).length > 0 || !gateAnswered(data.passportStatus, data.startReadiness)) return;
@@ -398,7 +399,7 @@ export function IntakeForm() {
     );
   }
 
-  const shortReason = brand.features.strictIntake ? shortTrackReason(data.passportStatus, data.startReadiness) : null;
+  const shortReason = brand.features.strictIntake ? shortTrackReason(data.passportStatus, data.startReadiness, data.highestDegree) : null;
   if (shortReason) {
     return (
       <div className="wrap py-4">

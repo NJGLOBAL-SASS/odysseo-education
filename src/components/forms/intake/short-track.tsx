@@ -158,7 +158,7 @@ export function ShortTrack({
           name="prospectLevel"
           value={data.targetLevel}
           onChange={(v) => onChange("targetLevel", v)}
-          options={ALL_LEVELS.map((v) => ({ value: v, label: ti(`fields.level.options.${v}`) }))}
+          options={(reason === "bacPending" ? ALL_LEVELS.slice(0, 2) : ALL_LEVELS).map((v) => ({ value: v, label: ti(`fields.level.options.${v}`) }))}
         />
       </Field>
 

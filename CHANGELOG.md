@@ -1,5 +1,14 @@
 # Changelog
 
+## [Non publié] – 2026-12-10 · Diplôme au premier écran, liste des diplômes réduite
+
+### Modifié
+- **Liste des diplômes** réduite à ceux qui ouvrent le supérieur en Chine : Bac / BT / GCE A Level, Licence / Bachelor, Diplôme d'ingénieur, Master. BTS, HND, DUT et Doctorat retirés. Les anciens dossiers restent lisibles. Diplôme d'ingénieur : Master ou Doctorat proposés.
+- **Premier écran (Audy)** : trois questions au lieu de deux. Le plus haut diplôme est demandé dès l'entrée (repris à l'étape Parcours).
+
+### Ajouté
+- **« Je suis en terminale »** : réponse courte « Bac en cours » (prospect, sans rapport), relance prévue le 20 juillet suivant, après les résultats. Messages WhatsApp préparés en FR et EN.
+
 ## [Non publié] – 2026-12-08 · Relances, suppression d'un profil, étapes du suivi, téléphone
 
 ### Corrigé

@@ -194,7 +194,7 @@ export function passportExpiresSoon(v: string, today = new Date()) {
 /**
  * Rang d'un diplôme, quel que soit le libellé (nouvelle liste fermée ou ancienne liste, FR ou EN) :
  * 0 Probatoire (ancien) · 1 Bac, BT · 2 BTS, DUT, HND · 3 Licence · 4 Master · 5 Doctorat ·
- * 6 Autre (ancien) · -1 inconnu. Les règles (filière, série du bac, niveau accessible) lisent ce rang,
+ * 6 Autre (ancien) · -1 inconnu. Diplôme d'ingénieur : rang du Master (4), mais Master ou Doctorat visés. Les règles (filière, série du bac, niveau accessible) lisent ce rang,
  * jamais la position dans la liste : les anciens dossiers restent lisibles.
  */
 export function degreeRank(label: string | null | undefined): number {
@@ -202,12 +202,17 @@ export function degreeRank(label: string | null | undefined): number {
   if (!d) return -1;
   if (/^(probatoire|gce o)/.test(d)) return 0;
   if (/^(doctorat|phd)/.test(d)) return 5;
-  if (/^master/.test(d)) return 4;
+  if (/^master/.test(d) || isEngineer(d)) return 4;
   if (/^(licence|bachelor)/.test(d)) return 3;
   if (/^(bts|dut|hnd)/.test(d)) return 2;
   if (/^(bac|bt\b|gce a)/.test(d)) return 1;
   if (/^(autre|other)/.test(d)) return 6;
   return -1;
+}
+
+/** Diplôme d'ingénieur (ajouté le 2026-12-10, liste réduite aux diplômes qui ouvrent le supérieur en Chine). */
+export function isEngineer(label: string | null | undefined) {
+  return /^(dipl[oô]me d'ing[ée]nieur|ing[ée]nieur|engineering degree)/i.test((label ?? "").trim());
 }
 
 /** BT (brevet de technicien) : rang du bac, mais sans série de bac à demander. */
@@ -225,6 +230,7 @@ export const LEVELS_BY_DEGREE_RANK: Record<number, readonly string[]> = {
 };
 export const ALL_LEVELS = ["language", "licence", "master", "doctorat"] as const;
 export function allowedLevels(highestDegree: string | null | undefined): readonly string[] {
+  if (isEngineer(highestDegree)) return ["master", "doctorat"];
   return LEVELS_BY_DEGREE_RANK[degreeRank(highestDegree)] ?? ALL_LEVELS;
 }
 

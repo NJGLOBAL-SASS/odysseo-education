@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { minPassportExpiry, passportValidForIntake, shortTrackReason, strictIntakeIssues } from "./strict-intake";
+import { BAC_PENDING, followUpDate, minPassportExpiry, passportValidForIntake, shortTrackReason, strictIntakeIssues } from "./strict-intake";
 
 const blob = (kind: string) => `https://abc.public.blob.vercel-storage.com/documents/formulaire/${kind}/20261207-1-x.jpg`;
 
@@ -35,4 +35,13 @@ test("ODY-58 : pièces manquantes et projet non prêt refusés", () => {
     transcriptsUrl: blob("passport"), startReadiness: "browsing", targetIntake: "march",
   });
   assert.deepEqual(Object.keys(r).sort(), ["passportExpiry", "passportNumber", "passportScanUrl", "passportStatus", "startReadiness", "transcriptsUrl"]);
+});
+
+test("en terminale : réponse courte « Bac en cours », relance après les résultats (20 juillet)", () => {
+  assert.equal(shortTrackReason("valid", "week", BAC_PENDING), "bacPending");
+  assert.equal(shortTrackReason("none", "browsing", BAC_PENDING), "bacPending", "le Bac prime sur le passeport");
+  assert.equal(shortTrackReason("valid", "week", "Licence / Bachelor"), null);
+  assert.equal(followUpDate("bacPending", new Date("2026-12-10T00:00:00Z")).toISOString().slice(0, 10), "2027-07-20");
+  assert.equal(followUpDate("bacPending", new Date("2027-03-01T00:00:00Z")).toISOString().slice(0, 10), "2027-07-20");
+  assert.equal(followUpDate("bacPending", new Date("2027-08-01T00:00:00Z")).toISOString().slice(0, 10), "2028-07-20");
 });

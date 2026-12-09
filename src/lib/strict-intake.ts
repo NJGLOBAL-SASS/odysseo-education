@@ -11,11 +11,15 @@ import { isIntakeFileUrl } from "@/lib/intake-files";
 /** Réponses « prêt » à « Où en êtes-vous ? » (START_READINESS sans « browsing »). */
 export const READY_STATES = ["week", "month"] as const;
 
-export const PROSPECT_REASONS = ["noPassport", "passportInProgress", "browsing"] as const;
+export const PROSPECT_REASONS = ["bacPending", "noPassport", "passportInProgress", "browsing"] as const;
+
+/** Réponse « en terminale » au diplôme du premier écran (jamais enregistrée comme diplôme). */
+export const BAC_PENDING = "__terminale";
 export type ProspectReason = (typeof PROSPECT_REASONS)[number];
 
-/** Raison d'orienter vers la réponse courte ; null = dossier complet possible. Le passeport prime. */
-export function shortTrackReason(passportStatus: string, readiness: string): ProspectReason | null {
+/** Raison d'orienter vers la réponse courte ; null = dossier complet possible. Le Bac prime, puis le passeport. */
+export function shortTrackReason(passportStatus: string, readiness: string, highestDegree = ""): ProspectReason | null {
+  if (highestDegree === BAC_PENDING) return "bacPending";
   if (passportStatus === "none") return "noPassport";
   if (passportStatus === "inProgress") return "passportInProgress";
   if (!(READY_STATES as readonly string[]).includes(readiness)) return "browsing";
@@ -28,9 +32,14 @@ export function gateAnswered(passportStatus: string, readiness: string) {
 }
 
 /** Délai de relance d'un prospect (jours) selon la raison. */
-export const FOLLOW_UP_DAYS: Record<ProspectReason, number> = { noPassport: 45, passportInProgress: 30, browsing: 30 };
+export const FOLLOW_UP_DAYS: Record<ProspectReason, number> = { bacPending: 30, noPassport: 45, passportInProgress: 30, browsing: 30 };
 
 export function followUpDate(reason: ProspectReason, from = new Date()) {
+  // En terminale : relance après les résultats du Bac et du GCE (le 20 juillet qui suit).
+  if (reason === "bacPending") {
+    const july = new Date(Date.UTC(from.getUTCFullYear(), 6, 20));
+    return july.getTime() > from.getTime() ? july : new Date(Date.UTC(from.getUTCFullYear() + 1, 6, 20));
+  }
   return new Date(from.getTime() + FOLLOW_UP_DAYS[reason] * 86_400_000);
 }
 

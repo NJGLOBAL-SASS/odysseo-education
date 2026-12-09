@@ -5,9 +5,10 @@ import { ChevronRight, FileCheck2 } from "lucide-react";
 
 import { Field, ChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
+import { BAC_PENDING } from "@/lib/strict-intake";
 
 /**
- * ODY-58 : premier écran du formulaire en deux voies (Audy). Passeport et projet décident de la
+ * ODY-58 : premier écran du formulaire en deux voies (Audy). Passeport, diplôme et projet décident de la
  * voie : dossier complet (analyse + rapport) ou réponse courte (prospect, sans rapport).
  */
 export function GateScreen({
@@ -22,6 +23,7 @@ export function GateScreen({
   onContinue: () => void;
 }) {
   const t = useTranslations("intake.gate");
+  const degreeOptions = useTranslations("intake").raw("fields.degree.options") as string[];
 
   return (
     <section>
@@ -35,6 +37,16 @@ export function GateScreen({
           onChange={(v) => onChange("passportStatus", v)}
           column
           options={(["valid", "inProgress", "none"] as const).map((v) => ({ value: v, label: t(`passport.options.${v}`) }))}
+        />
+      </Field>
+
+      <Field label={t("degree.label")} hint={t("degree.hint")} required error={errors.highestDegree}>
+        <ChipGroup
+          name="gateDegree"
+          value={data.highestDegree}
+          onChange={(v) => onChange("highestDegree", v)}
+          column
+          options={[...degreeOptions.map((o) => ({ value: o, label: o })), { value: BAC_PENDING, label: t("degree.pending") }]}
         />
       </Field>
 
