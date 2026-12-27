@@ -53,7 +53,7 @@ export default async function PartnersPublicPage({ params }: { params: { locale:
                 ? "Connectez-vous avec votre e-mail ou votre numéro : vous recevez un code et suivez vos étudiants et vos gains, sur ordinateur comme sur téléphone."
                 : "Sign in with your email or phone number: you receive a code and follow your students and earnings, on computer or phone."}
             </p>
-            <Link href="/espace-partenaire" className="btn-primary mt-5 w-full">
+            <Link href="/espace-partenaire" className="btn mt-5 w-full border border-white/40 text-white hover:bg-white/10">
               {isFr ? "Accéder à mon tableau de bord" : "Open my dashboard"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -61,7 +61,7 @@ export default async function PartnersPublicPage({ params }: { params: { locale:
             <UserPlus className="h-6 w-6 text-rouge" />
             <h2 className="mt-3 text-xl font-extrabold">{isFr ? "Devenir partenaire" : "Become a partner"}</h2>
             <p className="mt-1 flex-1 text-sm text-gris">{tApply("ctaText")}</p>
-            <Link href="/partenaires/inscription" className="btn-dark mt-5">
+            <Link href="/partenaires/inscription" className="btn-primary mt-5">
               {isFr ? "S'inscrire gratuitement" : "Sign up for free"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

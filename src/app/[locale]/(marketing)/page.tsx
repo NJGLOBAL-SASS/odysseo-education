@@ -11,6 +11,7 @@ import { getAdmissionLetters } from "@/lib/content/trust";
 import { publicPageMetadata, toLocale } from "@/lib/seo";
 import { brand } from "@/brand";
 import { AudyHome } from "@/components/audy/pages";
+import { ScholarshipSection } from "@/components/site/sections";
 
 // Bloc « Offres à date limite proche » : recalculé chaque jour (les dates limites passent).
 export const revalidate = 86400;
@@ -38,6 +39,7 @@ export default function HomePage({ params }: { params: { locale: string } }) {
       <VideoTestimonials locale={locale} />
       <HowItWorks />
       <ProgramsStrip locale={locale} />
+      <ScholarshipSection locale={locale} className="wrap-site py-7 sm:py-10" />
       <CampusVideos locale={locale} />
       <OffersClosingSoon locale={locale} />
       <PaymentTrust />

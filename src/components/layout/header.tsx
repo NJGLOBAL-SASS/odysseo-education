@@ -38,6 +38,12 @@ export async function Header() {
               {t("partners")}
             </Link>
           )}
+          <Link href="/a-propos" className="hidden hover:text-white lg:inline">
+            {t("about")}
+          </Link>
+          <Link href="/contact" className="hidden hover:text-white lg:inline">
+            {t("contact")}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-4">

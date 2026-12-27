@@ -3,6 +3,7 @@ import { Download, FileText } from "lucide-react";
 
 import type { Locale, Program } from "@/lib/programs";
 import { cn } from "@/lib/utils";
+import { brand } from "@/brand";
 
 /**
  * Téléchargement de la brochure PDF dans les deux langues. La langue de la page
@@ -36,7 +37,8 @@ export async function BrochureDownload({
           data-track-langue={l}
           className={cn(
             "inline-flex min-h-[46px] items-center gap-2 rounded-brand px-4 text-sm font-bold transition-colors",
-            i === 0
+            // Odysseo : un seul bouton rouge par page, l'analyse gratuite. La brochure passe en second.
+            i === 0 && brand.homeVariant === "portail"
               ? "bg-rouge text-white hover:bg-rouge-fonce"
               : tone === "dark"
                 ? "border border-white/25 text-white hover:bg-white/10"

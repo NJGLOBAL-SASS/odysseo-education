@@ -93,6 +93,16 @@ export async function Footer() {
                   {tNav("videos")}
                 </Link>
               </li>
+              <li>
+                <Link href="/a-propos" className="text-texte hover:text-rouge">
+                  {tNav("about")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-texte hover:text-rouge">
+                  {tNav("contact")}
+                </Link>
+              </li>
             </ul>
           </div>
 

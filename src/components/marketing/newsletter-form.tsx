@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Mail, CheckCircle2 } from "lucide-react";
 
+import { brand } from "@/brand";
+
 export function NewsletterForm() {
   const t = useTranslations("newsletter");
   const locale = useLocale();
@@ -47,7 +49,7 @@ export function NewsletterForm() {
             onChange={(e) => setEmail(e.target.value)}
             className="field-input"
           />
-          <button type="submit" disabled={status === "sending"} className="btn-primary !w-auto">
+          <button type="submit" disabled={status === "sending"} className={brand.homeVariant === "portail" ? "btn-primary !w-auto" : "btn-dark sm:!w-auto"}>
             {t("submit")}
           </button>
         </form>

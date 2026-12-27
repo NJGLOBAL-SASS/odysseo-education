@@ -9,6 +9,7 @@ import { equivSuffix } from "@/brand/price";
 import { EquivNote } from "@/components/ui/equiv-note";
 import { ScholarshipCases } from "@/components/audy/scholarship-cases";
 import { IntakeMonths } from "@/components/audy/intake-strip";
+import { ApplicationCalendar, RealCases } from "@/components/site/sections";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -202,7 +203,7 @@ export async function LanguageProgramsSection() {
           </thead>
           <tbody>
             {offers.map(([uni, region, offer], i) => (
-              <tr key={uni} className={cn("border-b border-[#E3E3E8]", i % 2 === 1 && "bg-[#F7F7F8]")}>
+              <tr key={`${uni}-${i}`} className={cn("border-b border-[#E3E3E8]", i % 2 === 1 && "bg-[#F7F7F8]")}>
                 <td className="px-4 py-3">
                   <b>{uni}</b> {region}
                 </td>
@@ -221,22 +222,25 @@ export async function LanguageProgramsSection() {
   );
 }
 
-export async function CalendarSection() {
+export async function CalendarSection({ print }: { print?: boolean }) {
   const t = await getTranslations("programs.calendar");
   // Audy : mini-frise des mois dans chaque carte (fondateur, 04/12/2026).
-  const audyLocale: Locale | null = brand.homeVariant === "portail" ? ((await getLocale()) === "en" ? "en" : "fr") : null;
+  const locale: Locale = (await getLocale()) === "en" ? "en" : "fr";
+  const audyLocale = brand.homeVariant === "portail" ? locale : null;
+  // Odysseo : calendrier mois par mois sur le site ; les brochures PDF restent inchangées.
+  const months = (intake: "march" | "september") => (print ? null : <ApplicationCalendar intake={intake} locale={locale} />);
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
       <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2">
         <HeadCard title={t("marchTitle")} tone="red">
-          {audyLocale ? <IntakeMonths intake="march" locale={audyLocale} text={t.rich("march", { b })} /> : t.rich("march", { b })}
+          {audyLocale ? <IntakeMonths intake="march" locale={audyLocale} text={t.rich("march", { b })} /> : <>{t.rich("march", { b })}{months("march")}</>}
         </HeadCard>
         <HeadCard title={t("septemberTitle")} tone="black">
           {audyLocale ? (
             <IntakeMonths intake="september" locale={audyLocale} text={t.rich("september", { b })} />
           ) : (
-            t.rich("september", { b })
+            <>{t.rich("september", { b })}{months("september")}</>
           )}
         </HeadCard>
       </div>
@@ -755,7 +759,7 @@ export async function ProgramBody({
   const groups: ReactNode[][] = degree
     ? [
         [<SupportSection key="support" program={program} locale={locale} />, support],
-        [<ScholarshipsSection key="sch" program={program} locale={locale} />, <CalendarSection key="cal" />],
+        [<ScholarshipsSection key="sch" program={program} locale={locale} />, <CalendarSection key="cal" print={print} />],
         [
           <TimelineSection key="tl" program={program} locale={locale} />,
           program.example === "bachelorScholarship" ? (
@@ -763,9 +767,13 @@ export async function ProgramBody({
           ) : (
             <JourneySection key="jr" program={program} locale={locale} />
           ),
-          // Audy : trois vraies bourses Master / Doctorat (web seulement, jamais dans les brochures).
-          brand.homeVariant === "portail" && !print && (program.slug === "master" || program.slug === "doctorat") ? (
-            <ScholarshipCases key="cases" level={program.slug} locale={locale} />
+          // Trois vraies bourses Master / Doctorat (web seulement, jamais dans les brochures).
+          !print && (program.slug === "master" || program.slug === "doctorat") ? (
+            brand.homeVariant === "portail" ? (
+              <ScholarshipCases key="cases" level={program.slug} locale={locale} />
+            ) : (
+              <RealCases key="cases" level={program.slug} locale={locale} />
+            )
           ) : null,
         ],
         [<ArrivalSection key="arr" />, <TicketSection key="tk" />],
@@ -775,7 +783,7 @@ export async function ProgramBody({
     : [
         [<SupportSection key="support" program={program} locale={locale} />, support],
         [<LanguageProgramsSection key="lp" />],
-        [<CalendarSection key="cal" />, <ArrivalSection key="arr" />],
+        [<CalendarSection key="cal" print={print} />, <ArrivalSection key="arr" />],
         [<TicketSection key="tk" />, price],
         [<PaymentSection key="pay" program={program} locale={locale} />, extra, <RefundSection key="ref" program={program} locale={locale} />, <NotIncludedSection key="ni" program={program} />],
         [<VisaSection key="visa" />, closing],

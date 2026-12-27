@@ -13,6 +13,7 @@ import { ProofDocuments } from "@/components/trust/proof-documents";
 import { getProofDocuments } from "@/lib/content/trust";
 import { Testimonials } from "@/components/trust/testimonials";
 import { brand } from "@/brand";
+import { AnalysisButton } from "@/components/site/sections";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => PROGRAMS.map((p) => ({ locale, slug: p.slug })));
@@ -64,10 +65,19 @@ export default async function ProgramPage({ params }: { params: { locale: string
           </p>
           <p className="mt-1 text-sm font-bold">{t("hero.intakes", { edition: program.edition[locale] })}</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <BrochureDownload program={program} locale={locale} tone="dark" />
-            <Link href="/postuler" className="inline-flex min-h-[46px] items-center gap-2 px-1 text-sm font-bold text-white hover:underline">
-              {t("hero.apply")} <ArrowRight className="h-4 w-4" />
-            </Link>
+            {brand.homeVariant === "portail" ? (
+              <>
+                <BrochureDownload program={program} locale={locale} tone="dark" />
+                <Link href="/postuler" className="inline-flex min-h-[46px] items-center gap-2 px-1 text-sm font-bold text-white hover:underline">
+                  {t("hero.apply")} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <AnalysisButton locale={locale} place={`cursus-${program.slug}`} />
+                <BrochureDownload program={program} locale={locale} tone="dark" />
+              </>
+            )}
           </div>
         </div>
         <div className="h-[5px] bg-rouge" />

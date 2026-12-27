@@ -17,6 +17,8 @@ const LINKS = [
   { href: "/services", key: "services" },
   { href: "/partenaires", key: "partners" },
   { href: "/faq", key: "faq" },
+  { href: "/a-propos", key: "about" },
+  { href: "/contact", key: "contact" },
 ] as const;
 // ODY-51 : pas de programme partenaires pour certaines marques (Audy).
 const VISIBLE_LINKS = LINKS.filter((l) => brand.features.partners || l.href !== "/partenaires");
@@ -100,7 +102,7 @@ export function MobileNav() {
                     onClick={() => setOpen(false)}
                     aria-current={isActive(href) ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between py-4 text-lg font-semibold",
+                      "flex items-center justify-between py-3 text-lg font-semibold",
                       isActive(href) ? "text-white" : "text-[#C9C9D1] hover:text-white"
                     )}
                   >

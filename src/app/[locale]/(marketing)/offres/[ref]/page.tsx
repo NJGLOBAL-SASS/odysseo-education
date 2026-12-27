@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowRight, CalendarClock, Info, MessageCircle } from "lucide-react";
 
 import { locales } from "@/i18n/config";
+import { brand } from "@/brand";
 import { Link } from "@/i18n/navigation";
 import { formatDeadline, formatIntake } from "@/components/offers/format";
 import { FORM_LEVEL } from "@/components/offers/offer-card";
@@ -139,7 +140,7 @@ function Cta({ applyHref, waHref, t, light, className }: { applyHref: string; wa
           {t("detail.eligibility")} <ArrowRight className="h-4 w-4" />
         </Link>
         {waHref && (
-          <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="offre_whatsapp" className="btn-wa sm:!w-auto sm:px-6">
+          <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="offre_whatsapp" className={brand.homeVariant === "portail" ? "btn-wa sm:!w-auto sm:px-6" : "inline-flex min-h-[46px] items-center justify-center gap-2 px-2 text-[15px] font-bold underline-offset-4 hover:underline"}>
             <MessageCircle className="h-4 w-4" /> {t("detail.whatsapp")}
           </a>
         )}

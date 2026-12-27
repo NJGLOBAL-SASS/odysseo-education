@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, ListChecks, MessageCircle } from "lucide-react";
 
+import { brand } from "@/brand";
 import { Link } from "@/i18n/navigation";
 import { FaqExplorer } from "@/components/content/faq-explorer";
 import { getFaq } from "@/lib/content/faq";
@@ -31,6 +32,25 @@ export default async function FaqPage({ params }: { params: { locale: string } }
       })),
     ),
   };
+
+  // Audy garde son ordre ; Odysseo : l'analyse gratuite d'abord, WhatsApp en simple lien.
+  const whatsapp = waNumber ? (
+              <a
+                key="whatsapp"
+                href={`https://wa.me/${waNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-location="faq"
+                className={brand.homeVariant === "portail" ? "btn-wa sm:!w-auto" : "inline-flex min-h-[46px] items-center justify-center gap-2 px-2 text-[15px] font-bold underline-offset-4 hover:underline"}
+              >
+                <MessageCircle className="h-5 w-5" /> {t("whatsapp")}
+              </a>
+  ) : null;
+  const analysis = (
+            <Link key="analysis" href="/postuler" className="btn-primary sm:!w-auto">
+              {t("freeAnalysis")} <ArrowRight className="h-4 w-4" />
+            </Link>
+  );
 
   return (
     <div className="relative">
@@ -63,20 +83,7 @@ export default async function FaqPage({ params }: { params: { locale: string } }
           <h2 className="text-xl font-extrabold sm:text-2xl">{t("notFoundTitle")}</h2>
           <p className="mt-2 text-[15px] text-[#D4D4DA]">{t("notFoundText")}</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            {waNumber && (
-              <a
-                href={`https://wa.me/${waNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track-location="faq"
-                className="btn-wa sm:!w-auto"
-              >
-                <MessageCircle className="h-5 w-5" /> {t("whatsapp")}
-              </a>
-            )}
-            <Link href="/postuler" className="btn-primary sm:!w-auto">
-              {t("freeAnalysis")} <ArrowRight className="h-4 w-4" />
-            </Link>
+            {brand.homeVariant === "portail" ? [whatsapp, analysis] : [analysis, whatsapp]}
           </div>
         </section>
       </div>

@@ -34,10 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? [
           { path: "/etudes", priority: 0.9, changeFrequency: "weekly" as const },
           { path: "/business", priority: 0.5, changeFrequency: "monthly" as const },
-          { path: "/a-propos", priority: 0.6, changeFrequency: "monthly" as const },
-          { path: "/contact", priority: 0.6, changeFrequency: "monthly" as const },
         ]
       : []),
+    { path: "/a-propos", priority: 0.6, changeFrequency: "monthly" },
+    { path: "/contact", priority: 0.6, changeFrequency: "monthly" },
     { path: PUBLIC_PAGE_PATHS.faq, priority: 0.7, changeFrequency: "monthly" },
     { path: PUBLIC_PAGE_PATHS.guide, priority: 0.6, changeFrequency: "monthly" },
     ...LEGAL_PAGE_PATHS.map((path) => ({ path, priority: 0.2, changeFrequency: "yearly" as const })),

@@ -11,6 +11,7 @@ import { getSitePhoto } from "@/lib/content/trust";
 import { CURSUS_PHOTO } from "@/components/home/sections";
 import { EquivNote } from "@/components/ui/equiv-note";
 import { brand } from "@/brand";
+import { AnalysisButton, ScholarshipSection } from "@/components/site/sections";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("programs", params.locale);
@@ -31,6 +32,7 @@ export default async function ProgramsIndexPage({ params }: { params: { locale: 
           <p className="mb-2 text-sm font-extrabold uppercase tracking-wide text-rouge">{t("index.eyebrow")}</p>
           <h1 className="max-w-2xl text-3xl font-extrabold sm:text-5xl">{t("index.title")}</h1>
           <p className="mt-4 max-w-xl text-[#D4D4DA]">{t("index.intro")}</p>
+          {brand.homeVariant !== "portail" && <AnalysisButton locale={locale} place="cursus" className="mt-6" />}
         </div>
         <div className="h-[5px] bg-rouge" />
       </section>
@@ -76,6 +78,7 @@ export default async function ProgramsIndexPage({ params }: { params: { locale: 
             </article>
           ))}
         </div>
+        {brand.homeVariant !== "portail" && <ScholarshipSection locale={locale} className="mt-12" />}
         <p className="mt-8 text-center text-sm text-gris">{t("index.free")}</p>
       </div>
     </div>
