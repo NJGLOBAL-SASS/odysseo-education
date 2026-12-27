@@ -2,17 +2,22 @@
  * Marque active (ODY-50 §2) : NEXT_PUBLIC_BRAND = odysseo | audy (défaut : odysseo).
  * NEXT_PUBLIC_* est figé au build par Next.js : chaque projet Vercel construit sa marque.
  */
-import { BRANDS, type Brand, type BrandId, type Hex } from "./brands";
+import { AUDY } from "./audy";
+import type { Brand, BrandId, Hex } from "./brands";
+import { ODYSSEO } from "./odysseo";
 
 export type { Brand, BrandId, BrandColors, Hex } from "./brands";
-export { BRANDS } from "./brands";
 
 export function resolveBrandId(value: string | undefined | null): BrandId {
   const v = (value || "").trim().toLowerCase();
-  return v in BRANDS ? (v as BrandId) : "odysseo";
+  return v === "audy" ? "audy" : "odysseo";
 }
 
-export const brand: Brand = BRANDS[resolveBrandId(process.env.NEXT_PUBLIC_BRAND)];
+/**
+ * Comparaison écrite en toutes lettres : au build, Next.js remplace NEXT_PUBLIC_BRAND (normalisé
+ * dans next.config.mjs) et retire du paquet la configuration de l'autre marque.
+ */
+export const brand: Brand = process.env.NEXT_PUBLIC_BRAND === "audy" ? AUDY : ODYSSEO;
 
 /** Clé technique préfixée par la marque (cookies, stockage local, caches) : « odysseo_ref ». */
 export const brandKey = (suffix: string, sep = "_") => `${brand.storagePrefix}${sep}${suffix}`;

@@ -5,6 +5,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 // Marque du build (src/brand). Audy : pas de programme partenaires (ODY-51 §1,
 // features.partners = false dans src/brand/brands.ts) et logos propres pour les PDF.
 const BRAND = (process.env.NEXT_PUBLIC_BRAND || "odysseo").trim().toLowerCase();
+// Valeur normalisée et toujours présente : src/brand/index.ts ne garde que la marque du build.
+process.env.NEXT_PUBLIC_BRAND = BRAND === "audy" ? "audy" : "odysseo";
 const PARTNERS_OFF = BRAND === "audy";
 
 const CONTRACT_FILES = [

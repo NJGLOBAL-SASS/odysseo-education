@@ -22,10 +22,8 @@ import { brand } from "@/brand";
  * Contenus propres à une marque (content/brands/<id>/) : remplacent (preuves) ou complètent
  * (photos) les fichiers communs. Audy reprend les mêmes preuves qu'Odysseo (accords signés). Odysseo : aucun fichier propre, contenus communs inchangés.
  */
-const BRAND_CONTENT: Partial<Record<typeof brand.id, { preuves?: unknown; photos?: unknown; chiffres?: unknown }>> = {
-  audy: { photos: audyPhotosJson, chiffres: audyChiffresJson },
-};
-const OWN = BRAND_CONTENT[brand.id] ?? {};
+const OWN: { preuves?: unknown; photos?: unknown; chiffres?: unknown } =
+  process.env.NEXT_PUBLIC_BRAND === "audy" ? { photos: audyPhotosJson, chiffres: audyChiffresJson } : {};
 
 import type { Locale, ProgramSlug } from "@/lib/programs";
 

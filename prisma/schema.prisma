@@ -52,6 +52,7 @@ model User {
   portalAccountsCreated       PortalAccount[]
   portalMessagesSent          PortalMessage[]
   documentFoldersApproved     DocumentFolder[]     @relation("DocumentFolderApprover")
+  candidateReads              CandidateRead[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -394,6 +395,7 @@ model Candidate {
   checklistItems      ChecklistItem[]
   translationTasks    TranslationTask[]
   payments            Payment[]
+  reads               CandidateRead[]
 
   locale String @default("fr")
 
@@ -756,8 +758,8 @@ model AdmissionReport {
   ouiAt            DateTime? // « L'étudiant a répondu OUI »
   ouiByName        String?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([status])
   @@map("admission_reports")
@@ -1168,6 +1170,8 @@ model Offer {
   isActive               Boolean?    @default(true) @map("is_active")
   inactiveReason         String?     @map("inactive_reason")
   internalNote           String?     @map("internal_note")
+  /// Fiche complète au format du catalogue (offres RK), lue en SQL par src/lib/offers/db-offers.ts.
+  catalogData            Json?       @map("catalog_data")
   importedAt             DateTime?   @default(now()) @map("imported_at") @db.Timestamptz(6)
   updatedAt              DateTime?   @default(now()) @map("updated_at") @db.Timestamptz(6)
 
@@ -1248,4 +1252,26 @@ model BusinessRequest {
 
   @@index([status, createdAt], map: "business_requests_status_idx")
   @@map("business_requests")
+}
+
+// Réglages modifiables dans Paramètres (src/lib/settings.ts, en SQL). Déclarée ici pour que
+// « prisma db push » ne propose jamais de supprimer la table.
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("app_settings")
+}
+
+// Dossiers ouverts par chaque membre (src/lib/candidate-reads.ts, en SQL). Même raison.
+model CandidateRead {
+  userId      String    @map("user_id")
+  candidateId String    @map("candidate_id")
+  readAt      DateTime  @default(now()) @map("read_at") @db.Timestamptz
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@id([userId, candidateId])
+  @@map("candidate_reads")
 }

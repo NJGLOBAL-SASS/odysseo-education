@@ -1,18 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { brand } from "@/brand";
 import { isPortalHost, portalUrl } from "./host";
 import { isAcceptablePassword } from "./password";
 import { canPortalSeeFolder, portalFolderWhere, toPortalFolder } from "./documents";
 import { isTeamHost } from "../hosts";
 
 test("sous-domaine de l'espace étudiant, distinct de l'équipe et du site public", () => {
-  assert.equal(isPortalHost("odysseo-application.vercel.app"), true);
+  assert.equal(isPortalHost(brand.portalHostname), true);
   assert.equal(isPortalHost("application.localhost:3123"), true);
-  assert.equal(isPortalHost("odysseo-education.vercel.app"), false);
-  assert.equal(isPortalHost("team.odysseo-education.com"), false);
-  assert.equal(isTeamHost("odysseo-application.vercel.app"), false);
-  assert.equal(portalUrl("/fr/espace"), "https://odysseo-application.vercel.app/fr/espace");
+  assert.equal(isPortalHost(new URL(brand.siteUrl).host), false);
+  assert.equal(isPortalHost(brand.teamHostname), false);
+  assert.equal(isTeamHost(brand.portalHostname), false);
+  assert.equal(portalUrl("/fr/espace"), `https://${brand.portalHostname}/fr/espace`);
 });
 
 test("mot de passe : 8 caractères minimum, pas seulement des chiffres", () => {

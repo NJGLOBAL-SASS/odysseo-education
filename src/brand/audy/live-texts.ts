@@ -2,6 +2,7 @@
  * Textes du suivi des sources et des lives TikTok (ODY-51 §2), affichés seulement pour une marque
  * avec features.liveTracking (Audy). Séparés de src/i18n/messages pour ne rien changer à Odysseo.
  */
+import { brand } from "@/brand";
 import type { DiscoveryOption, Source, WaTagTexts } from "@/lib/live/sources";
 
 interface LiveTexts {
@@ -71,7 +72,7 @@ const FR: LiveTexts = {
     text: "Vous êtes au bon endroit : remplissez le formulaire, votre rapport gratuit arrive sous 24 h sur WhatsApp.",
   },
   wa: {
-    greeting: "Bonjour Audy",
+    greeting: `Bonjour ${brand.shortName}`,
     phrases: { live: "je viens du LIVE", tiktok: "je viens de TIKTOK", site: "je viens du SITE" },
   },
   sources: {
@@ -158,7 +159,7 @@ const EN: LiveTexts = {
     text: "You are in the right place: fill in the form and your free report arrives within 24 hours on WhatsApp.",
   },
   wa: {
-    greeting: "Hello Audy",
+    greeting: `Hello ${brand.shortName}`,
     phrases: { live: "I come from the LIVE", tiktok: "I come from TIKTOK", site: "I come from the WEBSITE" },
   },
   sources: {

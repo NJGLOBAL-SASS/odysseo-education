@@ -70,7 +70,7 @@ const degrees = fr.intake.fields.degree.options;
 // Liste du 2026-12-10 : 0 Bac / BT / GCE A Level · 1 Licence / Bachelor · 2 Diplôme d'ingénieur · 3 Master.
 
 const step2 = (over: Partial<IntakeDraft>) =>
-  validateStep(1, { ...emptyDraft, currentSituation: "student", currentDegree: "none", highestDegree: degrees[1], degreeYear: "2024", averageScale: "20", averageValue: "13,5", originalDiplomas: "yes", degreeField: "Génie civil", country: "Cameroun", bacSeries: "bac-c", ...over }, messages, degrees);
+  validateStep(1, { ...emptyDraft, currentSituation: "student", currentDegree: "none", highestDegree: degrees[1], degreeYear: "2024", averageScale: "20", averageValue: "13,5", originalDiplomas: "yes", degreeField: "Génie civil", country: "Cameroun", bacSeries: "bac-c", ...over }, messages, degrees, false);
 
 test("étape 2 : filière obligatoire pour Licence, ingénieur, Master ; jamais pour le Bac", () => {
   assert.deepEqual(step2({}), {});
@@ -87,7 +87,7 @@ test("étape 2 : filière obligatoire pour Licence, ingénieur, Master ; jamais 
 });
 
 const step3 = (over: Partial<IntakeDraft>) =>
-  validateStep(2, { ...emptyDraft, highestDegree: degrees[1], targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "AA1234567", passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "2500-5000", budgetBand: "1500-3000", targetIntake: "september", ...over }, messages, degrees);
+  validateStep(2, { ...emptyDraft, highestDegree: degrees[1], targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "AA1234567", passportExpiry: "2099-01-31", englishCertificate: "ielts", englishScore: "6,5", hsk: "0", bankStatement: "2500-5000", budgetBand: "1500-3000", targetIntake: "september", ...over }, messages, degrees, false);
 
 test("étape 3 : IELTS sans score bloque, 6,5 passe, 10 est refusé ; 2 domaines maximum", () => {
   assert.deepEqual(step3({}), {});
@@ -175,4 +175,36 @@ test("liste réduite (2026-12-10) : Bac / BT / GCE, Licence, Diplôme d'ingénie
   assert.equal(degreeRank("__terminale"), -1, "« en terminale » n'est pas un diplôme");
   assert.deepEqual([...allowedLevels("Diplôme d'ingénieur")], ["master", "doctorat"]);
   assert.deepEqual([...allowedLevels("Master")], ["doctorat"]);
+});
+
+// Mêmes étapes avec le formulaire strict (ODY-58) : les deux modes sont testés quelle que soit la marque.
+const strictStep = (step: number, over: Partial<IntakeDraft>) =>
+  validateStep(step, {
+    ...emptyDraft, currentSituation: "student", currentDegree: "none", highestDegree: degrees[1], degreeYear: "2024", averageScale: "20",
+    averageValue: "13,5", originalDiplomas: "yes", degreeField: "Génie civil", country: "Cameroun", bacSeries: "bac-c", transcriptsUrl: "https://x/releve.jpg",
+    targetLevel: "master", domains: ["ingenierie"], passportStatus: "valid", passportNumber: "AA1234567", passportExpiry: "2099-01-31",
+    passportScanUrl: "https://x/passeport.jpg", englishCertificate: "ielts", englishScore: "6,5", budgetBand: "1500-3000", targetIntake: "september", ...over,
+  }, messages, degrees, true);
+
+test("formulaire strict, étape 2 : relevés exigés même avec une moyenne", () => {
+  assert.deepEqual(strictStep(1, {}), {});
+  assert.equal(strictStep(1, { transcriptsUrl: "" }).transcriptsUrl, "transcriptsAlways");
+  assert.equal(step2({ transcriptsUrl: "" }).transcriptsUrl, undefined, "facultatifs hors mode strict");
+});
+
+test("formulaire strict, étape 3 : passeport valide exigé, HSK et relevé bancaire non demandés", () => {
+  assert.deepEqual(strictStep(2, { hsk: "", bankStatement: "" }), {});
+  assert.equal(strictStep(2, { passportStatus: "none" }).passportStatus, "passportRequired");
+  assert.equal(strictStep(2, { passportNumber: "" }).passportNumber, undefined, "numéro demandé à la dernière étape");
+  assert.equal(step3({ hsk: "" }).hsk, "required");
+  assert.equal(step3({ bankStatement: "" }).bankStatement, "required");
+});
+
+test("formulaire strict, étape 4 : numéro, date (6 mois après la rentrée), photo et projet prêt", () => {
+  const e = strictStep(3, { passportNumber: "", passportExpiry: "2027-12-01", passportScanUrl: "", startReadiness: "browsing" });
+  assert.equal(e.passportNumber, "required");
+  assert.equal(e.passportExpiry, "passportTooShort");
+  assert.equal(e.passportScanUrl, "passportScanRequired");
+  assert.equal(e.startReadiness, "required");
+  assert.equal(strictStep(3, { startReadiness: "week" }).passportNumber, undefined);
 });

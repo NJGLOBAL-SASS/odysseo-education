@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { BRANDS, resolveBrandId } from "./index";
+import { BRANDS } from "./all";
+import { resolveBrandId } from "./index";
 import { formatPrix, montantEquivalent, equivSuffix } from "./price";
 import { applyBrandTokens } from "./tokens";
 
