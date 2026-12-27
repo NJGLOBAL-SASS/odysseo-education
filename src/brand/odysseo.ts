@@ -38,7 +38,7 @@ export const ODYSSEO: Brand = {
     watermark: "/images/logo/logo-mark-black-pattern.png",
     favicon: "/images/logo/favicon-64.png",
   },
-  icons: iconSet("/icons"),
+  icons: /* @__PURE__ */ iconSet("/icons"),
   ui: { radius: "12px", cardShadow: "0 1px 2px rgba(11,11,13,.04), 0 0 0 1px rgba(11,11,13,.05)" },
   images: {
     heroBanner: { src: "/images/hero/hero-banner-home.jpg", position: "object-[70%_center] sm:object-right" },

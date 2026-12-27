@@ -44,7 +44,7 @@ export const AUDY: Brand = {
     watermark: "/brand/audy/watermark-pattern.png",
     favicon: "/brand/audy/favicon-64.png",
   },
-  icons: iconSet("/brand/audy/icons"),
+  icons: /* @__PURE__ */ iconSet("/brand/audy/icons"),
   // Style éditorial : angles plus nets, filet fin au lieu d'une ombre.
   ui: { radius: "6px", cardShadow: "0 0 0 1px rgba(43,35,37,.10)" },
   // Photos sous licence libre (Wikimedia Commons), créditées dans content/brands/audy/photos-site.json.

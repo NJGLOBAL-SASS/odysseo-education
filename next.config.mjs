@@ -87,6 +87,19 @@ const nextConfig = {
       },
     ];
   },
+  webpack(config, { webpack }) {
+    // Odysseo : les pages d'Audy, jamais affichées, sont remplacées par un composant vide.
+    // Sans cela, leurs textes seraient envoyés à chaque visiteur (paquet du layout public).
+    if (process.env.NEXT_PUBLIC_BRAND !== "audy") {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /^@\/components\/audy\/(header|footer|pages|apply-hero|business\/page)$/,
+          "@/components/audy/absent",
+        ),
+      );
+    }
+    return config;
+  },
   experimental: {
     // pdfkit lit ses polices (data/*.afm) relativement à son propre dossier :
     // empaqueté par webpack, le chemin casse (ENOENT → export PDF en 500).
