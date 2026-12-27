@@ -110,7 +110,8 @@ export function DoneScreen({
                     )}
                     {o.date_limite && (
                       <p className="mt-2 text-[13px] font-semibold text-rouge-fonce">
-                        {t("offers.deadline", { date: dateFmt.format(new Date(o.date_limite)) })}
+                        {t(o.ouverture_candidatures ? "offers.acceptedUntil" : "offers.deadline", { date: dateFmt.format(new Date(o.date_limite)) })}
+                        {o.ouverture_candidatures && <span className="block font-normal text-gris">{t("offers.submittedAtOpening", { date: dateFmt.format(new Date(o.ouverture_candidatures)) })}</span>}
                       </p>
                     )}
                   </div>

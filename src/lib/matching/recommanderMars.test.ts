@@ -7,7 +7,9 @@ import { aLeBac, famillesDepuisDomaines, marsCycleFor, profilMarsDepuisCandidatu
 import { exclusionsMars, recommanderMars, type MarsProfile } from "./recommanderMars";
 import type { Offer, OfferCatalogue } from "./types";
 
-const catalogue = catalogueJson as unknown as OfferCatalogue;
+const full = catalogueJson as unknown as OfferCatalogue;
+// Fixtures de mars 2027 : les licences de septembre (B-08) sont écartées par filterPool avant ce moteur.
+const catalogue = { ...full, offres: full.offres.filter((o) => o.rentree === "2027-03") };
 const TODAY = "2026-11-14";
 
 type Fixture = {

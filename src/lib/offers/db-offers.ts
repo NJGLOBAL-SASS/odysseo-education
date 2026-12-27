@@ -14,6 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { formatPrix } from "@/brand/price";
 import type { InternalOffer } from "@/lib/matching/internes";
 import type { Cycle, Offer, OfferScore } from "@/lib/matching/types";
+import { insteadOf } from "@/lib/matching/offer-text";
+import { groupByRef } from "./group-by-ref";
 import { familleDuProgramme } from "./program-family";
 
 interface Row {
@@ -28,6 +30,7 @@ interface Row {
   teaching_language: string | null;
   duration_years: number | null;
   intake: string;
+  tuition_original_rmb_year: number | null;
   tuition_after_rmb_year: number | null;
   tuition_free: boolean | null;
   housing_min_rmb_year: number | null;
@@ -78,6 +81,8 @@ export function rowToOffer(r: Row): Offer {
     const c = r.catalog_data;
     return {
       ...c,
+      // La date de la base fait foi (celle qui ferme l'offre dans offers_open).
+      date_limite: r.deadline ?? c.date_limite,
       statut: "active",
       publiable: true,
       db: {
@@ -97,10 +102,13 @@ export function rowToOffer(r: Row): Offer {
   const ville = r.city || r.city_fr || "";
   const familles = familleDuProgramme(r.program_name, r.cycle);
   const langue = r.teaching_language ?? "";
+  // Scolarité d'origine à côté du montant après bourse.
+  const apres = r.tuition_free ? 0 : r.tuition_after_rmb_year;
+  const origine = insteadOf(r.tuition_original_rmb_year, apres);
   const bourse = r.tuition_free
-    ? "Frais de scolarité offerts"
+    ? `Frais de scolarité offerts${origine}`
     : r.tuition_after_rmb_year != null
-      ? `Scolarité après bourse : ${rmb(r.tuition_after_rmb_year)}`
+      ? `Scolarité après bourse : ${rmb(r.tuition_after_rmb_year)}${origine}`
       : null;
   const logement =
     r.housing_min_rmb_year == null
@@ -145,6 +153,8 @@ export function rowToOffer(r: Row): Offer {
     publiable: true,
     // Coût inconnu : très élevé, pour ne jamais passer pour « gratuit » dans le moteur.
     cout_annuel_rmb: r.total_after_rmb_year ?? 999_999,
+    scolarite_origine_rmb_an: r.tuition_original_rmb_year,
+    scolarite_apres_rmb_an: apres,
     frais_langue_rmb: null,
     frais_candidature_rmb: null,
     db: {
@@ -163,7 +173,7 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
   const rows = await prisma.$queryRawUnsafe<Row[]>(`
     SELECT o.id, o.ref, o.source_offer_id, u.university_name, o.internal_note, o.masked_university,
            o.program_name, o.cycle, o.teaching_language, o.duration_years::float8 AS duration_years, o.intake,
-           o.tuition_after_rmb_year, o.tuition_free, o.housing_min_rmb_year, o.housing_is_estimate,
+           o.tuition_original_rmb_year, o.tuition_after_rmb_year, o.tuition_free, o.housing_min_rmb_year, o.housing_is_estimate,
            o.total_after_rmb_year, o.total_after_fcfa_year, o.age_min, o.age_max,
            to_char(o.deadline, 'YYYY-MM-DD') AS deadline, o.days_left::int AS days_left,
            o.city, o.city_fr, o.province, o.catalog_data,
@@ -172,12 +182,12 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
     -- ODY-56 : une note ou un motif « à ne pas utiliser » écarte l'offre, même active.
     WHERE coalesce(o.internal_note, '') !~* 'ne pas utiliser' AND coalesce(o.inactive_reason, '') !~* 'ne pas utiliser'
     ORDER BY o.deadline NULLS LAST, o.id`);
-  const offers: Offer[] = [];
+  const read: { offer: Offer; program: string }[] = [];
   const internal: DbCatalogue["internal"] = new Map();
   for (const r of rows) {
     if (!CYCLES.has(r.cycle as Cycle)) continue; // « court » (camps) : jamais proposé
     const o = rowToOffer(r);
-    offers.push(o);
+    read.push({ offer: o, program: r.program_name });
     internal.set(o.ref, {
       ref: o.ref,
       universite: r.university_name,
@@ -187,7 +197,7 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
       universityKey: r.university_name.trim().toLowerCase(),
     });
   }
-  return { offers, internal, updatedAt: rows[0]?.updated ?? null };
+  return { offers: groupByRef(read), internal, updatedAt: rows[0]?.updated ?? null };
 }
 
 const TTL_MS = 5 * 60_000;

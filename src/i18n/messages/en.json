@@ -155,7 +155,7 @@
         "admission": "Shared with your admission"
       },
       "hiddenNote": "The university's name is shared with you at the interview, the pre-admission or the admission.",
-      "deadline": "Deadline: {date}",
+      "deadline": "Deadline: {date}", "acceptedUntil": "Applications accepted until {date}", "submittedAtOpening": "Submitted to the university on opening day, {date}",
       "priceTitle": "Your support: {program}",
       "priceTotal": "All-inclusive total: <b>{amount} FCFA</b>",
       "priceStep": "{label} · {when}",
@@ -952,7 +952,7 @@
         "university": "Univ. ***",
         "ref": "Ref. {ref}",
         "yourField": "Your field: <b>{field}</b>",
-        "deadline": "Deadline: {date}",
+        "deadline": "Deadline: {date}", "acceptedUntil": "Applications accepted until {date}", "submittedAtOpening": "Submitted to the university on opening day, {date}",
         "fewer": "An advisor will suggest other options suited to your profile.",
         "none": "Our 2027 {level} offers will be sent to you by an advisor on WhatsApp.",
         "levels": {

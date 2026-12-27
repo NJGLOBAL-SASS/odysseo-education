@@ -1,7 +1,7 @@
 {
  "meta": {
-  "version": "2027.09-v3+2027.03-v1",
-  "mise_a_jour": "2026-11-14",
+  "version": "2027.09-v4+2027.03-v1",
+  "mise_a_jour": "2026-12-27",
   "source": "Catalogue Odysseo (ODY-10)",
   "devise": "RMB",
   "note": "Montants indicatifs communiqués par les universités, sous réserve de confirmation à l'admission."
@@ -1734,6 +1734,76 @@
    "criteres": {},
    "statut": "a_verifier",
    "publiable": false
+  },
+  {
+   "ref": "P-15",
+   "cycle": "phd",
+   "ville": "Zhenjiang",
+   "province": "Jiangsu",
+   "nom_public": "Université *** – Zhenjiang (Jiangsu)",
+   "lieu_affiche": "Zhenjiang (Jiangsu)",
+   "rentree": "2027-09",
+   "date_limite": "2027-03-30",
+   "langue": "Anglais",
+   "duree": "4 ans",
+   "bourse_texte": "Scolarité et logement offerts, tout le cursus (scolarité d'origine : 30 000 RMB/an)",
+   "allocation_texte": "1 200 RMB/mois, 10 mois/an, tout le cursus",
+   "logement_texte": "Logement offert",
+   "conditions_texte": "45 ans max · IELTS 6.0 / TOEFL 80 et entretien en ligne · Dossiers acceptés jusqu'au 30/03/2027 · Candidatures déposées dès l'ouverture, le 30/03/2027 · hors bourse : candidature 400 RMB, visite médicale environ 525 RMB, assurance 600 RMB/an, permis de séjour 425 RMB/an",
+   "arguments": [
+    "Scolarité offerte (au lieu de 30 000 RMB/an)",
+    "Logement offert",
+    "Allocation : 1 200 RMB/mois (10 mois/an)"
+   ],
+   "allocation_min_rmb_mois": 1200,
+   "allocation_max_rmb_mois": 1200,
+   "logement_resume": "Offert",
+   "scolarite_offerte_garantie": true,
+   "score": "argent",
+   "potentiel_or": false,
+   "familles": [
+    "aeronautique-genie-civil-architecture-transports",
+    "agronomie-veterinaire-agroalimentaire",
+    "economie-gestion-finance-commerce",
+    "genie-mecanique-electrique-energie-automatique",
+    "materiaux-chimie-nanotechnologies"
+   ],
+   "filieres": [
+    {
+     "nom": "Animal Science",
+     "famille": "agronomie-veterinaire-agroalimentaire",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Management Science and Engineering (bilingue, HSK prioritaire)",
+     "famille": "economie-gestion-finance-commerce",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Materials Science and Engineering",
+     "famille": "materiaux-chimie-nanotechnologies",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Design and Construction of Naval Architecture and Ocean Structures",
+     "famille": "aeronautique-genie-civil-architecture-transports",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Energy and Power (Marine Engineering)",
+     "famille": "genie-mecanique-electrique-energie-automatique",
+     "langue": "anglais"
+    }
+   ],
+   "criteres": {
+    "age_max": 45
+   },
+   "cout_annuel_rmb": 0,
+   "scolarite_origine_rmb_an": 30000,
+   "scolarite_apres_rmb_an": 0,
+   "ouverture_candidatures": "2027-03-30",
+   "statut": "active",
+   "publiable": true
   },
   {
    "ref": "MA-01",
@@ -5275,6 +5345,145 @@
    "publiable": true
   },
   {
+   "ref": "MA-28",
+   "cycle": "master",
+   "ville": "Zhenjiang",
+   "province": "Jiangsu",
+   "nom_public": "Université *** – Zhenjiang (Jiangsu)",
+   "lieu_affiche": "Zhenjiang (Jiangsu)",
+   "rentree": "2027-09",
+   "date_limite": "2027-03-30",
+   "langue": "Anglais",
+   "duree": "3 ans",
+   "bourse_texte": "Scolarité et logement offerts, tout le cursus (scolarité d'origine : 25 000 RMB/an)",
+   "allocation_texte": "900 RMB/mois, 10 mois/an, tout le cursus",
+   "logement_texte": "Logement offert",
+   "conditions_texte": "30 ans max · IELTS 6.0 / TOEFL 80 et entretien en ligne · 2 ans pour Energy and Power et MBA · Dossiers acceptés jusqu'au 30/03/2027 · Candidatures déposées dès l'ouverture, le 30/03/2027 · hors bourse : candidature 400 RMB, visite médicale environ 525 RMB, assurance 600 RMB/an, permis de séjour 425 RMB/an",
+   "arguments": [
+    "Scolarité offerte (au lieu de 25 000 RMB/an)",
+    "Logement offert",
+    "Allocation : 900 RMB/mois (10 mois/an)"
+   ],
+   "allocation_min_rmb_mois": 900,
+   "allocation_max_rmb_mois": 900,
+   "logement_resume": "Offert",
+   "scolarite_offerte_garantie": true,
+   "score": "argent",
+   "potentiel_or": false,
+   "familles": [
+    "aeronautique-genie-civil-architecture-transports",
+    "agronomie-veterinaire-agroalimentaire",
+    "biologie-biotechnologies",
+    "economie-gestion-finance-commerce",
+    "education-langues-lettres-communication",
+    "genie-mecanique-electrique-energie-automatique",
+    "informatique-ia-electronique-telecoms",
+    "materiaux-chimie-nanotechnologies",
+    "mathematiques-physique"
+   ],
+   "filieres": [
+    {
+     "nom": "Computer Science and Technology",
+     "famille": "informatique-ia-electronique-telecoms",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Information and Communication Engineering",
+     "famille": "informatique-ia-electronique-telecoms",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Control Science and Engineering",
+     "famille": "genie-mecanique-electrique-energie-automatique",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Energy and Power",
+     "famille": "genie-mecanique-electrique-energie-automatique",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Design and Construction of Naval Architecture and Ocean Structures",
+     "famille": "aeronautique-genie-civil-architecture-transports",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Mechanical Engineering",
+     "famille": "genie-mecanique-electrique-energie-automatique",
+     "langue": "anglais"
+    },
+    {
+     "nom": "MBA (bilingue, HSK prioritaire)",
+     "famille": "economie-gestion-finance-commerce",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Enterprise Management (bilingue, HSK prioritaire)",
+     "famille": "economie-gestion-finance-commerce",
+     "langue": "anglais"
+    },
+    {
+     "nom": "English Language and Literature",
+     "famille": "education-langues-lettres-communication",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Russian Language and Literature",
+     "famille": "education-langues-lettres-communication",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Civil Engineering",
+     "famille": "aeronautique-genie-civil-architecture-transports",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Chemistry",
+     "famille": "materiaux-chimie-nanotechnologies",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Chemical Engineering and Technology",
+     "famille": "materiaux-chimie-nanotechnologies",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Materials Science and Engineering",
+     "famille": "materiaux-chimie-nanotechnologies",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Physics",
+     "famille": "mathematiques-physique",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Food Science and Engineering",
+     "famille": "agronomie-veterinaire-agroalimentaire",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Animal Science",
+     "famille": "agronomie-veterinaire-agroalimentaire",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Biology",
+     "famille": "biologie-biotechnologies",
+     "langue": "anglais"
+    }
+   ],
+   "criteres": {
+    "age_max": 30
+   },
+   "cout_annuel_rmb": 0,
+   "scolarite_origine_rmb_an": 25000,
+   "scolarite_apres_rmb_an": 0,
+   "ouverture_candidatures": "2027-03-30",
+   "statut": "active",
+   "publiable": true
+  },
+  {
    "ref": "L-01",
    "cycle": "langue",
    "ville": "Xi'an",
@@ -6441,6 +6650,56 @@
    "cout_annuel_rmb": 10000,
    "frais_langue_rmb": 8000,
    "frais_candidature_rmb": 500,
+   "statut": "active",
+   "publiable": true
+  },
+  {
+   "ref": "B-08",
+   "cycle": "bachelor",
+   "ville": "Zhenjiang",
+   "province": "Jiangsu",
+   "nom_public": "Université *** – Zhenjiang (Jiangsu)",
+   "lieu_affiche": "Zhenjiang (Jiangsu)",
+   "rentree": "2027-09",
+   "date_limite": "2027-06-30",
+   "langue": "Anglais",
+   "duree": "4 ans",
+   "bourse_texte": "Scolarité réduite à 4 250 RMB/an (au lieu de 11 250 RMB/an)",
+   "allocation_texte": null,
+   "logement_texte": "Chambre double : 3 000 RMB/an",
+   "conditions_texte": "24 ans max · IELTS 5.5 / TOEFL 75 et entretien en ligne · hors bourse : candidature 400 RMB, visite médicale environ 525 RMB, assurance 600 RMB/an, permis de séjour 425 RMB/an",
+   "arguments": [
+    "Scolarité réduite à 4 250 RMB/an (au lieu de 11 250 RMB/an)",
+    "Chambre double : 3 000 RMB/an"
+   ],
+   "allocation_min_rmb_mois": 0,
+   "allocation_max_rmb_mois": 0,
+   "logement_resume": "3 000 RMB/an",
+   "scolarite_offerte_garantie": false,
+   "score": "argent",
+   "potentiel_or": false,
+   "familles": [
+    "economie-gestion-finance-commerce",
+    "informatique-ia-electronique-telecoms"
+   ],
+   "filieres": [
+    {
+     "nom": "Computer Science and Technology",
+     "famille": "informatique-ia-electronique-telecoms",
+     "langue": "anglais"
+    },
+    {
+     "nom": "Business Administration (BBA)",
+     "famille": "economie-gestion-finance-commerce",
+     "langue": "anglais"
+    }
+   ],
+   "criteres": {
+    "age_max": 24
+   },
+   "cout_annuel_rmb": 7250,
+   "scolarite_origine_rmb_an": 11250,
+   "scolarite_apres_rmb_an": 4250,
    "statut": "active",
    "publiable": true
   },
