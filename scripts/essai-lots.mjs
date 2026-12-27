@@ -67,8 +67,8 @@ v = await page("/fr/confidentialite", {});
 ok("Confidentialité : brouillons et réponses courtes décrits", /60 jours/.test(plain(v.html)) && /12 mois/.test(plain(v.html)));
 
 // Lot 2 : références, non-lus, alertes
-// Cas fictifs du lot 3 : 3 et 4 moyens, 5 sans offre compatible (âge).
-const WEAK = { 3: { averageValue: "11", startReadiness: "month" }, 4: { averageValue: "12,5", startReadiness: "month", payer: "unknown" }, 5: { averageValue: "8", dateOfBirth: "1970-01-01", bankStatement: "lt2500", originalDiplomas: "notYet", englishCertificate: "none", englishScore: "", englishLevel: "no", startReadiness: "month", payer: "unknown" } };
+// Cas fictifs du lot 3 : 3 et 4 moyens, 5 sans offre au catalogue (licence, septembre).
+const WEAK = { 3: { averageValue: "11", startReadiness: "month" }, 4: { averageValue: "12,5", startReadiness: "month", payer: "unknown" }, 5: { averageValue: "8", startReadiness: "month", payer: "unknown", targetLevel: "licence" } };
 const many = await Promise.all([1, 2, 3, 4, 5].map((n) => post("/api/candidatures", dossier(n, WEAK[n])).then((x) => x.json())));
 const codes = many.map((x) => x.code);
 ok("cinq envois simultanés : cinq références qui se suivent", new Set(codes).size === 5 && codes.every((c) => /^ODY-10\d\d$/.test(c)), codes.join(" ") + many.filter((x) => !x.code).map((x) => JSON.stringify(x.issues?.fieldErrors ?? x)).join(" "));
