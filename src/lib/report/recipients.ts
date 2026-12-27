@@ -47,11 +47,21 @@ export const MAIN_CONTACT_LABEL = {
   parent: "le parent ou tuteur (il a rempli le formulaire)",
 } as const;
 
+/** Même libellé dans la langue du tableau de bord. */
+export const mainContactLabel = (c: Parameters<typeof mainContact>[0], locale = "fr"): string =>
+  locale === "en"
+    ? { student: "the student", parent: "the parent or guardian (they filled in the form)" }[mainContact(c)]
+    : MAIN_CONTACT_LABEL[mainContact(c)];
+
 export const sendsToStudent = (r: ReportRecipients) => r !== "parent";
 export const sendsToParent = (r: ReportRecipients) => r !== "student";
 
 /** « Rempli par » affiché : réponse du formulaire, sinon déduction des anciens dossiers (signalée). */
-export function filledByLabel(c: Pick<CandidateLike, "filledBy" | "managedBy">): string {
+export function filledByLabel(c: Pick<CandidateLike, "filledBy" | "managedBy">, locale = "fr"): string {
+  if (locale === "en") {
+    if (c.filledBy === "student" || c.filledBy === "parent") return c.filledBy;
+    return c.managedBy === "self" ? "student (inferred)" : "parent (inferred)";
+  }
   if (c.filledBy === "student") return "étudiant";
   if (c.filledBy === "parent") return "parent";
   return c.managedBy === "self" ? "étudiant (déduit)" : "parent (déduit)";

@@ -11,11 +11,12 @@ import { Link } from "@/i18n/navigation";
 import { ProspectActions } from "@/components/dashboard/prospect-actions";
 import { prospectFirstMessage, prospectFollowUpMessage, prospectFormMessage } from "@/lib/prospect-messages";
 import type { ProspectReason } from "@/lib/strict-intake";
+import { prospectsWithFile, type SentFile } from "@/lib/prospects-server";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const VIEWS = ["due", "all", "ready", "archived"] as const;
+const VIEWS = ["due", "all", "ready", "received", "archived"] as const;
 type View = (typeof VIEWS)[number];
 
 /**
@@ -35,18 +36,29 @@ export default async function ProspectsPage({
   const view: View = (VIEWS as readonly string[]).includes(searchParams.vue ?? "") ? (searchParams.vue as View) : "due";
   const now = new Date();
 
+  // Dossier complet déjà reçu : la personne quitte « À contacter » et « Formulaire envoyé ».
+  const files = await prospectsWithFile().catch((err) => {
+    console.error("[prospects] dossiers reçus illisibles :", err);
+    return new Map<string, SentFile>();
+  });
+  const sent = [...files.keys()];
+  const dueWhere = { id: { notIn: sent }, OR: [{ status: "new" }, { status: "contacted", followUpAt: { lte: now } }] };
   const where =
     view === "due"
-      ? { OR: [{ status: "new" }, { status: "contacted", followUpAt: { lte: now } }] }
+      ? dueWhere
       : view === "all"
         ? { status: { not: "archived" } }
-        : { status: view };
+        : view === "received"
+          ? { id: { in: sent }, status: { not: "archived" } }
+          : view === "ready"
+            ? { id: { notIn: sent }, status: "ready" }
+            : { status: "archived" };
   const [prospects, dueCount] = await Promise.all([
     prisma.prospect.findMany({ where, include: { partner: { select: { fullName: true, referralCode: true } } }, orderBy: view === "due" ? { followUpAt: "asc" } : { createdAt: "desc" }, take: 300 }).catch((err) => {
       console.error("[prospects] lecture impossible :", err);
       return [];
     }),
-    prisma.prospect.count({ where: { OR: [{ status: "new" }, { status: "contacted", followUpAt: { lte: now } }] } }).catch(() => 0),
+    prisma.prospect.count({ where: dueWhere }).catch(() => 0),
   ]);
   const date = new Intl.DateTimeFormat(L, { dateStyle: "medium", timeZone: "Africa/Douala" });
 
@@ -78,6 +90,7 @@ export default async function ProspectsPage({
             const pl = p.locale === "en" ? "en" : "fr";
             const text = p.status === "new" ? prospectFirstMessage(name, reason, pl) : prospectFollowUpMessage(name, reason, pl);
             const formUrl = `${SITE_URL}/${pl}/postuler`;
+            const file = files.get(p.id);
             const due = p.status === "new" || (p.status === "contacted" && p.followUpAt <= now);
             return (
               <li key={p.id} className="card p-4">
@@ -95,10 +108,10 @@ export default async function ProspectsPage({
                 <p className="mb-3 text-[13px] text-gris">
                   {t("received", { date: date.format(p.createdAt) })}
                   {p.contactCount > 0 && ` · ${t("contacted", { count: p.contactCount, date: date.format(p.contactedAt ?? p.updatedAt) })}`}
-                  {p.status === "contacted" && (
+                  {!file && p.status === "contacted" && (
                     <span className={due ? "font-semibold text-rouge" : ""}> · {t(due ? "followUpDue" : "followUpOn", { date: date.format(p.followUpAt) })}</span>
                   )}
-                  {p.status === "ready" && <span className="font-semibold text-ok"> · {t("formSent")}</span>}
+                  {!file && p.status === "ready" && <span className="font-semibold text-ok"> · {t("formSent")}</span>}
                 </p>
                 {brand.features.partners && p.partner && (
                   <p className="mb-3 flex w-fit items-center gap-1.5 rounded-full bg-fond px-2.5 py-1 text-xs font-semibold">
@@ -106,12 +119,21 @@ export default async function ProspectsPage({
                     {t("partner", { name: p.partner.fullName, code: p.partner.referralCode })}
                   </p>
                 )}
-                <ProspectActions
-                  id={p.id}
-                  status={p.status}
-                  messageHref={waLink(p.whatsapp, text)}
-                  formHref={waLink(p.whatsapp, prospectFormMessage(name, formUrl, pl))}
-                />
+                {file ? (
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <span className="font-semibold text-ok">{t("fileReceived")}</span>
+                    <Link href={`/dashboard/candidatures/${file.candidateId}`} className="inline-flex min-h-[44px] items-center font-semibold underline">
+                      {t("openFile", { code: file.code })}
+                    </Link>
+                  </p>
+                ) : (
+                  <ProspectActions
+                    id={p.id}
+                    status={p.status}
+                    messageHref={waLink(p.whatsapp, text)}
+                    formHref={waLink(p.whatsapp, prospectFormMessage(name, formUrl, pl))}
+                  />
+                )}
               </li>
             );
           })}

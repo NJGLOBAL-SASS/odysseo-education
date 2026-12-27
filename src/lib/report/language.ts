@@ -12,6 +12,13 @@ export function reportLanguageOf(c: { reportLanguage?: string | null; locale?: s
 
 export const REPORT_LANG_LABEL: Record<ReportLang, string> = { fr: "français", en: "anglais" };
 
+/** Langue du rapport affichée à l'équipe, « (déduit) » quand le formulaire ne la demandait pas encore. */
+export function reportLanguageLabel(c: { reportLanguage?: string | null; locale?: string | null }, locale = "fr"): string {
+  const lang = reportLanguageOf(c);
+  if (locale === "en") return (lang === "en" ? "English" : "French") + (c.reportLanguage ? "" : " (inferred)");
+  return REPORT_LANG_LABEL[lang] + (c.reportLanguage ? "" : " (déduit)");
+}
+
 /** Consigne ajoutée au profil copié pour Claude. */
 export function claudeLanguageLine(lang: ReportLang) {
   return lang === "en"
