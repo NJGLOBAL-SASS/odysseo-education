@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDashboardCounts, type DashboardCounts } from "./dashboard-counts";
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 
 const NAV: { href: string; icon: typeof Users; key: string; count?: keyof DashboardCounts }[] = [
   { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
@@ -29,12 +29,11 @@ const NAV: { href: string; icon: typeof Users; key: string; count?: keyof Dashbo
 
 /** Pages masquées quand la marque n'a pas de programme partenaires (ODY-51). */
 const PARTNER_PAGES = ["/dashboard/partenaires", "/dashboard/kits"];
-/** Pages du suivi des lives TikTok (ODY-51 §2.5), seulement pour une marque qui suit ses lives. */
-const LIVE_PAGES = ["/dashboard/lives", "/dashboard/sources"];
 const VISIBLE_NAV = NAV.filter(
   (item) =>
     (brand.features.partners || !PARTNER_PAGES.includes(item.href)) &&
-    (brand.features.liveTracking || !LIVE_PAGES.includes(item.href)) &&
+    (brand.features.lives || item.href !== "/dashboard/lives") &&
+    (brand.features.liveTracking || item.href !== "/dashboard/sources") &&
     // ODY-58 : « réponses courtes », seulement avec le formulaire en deux voies.
     (brand.features.strictIntake || item.href !== "/dashboard/prospects") &&
     // Rubrique Business : demandes BIZ-xxx, séparées des candidatures.

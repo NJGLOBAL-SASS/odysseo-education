@@ -4,10 +4,12 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAcceptablePhone } from "@/lib/phone";
 import { normalizePhone } from "@/lib/validations/intake";
-import { SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
+import { SOURCE_COOKIE, parseSourceParam, sourceFromCampaign } from "@/lib/live/sources";
 import { PROSPECT_REASONS, followUpDate } from "@/lib/strict-intake";
 import { countFormEvent } from "@/lib/form-counters-server";
 import { brand } from "@/brand";
+import { attributionSchema } from "@/lib/attribution";
+import { resolvePartner } from "@/lib/partner-attribution";
 
 /**
  * ODY-58 : « réponse courte » du formulaire (pas de passeport valide, ou « je me renseigne »).
@@ -23,6 +25,8 @@ const schema = z.object({
   locale: z.enum(["fr", "en"]).default("fr"),
   consentGiven: z.literal(true),
   siteWeb: z.string().max(0).optional().or(z.literal("")),
+  srcParam: z.string().trim().max(60).optional().catch(undefined),
+  attribution: attributionSchema.nullish().catch(null),
   draftId: z.string().regex(/^[A-Za-z0-9_-]{20,40}$/).optional().catch(undefined),
 });
 
@@ -46,15 +50,22 @@ export async function POST(req: NextRequest) {
   };
 
   try {
+    // O2 : même attribution que le dossier complet ; un partenaire déjà enregistré est conservé.
+    const { partner, code } = await resolvePartner(req, { srcParam: d.srcParam, attribution: d.attribution, whatsapp: fields.whatsapp });
+    const referral = partner ? { partnerId: partner.id, referralCode: code ?? partner.referralCode } : {};
     const existing = await prisma.prospect.findFirst({
       where: { whatsapp: fields.whatsapp, createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } },
       orderBy: { createdAt: "desc" },
       select: { id: true },
     });
     const prospect = existing
-      ? await prisma.prospect.update({ where: { id: existing.id }, data: { ...fields, status: "new" } })
+      ? await prisma.prospect.update({ where: { id: existing.id }, data: { ...fields, ...referral, status: "new" } })
       : await prisma.prospect.create({
-          data: { ...fields, source: parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? null },
+          data: {
+            ...fields,
+            ...referral,
+            source: partner ? "partner" : (parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? sourceFromCampaign(d.attribution) ?? null),
+          },
         });
     // Le brouillon du formulaire n'est pas un abandon : il est rattaché au prospect.
     if (d.draftId) {

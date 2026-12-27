@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Link2 } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { brand } from "@/brand";
@@ -41,7 +42,7 @@ export default async function ProspectsPage({
         ? { status: { not: "archived" } }
         : { status: view };
   const [prospects, dueCount] = await Promise.all([
-    prisma.prospect.findMany({ where, orderBy: view === "due" ? { followUpAt: "asc" } : { createdAt: "desc" }, take: 300 }).catch((err) => {
+    prisma.prospect.findMany({ where, include: { partner: { select: { fullName: true, referralCode: true } } }, orderBy: view === "due" ? { followUpAt: "asc" } : { createdAt: "desc" }, take: 300 }).catch((err) => {
       console.error("[prospects] lecture impossible :", err);
       return [];
     }),
@@ -99,6 +100,12 @@ export default async function ProspectsPage({
                   )}
                   {p.status === "ready" && <span className="font-semibold text-ok"> · {t("formSent")}</span>}
                 </p>
+                {brand.features.partners && p.partner && (
+                  <p className="mb-3 flex w-fit items-center gap-1.5 rounded-full bg-fond px-2.5 py-1 text-xs font-semibold">
+                    <Link2 className="h-3 w-3 text-rouge" aria-hidden="true" />
+                    {t("partner", { name: p.partner.fullName, code: p.partner.referralCode })}
+                  </p>
+                )}
                 <ProspectActions
                   id={p.id}
                   status={p.status}

@@ -21,8 +21,8 @@ import { CASES } from "@/lib/report/status";
 import type { ReportSummary } from "@/lib/report/server";
 import { brand } from "@/brand";
 import { BandBadge } from "./band-badge";
-import { liveTexts } from "@/brand/audy/live-texts";
-import { SOURCES, type Source } from "@/lib/live/sources";
+import { liveTexts } from "@/brand/live-texts";
+import { BRAND_SOURCES, sourceOfCandidate } from "@/lib/live/sources";
 
 type Row = CandidateExportRow & {
   partner?: { referralCode: string; fullName?: string } | null;
@@ -46,8 +46,8 @@ const BAND_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
 const bandRank = (c: Row) => BAND_ORDER[c.seriousnessBand ?? ""] ?? 3;
 const urgencyOf = (c: Row) => (c.urgency ? Date.parse(c.urgency) : Number.POSITIVE_INFINITY);
 
-/** Source enregistrée (dossiers antérieurs au suivi : « direct »). */
-const sourceOf = (c: Row): Source => ((SOURCES as readonly string[]).includes(c.source ?? "") ? (c.source as Source) : "direct");
+/** Source du dossier (partenaire, lien suivi ; dossiers antérieurs au suivi : « direct »). */
+const sourceOf = (c: Row) => sourceOfCandidate(c);
 
 const FILTERS = ["envoyer", "relancer", "nonlus", "reverifier", "tous"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -238,7 +238,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
               <select value={source} onChange={(e) => setSource(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-40">
                 <option value="">{t("allSources")}</option>
                 {brand.features.liveTracking ? (
-                  SOURCES.map((s) => (
+                  BRAND_SOURCES.map((s) => (
                     <option key={s} value={s}>
                       {lt.sources[s]}
                     </option>
@@ -320,6 +320,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                           <>
                             {" · "}
                             {c.liveSession ? lt.column.live(c.liveSession.title || lt.lives.untitled) : lt.sources[sourceOf(c)]}
+                            {c.partner && ` (${c.partner.referralCode})`}
                           </>
                         )}
                       </p>
@@ -377,6 +378,15 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                           {brand.features.liveTracking ? (
                             <span className="text-xs">
                               <span className="font-semibold">{lt.sources[sourceOf(c)]}</span>
+                              {c.partner && (
+                                <span className="mt-0.5 flex w-fit items-center gap-1 rounded-full bg-fond px-2 py-0.5 font-semibold">
+                                  <Link2 className="h-3 w-3 text-rouge" />
+                                  {c.partner.referralCode}
+                                </span>
+                              )}
+                              {brand.features.partners && sourceOf(c) === "direct" && c.discoverySource && (
+                                <span className="block text-gris">{optionLabel("discoverySource", c.discoverySource, locale)}</span>
+                              )}
                               {c.liveSession && (
                                 <span className="block text-gris">{lt.column.live(c.liveSession.title || lt.lives.untitled)}</span>
                               )}

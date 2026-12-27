@@ -8,6 +8,7 @@ import { Field, TextInput, ChipGroup, CheckboxField } from "./fields";
 import { CountrySelect, PhoneInput } from "@/components/forms/country-fields";
 import type { IntakeDraft, StepErrors } from "./types";
 import { Spinner } from "@/components/ui/spinner";
+import { getAttributionClient } from "@/lib/attribution";
 import { isAcceptablePhone } from "@/lib/phone";
 import { ALL_LEVELS } from "@/lib/qualification";
 import type { ProspectReason } from "@/lib/strict-intake";
@@ -24,6 +25,7 @@ export function ShortTrack({
   onBack,
   onDone,
   draftId,
+  refCode,
 }: {
   reason: ProspectReason;
   data: IntakeDraft;
@@ -31,6 +33,8 @@ export function ShortTrack({
   onBack: () => void;
   onDone: () => void;
   draftId: string;
+  /** Code du lien de parrainage, comme dans le dossier complet. */
+  refCode?: string;
 }) {
   const t = useTranslations("intake.shortTrack");
   const ti = useTranslations("intake");
@@ -70,6 +74,8 @@ export function ShortTrack({
           consentGiven: true,
           siteWeb: data.siteWeb,
           draftId: draftId || undefined,
+          srcParam: refCode || undefined,
+          attribution: getAttributionClient(),
         }),
       });
       if (!res.ok) throw new Error("error");
@@ -102,7 +108,7 @@ export function ShortTrack({
           )}
           {tiktok && (
             <a href={tiktok} target="_blank" rel="noreferrer" className="btn-ghost">
-              <PlayCircle className="h-4 w-4" /> {t("tiktok")}
+              <PlayCircle className="h-4 w-4" /> {t(brand.features.lives ? "tiktok" : "tiktokPage")}
             </a>
           )}
         </div>

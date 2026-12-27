@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { currentLive } from "@/lib/live/server";
 import { sendTelegram } from "@/lib/notifications/telegram";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { brand } from "@/brand";
 
 /** ODY-51 §2.2 : bouton « Démarrer le live » du dashboard (marque qui suit ses lives). */
@@ -13,7 +13,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
 
 /** Live en cours (null s'il n'y en a pas). */
 export async function GET() {
-  if (!brand.features.liveTracking) return bad("Indisponible.", 404);
+  if (!brand.features.lives) return bad("Indisponible.", 404);
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
   return NextResponse.json({ live: await currentLive() });
@@ -23,7 +23,7 @@ const startSchema = z.object({ title: z.string().trim().max(80).optional() });
 
 /** Démarre un live. Un seul à la fois : s'il y en a déjà un, il est renvoyé tel quel. */
 export async function POST(req: NextRequest) {
-  if (!brand.features.liveTracking) return bad("Indisponible.", 404);
+  if (!brand.features.lives) return bad("Indisponible.", 404);
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
   const body = startSchema.safeParse(await req.json().catch(() => ({})));

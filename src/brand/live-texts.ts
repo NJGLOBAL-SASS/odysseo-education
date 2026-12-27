@@ -1,6 +1,6 @@
 /**
  * Textes du suivi des sources et des lives TikTok (ODY-51 §2), affichés seulement pour une marque
- * avec features.liveTracking (Audy). Séparés de src/i18n/messages pour ne rien changer à Odysseo.
+ * avec features.liveTracking. Communs aux marques : le nom vient de la configuration.
  */
 import { brand } from "@/brand";
 import type { DiscoveryOption, Source, WaTagTexts } from "@/lib/live/sources";
@@ -62,7 +62,9 @@ const FR: LiveTexts = {
       video: "Une vidéo TikTok",
       bio: "La page TikTok (bio)",
       whatsapp: "WhatsApp",
+      facebook: "Facebook",
       friend: "Un proche",
+      partner: `Un partenaire ${/^[aeiouy]/i.test(brand.shortName) ? "d'" : "de "}${brand.shortName}`,
       other: "Autre",
     },
     required: "Choisissez une réponse.",
@@ -73,13 +75,16 @@ const FR: LiveTexts = {
   },
   wa: {
     greeting: `Bonjour ${brand.shortName}`,
-    phrases: { live: "je viens du LIVE", tiktok: "je viens de TIKTOK", site: "je viens du SITE" },
+    names: [brand.name, brand.shortName],
+    phrases: { live: "je viens du LIVE", tiktok: "je viens de TIKTOK", facebook: "je viens de FACEBOOK", site: "je viens du SITE" },
   },
   sources: {
     tiktok_live: "Live TikTok",
     tiktok_bio: "Bio TikTok",
     tiktok_video: "Vidéo TikTok",
     whatsapp: "WhatsApp",
+    facebook: "Facebook",
+    partner: "Partenaire",
     direct: "Accès direct",
   },
   nav: { lives: "Mes lives", sources: "Sources" },
@@ -149,7 +154,9 @@ const EN: LiveTexts = {
       video: "A TikTok video",
       bio: "The TikTok page (bio)",
       whatsapp: "WhatsApp",
+      facebook: "Facebook",
       friend: "Someone I know",
+      partner: `A partner of ${brand.shortName}`,
       other: "Other",
     },
     required: "Choose an answer.",
@@ -160,13 +167,16 @@ const EN: LiveTexts = {
   },
   wa: {
     greeting: `Hello ${brand.shortName}`,
-    phrases: { live: "I come from the LIVE", tiktok: "I come from TIKTOK", site: "I come from the WEBSITE" },
+    names: [brand.name, brand.shortName],
+    phrases: { live: "I come from the LIVE", tiktok: "I come from TIKTOK", facebook: "I come from FACEBOOK", site: "I come from the WEBSITE" },
   },
   sources: {
     tiktok_live: "TikTok live",
     tiktok_bio: "TikTok bio",
     tiktok_video: "TikTok video",
     whatsapp: "WhatsApp",
+    facebook: "Facebook",
+    partner: "Partner",
     direct: "Direct",
   },
   nav: { lives: "My lives", sources: "Sources" },

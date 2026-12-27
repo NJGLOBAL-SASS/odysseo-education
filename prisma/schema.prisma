@@ -147,6 +147,7 @@ model Partner {
   application    PartnerApplication?
   kitSends       KitSend[]
   kitViews       KitView[]
+  prospects      Prospect[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1222,6 +1223,11 @@ model Prospect {
   reason       String // noPassport | passportInProgress | browsing
   locale       String    @default("fr")
   source       String?
+  /// O2 : partenaire qui a amené la personne, repris quand elle envoie son dossier complet.
+  partnerId    String?   @map("partner_id")
+  partner      Partner?  @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  /// Code reçu par le lien, tel quel.
+  referralCode String?   @map("referral_code")
   status       String    @default("new") // new | contacted | ready | archived
   followUpAt   DateTime  @map("follow_up_at") @db.Timestamptz
   contactedAt  DateTime? @map("contacted_at") @db.Timestamptz
@@ -1231,6 +1237,7 @@ model Prospect {
 
   @@index([status, followUpAt], map: "prospects_follow_idx")
   @@index([whatsapp], map: "prospects_whatsapp_idx")
+  @@index([partnerId], map: "prospects_partner_idx")
   @@map("prospects")
 }
 

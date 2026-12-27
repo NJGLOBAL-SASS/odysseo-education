@@ -21,7 +21,7 @@ import { getMetaBrowserIds, hasMarketingConsent } from "@/lib/tracking/meta-pixe
 import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events";
 import type { ClientFormEvent } from "@/lib/form-counters";
 import { brand, brandKey } from "@/brand";
-import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
+import { discoveryFromSource, sourceFromCookieHeader, parseSourceParam } from "@/lib/live/sources";
 import { LiveWelcome } from "./live-welcome";
 import { ConfirmModal } from "./confirm-modal";
 import { GateScreen } from "./gate-screen";
@@ -132,7 +132,9 @@ function readReferralCode() {
   if (!brand.features.partners) return "";
   const url = new URLSearchParams(window.location.search);
   const rawRef = (url.get("ref") || "").trim();
-  const fromUrl = ((looksLikeOfferRef(rawRef) ? "" : rawRef) || url.get("partenaire") || url.get("src") || "").trim();
+  // ?src=facebook, ?src=tiktok… : provenance, jamais un code partenaire.
+  const src = parseSourceParam(url.get("src")) ? "" : url.get("src");
+  const fromUrl = ((looksLikeOfferRef(rawRef) ? "" : rawRef) || url.get("partenaire") || src || "").trim();
   try {
     if (fromUrl) {
       sessionStorage.setItem(REF_STORAGE_KEY, fromUrl);
@@ -413,7 +415,7 @@ export function IntakeForm() {
   if (brand.features.strictIntake && !data.gateDone) {
     return (
       <div className="wrap py-4">
-        {brand.features.liveTracking && <LiveWelcome />}
+        {brand.features.lives && <LiveWelcome />}
         <div className="intake-card card mt-2 p-4">
           <GateScreen
             data={data}
@@ -447,6 +449,7 @@ export function IntakeForm() {
             data={data}
             onChange={onChange}
             draftId={serverDraftId()}
+            refCode={refCode}
             onBack={() => setData((d) => ({ ...d, gateDone: false }))}
             onDone={clearDraft}
           />
@@ -470,7 +473,7 @@ export function IntakeForm() {
         </div>
       )}
 
-      {brand.features.liveTracking && <LiveWelcome />}
+      {brand.features.lives && <LiveWelcome />}
 
       {offerRef && (step === 0 || step === 2) && (
         <div className="mt-2 flex items-center gap-2.5 rounded-brand border border-bord bg-white px-3.5 py-2.5 text-sm">

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Radio, Trophy } from "lucide-react";
 
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { formatPrix } from "@/brand/price";
 import { liveSummaries } from "@/lib/live/server";
 import { durationLabel } from "@/lib/live/sources";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * 1ers versements, montant encaissé ; classement des lives qui rapportent le plus.
  */
 export default async function LivesPage({ params }: { params: { locale: string } }) {
-  if (!brand.features.liveTracking) notFound();
+  if (!brand.features.lives) notFound();
   const locale = params.locale === "en" ? "en" : "fr";
   const t = liveTexts(locale);
   const c = t.lives.columns;

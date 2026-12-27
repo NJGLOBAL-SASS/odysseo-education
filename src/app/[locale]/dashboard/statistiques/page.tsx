@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
+import { liveTexts } from "@/brand/live-texts";
+import { BRAND_SOURCES, sourceOfCandidate } from "@/lib/live/sources";
 import { prisma } from "@/lib/prisma";
 import { BANDS } from "@/lib/scoring";
 import { BandBadge } from "@/components/dashboard/band-badge";
@@ -7,17 +9,17 @@ import { BandBadge } from "@/components/dashboard/band-badge";
 export const dynamic = "force-dynamic";
 
 type Group = { total: number; paid: number };
-const SOURCE_GROUPS = ["tiktok_live", "tiktok_bio", "other"] as const;
 
 /**
  * ODY-55 §3.14 : taux de conversion par tranche de sérieux (A, B, C) et par source.
  * « Payé » = au moins un versement confirmé par l'équipe.
  */
-export default async function StatsPage() {
+export default async function StatsPage({ params }: { params: { locale: string } }) {
+  const sourceLabels = liveTexts(params.locale).sources;
   const t = await getTranslations("dashboard.stats");
   const rows = await prisma.candidate
     .findMany({
-      select: { seriousnessBand: true, source: true, payments: { where: { status: "confirme" }, select: { id: true }, take: 1 } },
+      select: { seriousnessBand: true, source: true, partnerId: true, payments: { where: { status: "confirme" }, select: { id: true }, take: 1 } },
     })
     .catch((err) => {
       console.error("[statistiques] lecture impossible :", err);
@@ -27,11 +29,11 @@ export default async function StatsPage() {
   const empty = (): Group => ({ total: 0, paid: 0 });
   const byBand: Record<string, Group> = { A: empty(), B: empty(), C: empty(), none: empty() };
   const bySource: Record<string, Record<string, Group>> = Object.fromEntries(
-    SOURCE_GROUPS.map((s) => [s, { A: empty(), B: empty(), C: empty(), none: empty() }]),
+    BRAND_SOURCES.map((s) => [s, { A: empty(), B: empty(), C: empty(), none: empty() }]),
   );
   for (const r of rows) {
     const band = r.seriousnessBand && byBand[r.seriousnessBand] ? r.seriousnessBand : "none";
-    const src = r.source === "tiktok_live" || r.source === "tiktok_bio" ? r.source : "other";
+    const src = sourceOfCandidate(r);
     const paid = r.payments.length > 0 ? 1 : 0;
     for (const g of [byBand[band]!, bySource[src]![band]!]) {
       g.total++;
@@ -71,9 +73,9 @@ export default async function StatsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-bord">
-            {SOURCE_GROUPS.map((s) => (
+            {BRAND_SOURCES.map((s) => (
               <tr key={s}>
-                <td className="px-4 py-3 font-semibold">{t(`sources.${s}`)}</td>
+                <td className="px-4 py-3 font-semibold">{sourceLabels[s]}</td>
                 {cols.map((b) => {
                   const g = bySource[s]![b]!;
                   return (

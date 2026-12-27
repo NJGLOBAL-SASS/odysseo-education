@@ -3,17 +3,17 @@ import { reportRecipientsFor } from "@/lib/report/recipients";
 
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
-import { seriousnessScore } from "@/lib/scoring";
+import { scoreFor } from "@/lib/scoring";
 import { auth } from "@/lib/auth";
 import { intakeSchema, normalizePhone, ageFrom } from "@/lib/validations/intake";
 import { nextCandidateCode } from "@/lib/candidate-code";
 import { unreadIds } from "@/lib/candidate-reads";
-import { findPartnerByCode, awardPoints, logBlockedAttribution, POINTS_RULES } from "@/lib/points";
+import { awardPoints, POINTS_RULES } from "@/lib/points";
+import { resolvePartner } from "@/lib/partner-attribution";
 import { notifyNewCandidate } from "@/lib/notifications";
 import { prepareDraftReport, newCandidateTelegram } from "@/lib/report/draft";
 import { listInclude, summarize } from "@/lib/report/server";
 import { appendCandidateRow } from "@/lib/google-sheets";
-import { REFERRAL_COOKIE } from "@/lib/referral";
 import { looksLikeOfferRef } from "@/lib/attribution";
 import {
   DEGREE_FIELD_REQUIRED_INDEXES,
@@ -33,7 +33,7 @@ import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
 import { catalogueLabel, getOffer, recommendForCandidate } from "@/lib/matching/catalogue";
 import { brand } from "@/brand";
-import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
+import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam, sourceFromCampaign } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
 import { countFormEvent } from "@/lib/form-counters-server";
@@ -96,20 +96,14 @@ export async function POST(req: NextRequest) {
   });
   if (recent) return NextResponse.json({ ok: true, code: recent.code, duplicate: true, recommendations: { cycle: null, offers: [] } });
 
-  // Attribution de source, par ordre de fiabilité : le lien de parrainage
-  // (?ref= capté côté client), puis le cookie posé par /r/CODE (visite
-  // antérieure), et seulement en dernier recours le code tapé à la main.
-  // L'attribution « premier contact » (PACK-04) peut aussi porter le partenaire
-  // d'une visite antérieure (?partenaire= / ?ref=).
+  // Attribution au partenaire : lien, cookie, premier contact, code tapé, ou réponse courte antérieure (O2).
   const att = d.attribution ?? null;
-  const cookieRef = req.cookies.get(REFERRAL_COOKIE)?.value;
-  const firstTouchPartner = att?.partner || (att?.ref && !looksLikeOfferRef(att.ref) ? att.ref : undefined);
-  // Une référence d'offre (?ref=MA-24) n'est jamais un code partenaire : elle ne masque pas le cookie.
-  const srcParam = (d.srcParam && !looksLikeOfferRef(d.srcParam) ? d.srcParam : undefined) || cookieRef || firstTouchPartner || undefined;
-  const partner =
-    (await findPartnerByCode(srcParam)) || (await findPartnerByCode(d.partnerDeclared));
-  // PACK-11 : code d'un partenaire au contrat non signé → aucune attribution, événement journalisé.
-  if (!partner) await logBlockedAttribution(srcParam || d.partnerDeclared, req.headers.get("user-agent"));
+  const { partner, code: srcParam } = await resolvePartner(req, {
+    srcParam: d.srcParam,
+    declared: d.partnerDeclared,
+    attribution: att,
+    whatsapp: normalizePhone(d.whatsapp),
+  });
 
   // "Autre" + précision : on garde la précision, sinon elle était perdue.
   const withOther = (value: string, other?: string) =>
@@ -151,7 +145,7 @@ export async function POST(req: NextRequest) {
     d.locale,
   );
 
-  const seriousness = seriousnessScore({
+  const seriousness = scoreFor(brand.features.scoring, {
     highestDegree: d.highestDegree,
     targetLevel: d.targetLevel,
     averageKnown: averageValue != null,
@@ -161,13 +155,15 @@ export async function POST(req: NextRequest) {
     startReadiness: d.startReadiness,
     payer: d.payer,
     hasCompatibleOffer: matching.stored.length > 0,
+    averagePct,
+    guardianReachable: Boolean(d.guardianWhatsapp?.trim()),
   });
 
   // ODY-51 §2.1-2.2 : dernier lien suivi (cookie de 30 jours) et live en cours ou terminé depuis moins de 3 h.
   const liveTracking = brand.features.liveTracking
     ? {
-        source: parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? "direct",
-        liveSessionId: await attachableLiveId().catch((err) => {
+        source: partner ? "partner" : (parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? sourceFromCampaign(att) ?? "direct"),
+        liveSessionId: !brand.features.lives ? null : await attachableLiveId().catch((err) => {
           console.error("[live] rattachement impossible :", err);
           return null;
         }),

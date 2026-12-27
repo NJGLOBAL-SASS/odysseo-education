@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { sourceFromCookieHeader, tagWhatsappText, waTagFor } from "@/lib/live/sources";
 
 /**

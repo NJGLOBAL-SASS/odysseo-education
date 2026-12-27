@@ -2,7 +2,7 @@ import { en, fr } from "@/i18n/branded-messages";
 import { brand } from "@/brand";
 import { budgetBandLabel } from "@/brand/price";
 import { BUDGET_BAND_FCFA } from "@/lib/qualification";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { DISCOVERY_OPTIONS, type DiscoveryOption } from "@/lib/live/sources";
 
 /**

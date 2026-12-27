@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Radio, Square } from "lucide-react";
 
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { durationLabel } from "@/lib/live/sources";
 import { Spinner } from "@/components/ui/spinner";
 

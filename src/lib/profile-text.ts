@@ -5,9 +5,9 @@ import { claudeLanguageLine, reportLanguageOf } from "@/lib/report/language";
 import type { Candidate } from "@prisma/client";
 
 import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { getOffer } from "@/lib/matching/catalogue";
-import { SOURCES, type Source } from "@/lib/live/sources";
+import { sourceOfCandidate } from "@/lib/live/sources";
 import { APP_TIME_ZONE } from "@/lib/utils";
 
 const ROLES: Record<string, string> = { ambitieuse: "ambitieuse", cible: "cible", securite: "sécurité", alternative: "alternative" };
@@ -22,9 +22,11 @@ export function profileText(c: Candidate, now = new Date()): string {
     d ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: tz }).format(d) : "—";
   const yesNo = (b: boolean) => (b ? "oui" : "non");
 
-  const source = (SOURCES as readonly string[]).includes(c.source ?? "")
-    ? liveTexts("fr").sources[c.source as Source]
-    : optionLabel("discoverySource", c.discoverySource) || c.source;
+  const known = sourceOfCandidate(c);
+  const source =
+    known !== "direct" || c.source === "direct"
+      ? liveTexts("fr").sources[known]
+      : optionLabel("discoverySource", c.discoverySource) || c.source;
   const age = c.age ?? (c.dateOfBirth ? Math.floor((now.getTime() - c.dateOfBirth.getTime()) / 31_557_600_000) : null);
   const average = c.averageScale === "20" && c.averageValue != null ? String(c.averageValue).replace(".", ",") : null;
   const english =

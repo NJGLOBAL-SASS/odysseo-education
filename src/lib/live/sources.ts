@@ -6,14 +6,28 @@
  *   Live         /live                  → tiktok_live
  *   Vidéo        /v                     → tiktok_video
  *   WhatsApp     /wa                    → whatsapp
+ *   Facebook     /fb                    → facebook
+ *   Partenaire   /r/CODE                → partner
  *   Autre        (aucun lien suivi)     → direct
  *
  * Le dernier lien suivi utilisé gagne (cookie de 30 jours, sans donnée personnelle).
  */
-import { brandKey } from "@/brand";
+import { brand, brandKey } from "@/brand";
 
-export const SOURCES = ["tiktok_live", "tiktok_bio", "tiktok_video", "whatsapp", "direct"] as const;
+export const SOURCES = ["tiktok_live", "tiktok_bio", "tiktok_video", "whatsapp", "facebook", "partner", "direct"] as const;
 export type Source = (typeof SOURCES)[number];
+
+/** Ce que la marque utilise : pas de live, de page Facebook ou de programme partenaires = pas de source. */
+const usesSource = (s: string) =>
+  (s !== "tiktok_live" && s !== "live") || brand.features.lives
+    ? s === "facebook"
+      ? Boolean(brand.contacts.facebook)
+      : s === "partner"
+        ? brand.features.partners
+        : true
+    : false;
+/** Sources affichées par la marque active (tableau de bord, liens courts). */
+export const BRAND_SOURCES: Source[] = SOURCES.filter(usesSource);
 
 /** Cookie de provenance (lisible par le navigateur : pré-remplissage du formulaire, étiquette WhatsApp). */
 export const SOURCE_COOKIE = brandKey("src");
@@ -24,12 +38,32 @@ export const SHORT_LINKS: Record<string, Source> = {
   "/live": "tiktok_live",
   "/v": "tiktok_video",
   "/wa": "whatsapp",
+  "/fb": "facebook",
 };
+
+/** Anciennes valeurs de ?src= encore utilisées sur les pages de la marque (/liens?src=tiktok). */
+const PARAM_ALIASES: Record<string, Source> = { tiktok: "tiktok_bio", fb: "facebook" };
 
 /** Valeur de ?src= (« tiktok-bio », « tiktok_bio »…) → source, ou null si inconnue. */
 export function parseSourceParam(value: string | null | undefined): Source | null {
   const v = (value ?? "").trim().toLowerCase().replace(/-/g, "_");
+  if (PARAM_ALIASES[v]) return PARAM_ALIASES[v]!;
   return v && v !== "direct" && (SOURCES as readonly string[]).includes(v) ? (v as Source) : null;
+}
+
+/** Source déduite d'une publicité (UTM, clic Facebook) quand aucun lien suivi n'a été utilisé. */
+export function sourceFromCampaign(a: { utm_source?: string | null; fbclid?: string | null } | null | undefined): Source | null {
+  const u = (a?.utm_source ?? "").trim().toLowerCase();
+  if (/^(facebook|fb|meta|instagram|ig)\b/.test(u) || (!u && a?.fbclid)) return "facebook";
+  if (/^tiktok\b/.test(u)) return "tiktok_video";
+  if (/^whatsapp\b/.test(u)) return "whatsapp";
+  return null;
+}
+
+/** Source d'un dossier : un dossier attribué à un partenaire compte toujours pour « Partenaire ». */
+export function sourceOfCandidate(c: { source?: string | null; partnerId?: string | null }): Source {
+  if (c.partnerId && brand.features.partners) return "partner";
+  return (BRAND_SOURCES as string[]).includes(c.source ?? "") ? (c.source as Source) : "direct";
 }
 
 /** Source → valeur de ?src= dans les URL (« tiktok-live »). */
@@ -45,8 +79,10 @@ export function sourceFromCookieHeader(cookieHeader: string | null | undefined):
 // Question « Comment avez-vous connu … ? » (§2.3), enregistrée dans Candidate.discoverySource
 // ---------------------------------------------------------------------------
 
-export const DISCOVERY_OPTIONS = ["live", "video", "bio", "whatsapp", "friend", "other"] as const;
+export const DISCOVERY_OPTIONS = ["live", "video", "bio", "whatsapp", "facebook", "friend", "partner", "other"] as const;
 export type DiscoveryOption = (typeof DISCOVERY_OPTIONS)[number];
+/** Réponses proposées par la marque active. */
+export const BRAND_DISCOVERY_OPTIONS: DiscoveryOption[] = DISCOVERY_OPTIONS.filter(usesSource);
 
 /** Réponse pré-remplie selon le lien utilisé (modifiable par l'étudiant). */
 export function discoveryFromSource(source: Source | null): DiscoveryOption | "" {
@@ -59,6 +95,10 @@ export function discoveryFromSource(source: Source | null): DiscoveryOption | ""
       return "bio";
     case "whatsapp":
       return "whatsapp";
+    case "facebook":
+      return "facebook";
+    case "partner":
+      return "partner";
     default:
       return "";
   }
@@ -113,17 +153,20 @@ export function durationLabel(fromMs: number, toMs: number) {
 // Étiquette des messages WhatsApp (§2.4) : « Bonjour Audy, je viens du LIVE … »
 // ---------------------------------------------------------------------------
 
-export type WaTag = "live" | "tiktok" | "site";
+export type WaTag = "live" | "tiktok" | "facebook" | "site";
 
 export function waTagFor(source: Source | null): WaTag {
   if (source === "tiktok_live") return "live";
   if (source === "tiktok_bio" || source === "tiktok_video") return "tiktok";
+  if (source === "facebook") return "facebook";
   return "site";
 }
 
 export interface WaTagTexts {
   /** Salutation ajoutée si le message n'en a pas (« Bonjour Audy »). */
   greeting: string;
+  /** Noms de la marque reconnus dans une salutation existante (« Bonjour Audy Consulting »). */
+  names?: string[];
   /** Phrase par étiquette (« je viens du LIVE »). */
   phrases: Record<WaTag, string>;
 }
@@ -141,9 +184,11 @@ export function tagWhatsappText(text: string, tag: WaTag, t: WaTagTexts) {
   for (const existing of Object.values(t.phrases)) {
     if (text.includes(existing)) return existing === phrase ? text : text.replace(existing, phrase);
   }
-  const greeting = new RegExp(`^\\s*(${escapeRe(t.greeting)})[,!.]?\\s*`, "i");
+  const hello = escapeRe(t.greeting.split(" ")[0]!);
+  const names = [...(t.names ?? []), t.greeting.split(" ").slice(1).join(" ")].filter(Boolean).sort((a, b) => b.length - a.length);
+  const greeting = new RegExp(`^\\s*${hello}(?:\\s+(?:${names.map(escapeRe).join("|")}))?\\s*[,!.]\\s*`, "i");
   const m = text.match(greeting);
   const rest = m ? text.slice(m[0].length) : text.trim();
   const sentence = rest ? ` ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : "";
-  return `${m ? m[1] : t.greeting}, ${phrase}.${sentence}`;
+  return `${t.greeting}, ${phrase}.${sentence}`;
 }

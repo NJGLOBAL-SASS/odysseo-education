@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { brandKey } from "@/brand";
+import { parseSourceParam } from "@/lib/live/sources";
 
 export const ATTRIBUTION_STORAGE_KEY = brandKey("attribution");
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -54,7 +55,9 @@ export function captureAttributionClient() {
     const v = params.get(key)?.trim();
     if (v) fromUrl[key] = v.slice(0, key === "fbclid" ? 500 : 200);
   }
-  const partner = (params.get("partenaire") || params.get("src") || "").trim();
+  const src = params.get("src");
+  // ?src=facebook, ?src=tiktok-bio… : provenance suivie à part, jamais un code partenaire.
+  const partner = (params.get("partenaire") || (parseSourceParam(src) ? "" : src) || "").trim();
   if (partner) fromUrl.partner = partner.slice(0, 200);
   if (Object.keys(fromUrl).length === 0) return;
 

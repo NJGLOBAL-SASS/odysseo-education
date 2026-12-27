@@ -7,8 +7,8 @@ import { Link2 } from "lucide-react";
 import { Field, TextInput, ChipGroup, CheckboxField } from "./fields";
 import type { IntakeDraft, StepErrors, ReferralInfo } from "./types";
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
-import { DISCOVERY_OPTIONS } from "@/lib/live/sources";
+import { liveTexts } from "@/brand/live-texts";
+import { BRAND_DISCOVERY_OPTIONS } from "@/lib/live/sources";
 import { formatPrix } from "@/brand/price";
 import { PAYERS, START_READINESS } from "@/lib/qualification";
 import { PROGRAM_BY_LEVEL, firstInstallment, isSurDevis, tarifOf } from "@/lib/pricing/tarifs";
@@ -90,7 +90,7 @@ export function StepValidation({
             value={data.discoverySource}
             onChange={(v) => onChange("discoverySource", v)}
             column
-            options={DISCOVERY_OPTIONS.map((value) => ({ value, label: lt.form.options[value] }))}
+            options={BRAND_DISCOVERY_OPTIONS.map((value) => ({ value, label: lt.form.options[value] }))}
           />
         </Field>
       ) : (

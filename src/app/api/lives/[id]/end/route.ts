@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { funnelOf, funnelSelect } from "@/lib/live/server";
 import { durationLabel } from "@/lib/live/sources";
 import { sendTelegram } from "@/lib/notifications/telegram";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { brand } from "@/brand";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -15,7 +15,7 @@ const bad = (error: string, status = 400) => NextResponse.json({ error }, { stat
  * Alerte Telegram (§3) : « Live terminé : 14 dossiers, 11 rapports prêts ».
  */
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
-  if (!brand.features.liveTracking) return bad("Indisponible.", 404);
+  if (!brand.features.lives) return bad("Indisponible.", 404);
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
 

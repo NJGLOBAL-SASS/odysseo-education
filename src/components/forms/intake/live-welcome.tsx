@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { Radio } from "lucide-react";
 
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { parseSourceParam } from "@/lib/live/sources";
 
 /**

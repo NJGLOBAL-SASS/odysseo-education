@@ -69,7 +69,8 @@ export const ODYSSEO: Brand = {
   // Décision D4 : 48 h tant que le fondateur n'a pas confirmé que l'équipe tient 24 h.
   replyHours: 48,
   currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
-  features: { partners: true, liveTracking: false, emails: true, strictIntake: false, unreadPerMember: true, alertSettings: "fallback", sequentialCodes: true, namedSteps: true, business: false },
+  // lives : décision D3, à activer si Odysseo fait des lives TikTok. strictIntake : décision D1.
+  features: { partners: true, liveTracking: true, lives: false, scoring: "strict", emails: true, strictIntake: true, unreadPerMember: true, alertSettings: "fallback", sequentialCodes: true, namedSteps: true, business: false },
   pdf: {
     style: "odysseo",
     watermarkText: "Odysseo Education",

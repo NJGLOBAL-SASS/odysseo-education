@@ -5,7 +5,7 @@
 import { prisma } from "@/lib/prisma";
 import { confirmedTotal } from "@/lib/payments/rules";
 import { reportStatus } from "@/lib/report/status";
-import { LIVE_GRACE_MS, LIVE_MAX_MS, SOURCES, isLiveOn, liveEnd, pickLive, type Source } from "./sources";
+import { BRAND_SOURCES, LIVE_GRACE_MS, LIVE_MAX_MS, isLiveOn, liveEnd, pickLive, sourceOfCandidate, type Source } from "./sources";
 
 /** Lives qui peuvent encore recevoir un dossier (en cours, ou terminés depuis moins de 3 h). */
 async function recentLives(at: Date) {
@@ -33,6 +33,7 @@ export async function currentLive(now = new Date()) {
 export const funnelSelect = {
   id: true,
   source: true,
+  partnerId: true,
   liveSessionId: true,
   createdAt: true,
   admissionReport: { select: { status: true, publishedAt: true, paymentReceivedAt: true, paymentAmount: true, ouiAt: true } },
@@ -91,13 +92,12 @@ export async function liveSummaries(limit = 100) {
 /** Écran « Sources » : chiffres par source sur une période (dossiers reçus depuis `since`). */
 export async function sourceSummaries(since: Date) {
   const candidates = await prisma.candidate.findMany({ where: { createdAt: { gte: since } }, select: funnelSelect });
-  const bySource = new Map<Source, FunnelCandidate[]>(SOURCES.map((s) => [s, []]));
+  const bySource = new Map<Source, FunnelCandidate[]>(BRAND_SOURCES.map((s) => [s, []]));
   for (const c of candidates) {
-    const s = (SOURCES as readonly string[]).includes(c.source ?? "") ? (c.source as Source) : "direct";
-    bySource.get(s)!.push(c);
+    bySource.get(sourceOfCandidate(c))!.push(c);
   }
   return {
-    rows: SOURCES.map((source) => ({ source, funnel: funnelOf(bySource.get(source)!) })),
+    rows: BRAND_SOURCES.map((source) => ({ source, funnel: funnelOf(bySource.get(source)!) })),
     total: funnelOf(candidates),
   };
 }

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { brand } from "@/brand";
+import { SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE } from "@/lib/live/sources";
 import { prisma } from "@/lib/prisma";
 import { findPartnerByCode, logBlockedAttribution } from "@/lib/points";
 import { locales, defaultLocale } from "@/i18n/config";
@@ -48,6 +50,10 @@ export async function GET(req: NextRequest, { params }: { params: { code: string
       sameSite: "lax",
       path: "/",
     });
+    // O3 : la provenance « Partenaire » remplace le dernier lien suivi.
+    if (brand.features.liveTracking) {
+      res.cookies.set(SOURCE_COOKIE, "partner", { maxAge: SOURCE_COOKIE_MAX_AGE, sameSite: "lax", path: "/" });
+    }
   }
   return res;
 }

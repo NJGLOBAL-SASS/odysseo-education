@@ -5,7 +5,7 @@ import { locales, defaultLocale } from "@/i18n/config";
 import { isTeamHost } from "@/lib/hosts";
 import { PORTAL_COOKIE, PORTAL_PUBLIC_PATHS, isPortalHost } from "@/lib/portal/host";
 import { brand } from "@/brand";
-import { SHORT_LINKS, SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, parseSourceParam, sourceParam, type Source } from "@/lib/live/sources";
+import { BRAND_SOURCES, SHORT_LINKS, SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, parseSourceParam, sourceParam, type Source } from "@/lib/live/sources";
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -88,11 +88,11 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
-  // ODY-51 §2.1 (marque qui suit ses lives, site public) : /live, /v et /wa redirigent vers le
+  // ODY-51 §2.1 (marque qui suit ses lives, site public) : /live, /v, /wa et /fb redirigent vers le
   // formulaire en gardant la source ; un ?src= connu (ex. /liens?src=tiktok-bio) est aussi mémorisé.
   if (brand.features.liveTracking && !onTeamHost) {
     const short = SHORT_LINKS[pathWithoutLocale];
-    if (short) {
+    if (short && BRAND_SOURCES.includes(short)) {
       const target = new URL(`/${locale}/postuler`, req.url);
       target.search = `?src=${sourceParam(short)}`;
       return withSourceCookie(NextResponse.redirect(target, 302), short);

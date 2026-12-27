@@ -21,7 +21,7 @@ export function prospectFirstMessage(firstName: string, reason: ProspectReason, 
       passportInProgress: "As soon as you receive your passport, we can analyse your application.",
       browsing: "To help you prepare your project, here is where we share our advice, scholarships and deadlines.",
     }[reason];
-    return `Hello ${firstName}, thank you for your interest in ${brand.name}. ${why} Follow our advice and lives: ${l}. When you are ready, reply to this message and we will send you the full form.`;
+    return `Hello ${firstName}, thank you for your interest in ${brand.name}. ${why} Follow our advice${brand.features.lives ? " and lives" : ""}: ${l}. When you are ready, reply to this message and we will send you the full form.`;
   }
   const why = {
     bacPending: "Les universités chinoises demandent le Bac, le BT ou le GCE A Level déjà obtenu. Concentrez-vous sur votre examen : nous vous recontacterons après les résultats.",
@@ -29,7 +29,7 @@ export function prospectFirstMessage(firstName: string, reason: ProspectReason, 
     passportInProgress: "Dès que vous aurez reçu votre passeport, nous pourrons analyser votre dossier.",
     browsing: "Pour bien préparer votre projet, voici où nous partageons nos conseils, les bourses et les dates limites.",
   }[reason];
-  return `Bonjour ${firstName}, merci pour votre intérêt pour ${brand.name}. ${why} Suivez nos conseils et nos lives : ${l}. Quand vous serez prêt(e), répondez à ce message et nous vous enverrons le formulaire complet.`;
+  return `Bonjour ${firstName}, merci pour votre intérêt pour ${brand.name}. ${why} Suivez nos conseils${brand.features.lives ? " et nos lives" : ""} : ${l}. Quand vous serez prêt(e), répondez à ce message et nous vous enverrons le formulaire complet.`;
 }
 
 export function prospectFollowUpMessage(firstName: string, reason: ProspectReason, locale: L) {

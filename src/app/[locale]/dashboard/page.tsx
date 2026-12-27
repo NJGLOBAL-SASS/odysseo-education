@@ -122,7 +122,7 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
   ]);
 
   // ODY-51 §2.2 : live TikTok en cours (marque qui suit ses lives).
-  const live = brand.features.liveTracking ? await currentLive() : null;
+  const live = brand.features.lives ? await currentLive() : null;
 
   const statusCount = new Map(byStatus.map((s) => [s.status as string, s._count]));
   const qualified = QUALIFIED.reduce((sum, s) => sum + (statusCount.get(s) ?? 0), 0);
@@ -160,7 +160,7 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
         </Link>
       </div>
 
-      {brand.features.liveTracking && (
+      {brand.features.lives && (
         <LiveControl
           locale={locale}
           initial={live ? { id: live.id, title: live.title, startedAt: live.startedAt.toISOString(), received: live.received } : null}

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { brand } from "@/brand";
-import { liveTexts } from "@/brand/audy/live-texts";
+import { liveTexts } from "@/brand/live-texts";
 import { formatPrix } from "@/brand/price";
 import { Link } from "@/i18n/navigation";
 import { sourceSummaries, type Funnel } from "@/lib/live/server";

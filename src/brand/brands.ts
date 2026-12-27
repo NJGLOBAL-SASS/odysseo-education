@@ -134,8 +134,12 @@ export interface Brand {
   features: {
     /** Programme partenaires (pages, contrat, espace, kits, /r/CODE). ODY-51 : false pour Audy. */
     partners: boolean;
-    /** Suivi des lives TikTok (ODY-51 §2). */
+    /** Suivi des sources (ODY-51 §2) : liens courts, page « Sources », question « Comment avez-vous connu… ». */
     liveTracking: boolean;
+    /** Lives TikTok : bouton démarrer / terminer, « Mes lives », dossiers rattachés, lien /live. */
+    lives: boolean;
+    /** Barème du score A / B / C : "strict" quand passeport et relevé sont déjà obligatoires (O1). */
+    scoring: "base" | "strict";
     /**
      * E-mails automatiques (Brevo). false (Audy, D12) : aucun e-mail envoyé ; repli sur WhatsApp
      * (liens d'activation à copier, messages sans mention d'e-mail).

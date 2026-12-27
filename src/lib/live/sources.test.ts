@@ -5,7 +5,10 @@ import {
   LIVE_GRACE_MS,
   LIVE_MAX_MS,
   SHORT_LINKS,
+  BRAND_SOURCES,
   discoveryFromSource,
+  sourceFromCampaign,
+  sourceOfCandidate,
   durationLabel,
   isAttachable,
   isLiveOn,
@@ -18,6 +21,8 @@ import {
   type WaTagTexts,
 } from "./sources";
 
+import { brand } from "@/brand";
+
 const H = 60 * 60 * 1000;
 const T0 = Date.parse("2026-12-05T18:00:00Z");
 
@@ -28,7 +33,10 @@ test("liens courts et ?src= : sources reconnues, le reste ignoré", () => {
   assert.equal(parseSourceParam("tiktok-bio"), "tiktok_bio");
   assert.equal(parseSourceParam("TIKTOK_LIVE"), "tiktok_live");
   assert.equal(parseSourceParam("direct"), null); // jamais mémorisé : n'efface pas un vrai lien
-  assert.equal(parseSourceParam("facebook"), null);
+  assert.equal(SHORT_LINKS["/fb"], "facebook");
+  assert.equal(parseSourceParam("facebook"), "facebook");
+  assert.equal(parseSourceParam("tiktok"), "tiktok_bio"); // /liens?src=tiktok
+  assert.equal(parseSourceParam("TEST-001"), null); // un code partenaire n'est pas une source
   assert.equal(parseSourceParam(""), null);
   assert.equal(parseSourceParam(null), null);
 });
@@ -45,6 +53,8 @@ test("question « Comment avez-vous connu » pré-remplie selon le lien", () => 
   assert.equal(discoveryFromSource("tiktok_video"), "video");
   assert.equal(discoveryFromSource("tiktok_bio"), "bio");
   assert.equal(discoveryFromSource("whatsapp"), "whatsapp");
+  assert.equal(discoveryFromSource("facebook"), "facebook");
+  assert.equal(discoveryFromSource("partner"), "partner");
   assert.equal(discoveryFromSource("direct"), "");
   assert.equal(discoveryFromSource(null), "");
 });
@@ -89,7 +99,7 @@ test("durée lisible", () => {
 
 const FR: WaTagTexts = {
   greeting: "Bonjour Audy",
-  phrases: { live: "je viens du LIVE", tiktok: "je viens de TIKTOK", site: "je viens du SITE" },
+  phrases: { live: "je viens du LIVE", tiktok: "je viens de TIKTOK", facebook: "je viens de FACEBOOK", site: "je viens du SITE" },
 };
 
 test("§2.4 : étiquette WhatsApp selon la provenance", () => {
@@ -110,4 +120,22 @@ test("§2.4 : étiquette WhatsApp selon la provenance", () => {
   // Message sans salutation.
   assert.equal(tagWhatsappText("Mon code dossier : AUD-1", "tiktok", FR), "Bonjour Audy, je viens de TIKTOK. Mon code dossier : AUD-1");
   assert.equal(tagWhatsappText("", "site", FR), "Bonjour Audy, je viens du SITE.");
+});
+
+test("§2.4 : une salutation existante n'est jamais coupée ni doublée", () => {
+  const t = { ...FR, names: ["Audy Consulting", "Audy"] };
+  assert.equal(tagWhatsappText("Bonjour Audy Consulting, je viens de remplir le formulaire.", "site", t), "Bonjour Audy, je viens du SITE. Je viens de remplir le formulaire.");
+  assert.equal(tagWhatsappText("Bonjour, je viens d'envoyer mon dossier AUD-1", "live", t), "Bonjour Audy, je viens du LIVE. Je viens d'envoyer mon dossier AUD-1");
+});
+
+test("O3 : publicités, partenaires et sources propres à chaque marque", () => {
+  assert.equal(sourceFromCampaign({ utm_source: "facebook" }), "facebook");
+  assert.equal(sourceFromCampaign({ fbclid: "x" }), "facebook");
+  assert.equal(sourceFromCampaign({ utm_source: "partenaire" }), null);
+  assert.equal(sourceFromCampaign(null), null);
+  assert.equal(BRAND_SOURCES.includes("partner"), brand.features.partners);
+  assert.equal(BRAND_SOURCES.includes("facebook"), Boolean(brand.contacts.facebook));
+  assert.equal(BRAND_SOURCES.includes("tiktok_live"), brand.features.lives);
+  assert.equal(sourceOfCandidate({ source: "whatsapp", partnerId: "p" }), brand.features.partners ? "partner" : "whatsapp");
+  assert.equal(sourceOfCandidate({ source: null }), "direct");
 });

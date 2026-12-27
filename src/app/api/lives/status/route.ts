@@ -7,7 +7,7 @@ import { brand } from "@/brand";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!brand.features.liveTracking) return NextResponse.json({ active: false }, { status: 404 });
+  if (!brand.features.lives) return NextResponse.json({ active: false }, { status: 404 });
   const live = await currentLive().catch(() => null);
   return NextResponse.json({ active: Boolean(live) }, { headers: { "Cache-Control": "no-store" } });
 }
