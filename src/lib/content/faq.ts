@@ -14,6 +14,7 @@ import checklistFr from "../../../content/guides/checklist_depart_fr.json";
 import checklistEn from "../../../content/guides/checklist_depart_en.json";
 
 import type { FaqCategory } from "./faq-search";
+import { applyBrandTokensDeep } from "@/brand/tokens";
 
 export type ContentLocale = "fr" | "en";
 
@@ -24,8 +25,9 @@ export type ChecklistSection = { titre: string; items: ChecklistItem[] };
 type RawFaq = { categories: { id: string; titre: string; questions: { q: string; r: string }[] }[] };
 type RawChecklist = { meta: { titre: string; version: string }; sections: { titre: string; items: string[] }[] };
 
-const RAW_FAQ: Record<ContentLocale, RawFaq> = { fr: faqFr, en: faqEn };
-const RAW_CHECKLIST: Record<ContentLocale, RawChecklist> = { fr: checklistFr, en: checklistEn };
+// Jetons de marque ({brand}…) remplacés au chargement.
+const RAW_FAQ: Record<ContentLocale, RawFaq> = applyBrandTokensDeep({ fr: faqFr, en: faqEn });
+const RAW_CHECKLIST: Record<ContentLocale, RawChecklist> = applyBrandTokensDeep({ fr: checklistFr, en: checklistEn });
 
 /** Texte publiable : ni « [À ... » ni nombre entre crochets en attente de validation. */
 export function isPublishable(text: string) {

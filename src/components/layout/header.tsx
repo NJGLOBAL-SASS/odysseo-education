@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
+import { brand } from "@/brand";
 
 export async function Header() {
   const t = await getTranslations("nav");
@@ -13,7 +14,7 @@ export async function Header() {
       <div className="wrap-site flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/images/logo/logo-full-white-tight.png"
+            src={brand.logo.fullWhite}
             alt={t("brand")}
             width={860}
             height={310}
@@ -32,9 +33,11 @@ export async function Header() {
           <Link href="/services" className="hover:text-white">
             {t("services")}
           </Link>
-          <Link href="/partenaires" className="hover:text-white">
-            {t("partners")}
-          </Link>
+          {brand.features.partners && (
+            <Link href="/partenaires" className="hover:text-white">
+              {t("partners")}
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-4">

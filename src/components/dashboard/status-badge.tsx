@@ -3,10 +3,10 @@ const STYLES: Record<string, string> = {
   QUALIFIE: "bg-[#FFF3D6] text-[#8A6200]",
   DOSSIER_EN_COURS: "bg-[#FFE9CC] text-[#A35400]",
   BOURSE_SOUMISE: "bg-[#E3F0FF] text-[#0B5FA5]",
-  ADMIS: "bg-[#E1F6EA] text-[#0F7B3F]",
+  ADMIS: "bg-wa-pale text-ok",
   VISA_EN_COURS: "bg-[#F1E6FF] text-[#6A2DBF]",
   CLOTURE: "bg-[#E8E8EC] text-[#3F3F46]",
-  REFUSE: "bg-[#FFE4E4] text-[#B00000]",
+  REFUSE: "bg-rouge-150 text-rouge-900",
 };
 
 export const STATUS_LABELS_FR: Record<string, string> = {

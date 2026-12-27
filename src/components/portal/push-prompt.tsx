@@ -14,8 +14,9 @@ import {
   subscribePush,
   type PushContext,
 } from "@/lib/portal/push-client";
+import { brandKey } from "@/brand";
 
-const SNOOZE_KEY = "odysseo_portal_push_snooze";
+const SNOOZE_KEY = brandKey("portal_push_snooze");
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
 const FIRST_DELAY_MS = 2500;
 

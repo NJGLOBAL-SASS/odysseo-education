@@ -4,8 +4,9 @@ import ExcelJS from "exceljs";
 
 import { APP_TIME_ZONE } from "@/lib/utils";
 import type { ExportColumn } from "./types";
+import { brand } from "@/brand";
 
-const LOGO_PATH = path.join(process.cwd(), "public/images/logo/logo-full-black-tight.png");
+const LOGO_PATH = path.join(process.cwd(), `public${brand.logo.full}`);
 const BRAND_NOIR = "FF0B0B0D";
 const BRAND_ROUGE = "FFFF0000";
 const BRAND_GRIS = "FF5B5B66";
@@ -24,7 +25,7 @@ export async function buildExcelBuffer<T>({
   generatedAt: Date;
 }): Promise<ArrayBuffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Odysseo Education";
+  workbook.creator = brand.name;
   workbook.created = generatedAt;
 
   const sheet = workbook.addWorksheet(title.slice(0, 31), {
@@ -39,7 +40,7 @@ export async function buildExcelBuffer<T>({
   // de feuille — voir DOCUMENTATION.md § Exports pour le détail du choix).
   sheet.mergeCells(1, 1, 1, colCount);
   const watermarkCell = sheet.getCell(1, 1);
-  watermarkCell.value = "ODYSSEO";
+  watermarkCell.value = brand.upperName;
   watermarkCell.font = { size: 32, bold: true, color: { argb: WATERMARK_GRIS } };
   watermarkCell.alignment = { horizontal: "center", vertical: "middle" };
   sheet.getRow(1).height = 40;
@@ -51,7 +52,7 @@ export async function buildExcelBuffer<T>({
 
   sheet.mergeCells(2, 2, 2, colCount);
   const titleCell = sheet.getCell(2, 2);
-  titleCell.value = `${title} — Odysseo Education`;
+  titleCell.value = `${title} — ${brand.name}`;
   titleCell.font = { size: 13, bold: true, color: { argb: BRAND_NOIR } };
   titleCell.alignment = { vertical: "middle" };
   sheet.getRow(2).height = 22;
@@ -91,7 +92,7 @@ export async function buildExcelBuffer<T>({
   const footerRowIndex = sheet.rowCount + 2;
   sheet.mergeCells(footerRowIndex, 1, footerRowIndex, colCount);
   const footerCell = sheet.getCell(footerRowIndex, 1);
-  footerCell.value = "odysseo-education.com — Document confidentiel, usage interne uniquement.";
+  footerCell.value = `${brand.domain} — Document confidentiel, usage interne uniquement.`;
   footerCell.font = { size: 9, italic: true, color: { argb: BRAND_GRIS } };
 
   return workbook.xlsx.writeBuffer();

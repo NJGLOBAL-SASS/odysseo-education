@@ -2,11 +2,12 @@ import { locales } from "@/i18n/config";
 import { renderOgImage } from "@/lib/og-image";
 import { PROGRAMS, getProgram } from "@/lib/programs";
 import { OG_IMAGE_SIZE, PAGE_SEO, PROGRAM_SEO, toLocale } from "@/lib/seo";
+import { brand } from "@/brand";
 
 // Variante par cursus : « Master – Rentrée 2027 », etc.
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
-export const alt = "Odysseo Education";
+export const alt = brand.name;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => PROGRAMS.map((p) => ({ locale, slug: p.slug })));

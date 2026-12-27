@@ -5,6 +5,7 @@ import { ServicesSection } from "@/components/marketing/services-section";
 import { TrustSection } from "@/components/marketing/trust-section";
 import { Link } from "@/i18n/navigation";
 import { publicPageMetadata } from "@/lib/seo";
+import { brand } from "@/brand";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("services", params.locale);
@@ -19,7 +20,7 @@ export default async function ServicesPage({ params }: { params: { locale: strin
     <>
       <section className="relative overflow-hidden bg-noir text-white">
         <Image
-          src="/images/services/service-00-cover-nos-services.jpg"
+          src={brand.images.servicesCover}
           alt=""
           fill
           priority

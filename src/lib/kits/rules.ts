@@ -3,6 +3,7 @@
  * numéros, position du badge (QR + code) sur le flyer. Fonctions pures, testées.
  */
 import { z } from "zod";
+import { brand } from "@/brand";
 
 export const QR_POSITIONS = ["bas-droite", "bas-gauche", "bas-centre", "haut-droite"] as const;
 export type QrPosition = (typeof QR_POSITIONS)[number];
@@ -15,6 +16,11 @@ export const WA_URL_WARN_LENGTH = 2000;
 
 export const FLYER_TYPES = ["image/jpeg", "image/png"];
 export const FLYER_MAX_MB = 10;
+/** Vidéos jointes à un kit : MP4 ou MOV (iPhone), 100 Mo maximum chacune, 5 par kit. */
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime"];
+export const VIDEO_MAX_MB = 100;
+export const VIDEO_MAX_COUNT = 5;
+export const VIDEO_PREFIX = "documents/kits/videos/";
 
 export const kitSchema = z.object({
   title: z.string().trim().min(3).max(120),
@@ -59,7 +65,7 @@ export function renderTemplate(template: string, v: { firstName: string; link: s
 /** Message WhatsApp complet envoyé au partenaire (spec ODY-14 §4). */
 export function whatsappMessage(v: { firstName: string; kitUrl: string; text: string }) {
   return [
-    `Salut ${v.firstName} 👋 Nouveau kit Odysseo prêt à poster !`,
+    `Salut ${v.firstName} 👋 Nouveau kit ${brand.shortName} prêt à poster !`,
     "",
     `📥 Ton visuel (avec ton QR code) : ${v.kitUrl}`,
     "",

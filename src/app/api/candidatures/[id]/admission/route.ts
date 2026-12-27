@@ -9,6 +9,7 @@ import { appendStage, normalizeHistory, stagePosition, type Stage } from "@/lib/
 import { notifyPortalAccounts } from "@/lib/notifications";
 import { onFirstPayment } from "@/lib/report/server";
 import { REVEAL_REASONS, checklistInclude, ensureChecklist, progressOf, reportDraftSchema, reportOffers } from "@/lib/admission/server";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -25,6 +26,7 @@ function advance(candidate: { stage: string; stageHistory: unknown; createdAt: D
 
 /** Bloc « Rapport et documents » de la fiche dossier : rapport, checklist (avec fichiers), traductions. */
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
   const [report, items, translations] = await Promise.all([
@@ -59,6 +61,7 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) return bad("Non authentifié.", 401);
   const body = actionSchema.safeParse(await req.json().catch(() => null));

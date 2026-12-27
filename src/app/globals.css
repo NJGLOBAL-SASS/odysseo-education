@@ -2,10 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --noir: #0b0b0d;
-  --rouge: #ff0000;
-}
+/* Variables de couleur de la marque : générées par tailwind.config.ts (src/brand). */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -13,6 +10,25 @@ html {
 
 body {
   @apply bg-fond text-texte font-sans antialiased;
+}
+
+/*
+ * Téléphone (fondateur, 08/12/2026 : « il faut zoomer ou dézoomer ») :
+ * - iPhone zoome tout seul sur un champ dont le texte fait moins de 16 px : tous les champs
+ *   passent à 16 px sur petit écran, la page ne bouge plus quand on tape ;
+ * - un élément trop large ne doit plus élargir la page (dézoom) : la page est coupée à la largeur
+ *   de l'écran ; les tableaux larges défilent dans leur propre bloc (overflow-x-auto).
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+html,
+body {
+  overflow-x: clip;
 }
 
 @layer components {
@@ -38,7 +54,7 @@ body {
     @apply btn w-full bg-noir text-white;
   }
   .btn-wa {
-    @apply btn w-full bg-[#1FAF55] text-white;
+    @apply btn w-full bg-wa text-white;
   }
   .field-input {
     @apply min-h-[46px] w-full rounded-[10px] border-[1.5px] border-bord bg-white px-3 py-2 text-base text-texte placeholder:text-gris focus:border-noir focus:outline-none focus:ring-[3px] focus:ring-noir/10;
@@ -51,6 +67,48 @@ body {
   }
   .chip-selected {
     @apply chip border-noir bg-noir text-white;
+  }
+
+  /* Formulaire d'analyse Audy (.form-audy, page /postuler) : une carte numérotée par question,
+     choix en bordeaux. Sans effet sur Odysseo (la classe n'y est jamais posée). */
+  .form-audy .intake-card {
+    counter-reset: question;
+    @apply bg-transparent p-0 shadow-none;
+  }
+  .form-audy .intake-card > section > h2 {
+    /* Pas de @apply font-heading : la classe n'existe que pour Audy et casserait le build Odysseo. Les h2 d'Audy sont déjà en Playfair (h1, h2, h3). */
+    @apply text-2xl font-bold sm:text-[28px];
+  }
+  .form-audy .intake-field {
+    counter-increment: question;
+    @apply mb-3 rounded-[14px] border border-bord bg-carte p-4 transition-colors focus-within:border-rouge/60 sm:p-5;
+  }
+  .form-audy .intake-field .intake-field {
+    counter-increment: none;
+    @apply mb-3 rounded-none border-0 bg-transparent p-0;
+  }
+  .form-audy .intake-label {
+    @apply mb-2.5 flex items-start gap-2.5 text-base;
+  }
+  .form-audy .intake-field > .intake-label::before {
+    content: counter(question);
+    @apply flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-rouge/10 text-xs font-bold text-rouge;
+  }
+  .form-audy .intake-field .intake-field > .intake-label::before {
+    content: none;
+  }
+  .form-audy .intake-req {
+    @apply order-last ml-0.5 mr-0;
+  }
+  .form-audy .field-input,
+  .form-audy .field-error {
+    @apply rounded-xl focus:border-rouge focus:ring-rouge/10;
+  }
+  .form-audy .chip {
+    @apply rounded-full;
+  }
+  .form-audy .chip-selected {
+    @apply border-rouge bg-rouge;
   }
 
   /* Chargements : bloc gris avec reflet qui balaie (respecte prefers-reduced-motion). */
@@ -207,4 +265,27 @@ body {
 .brochure-gutter {
   padding-left: var(--brochure-gutter);
   padding-right: var(--brochure-gutter);
+}
+
+/* Brochures Audy (ODY-52) : aspect de la grille tarifaire d'origine (police Plus Jakarta Sans,
+   gris chauds, angles nets). Classe posée seulement pour Audy. */
+.brochure-audy,
+.brochure-audy :is(h1, h2, h3, h4, .font-heading) {
+  font-family: var(--font-jakarta), Inter, Arial, sans-serif;
+  letter-spacing: normal;
+}
+.brochure-audy :is(h2, h3) {
+  letter-spacing: -0.01em;
+}
+.brochure-audy :is(.bg-\[\#F2F2F4\], .bg-\[\#F7F7F8\]) {
+  background-color: #f7f5f3;
+}
+.brochure-audy .bg-\[\#E3E3E8\] {
+  background-color: #e8e2e0;
+}
+.brochure-audy :is(.rounded-sm, .rounded-\[4px\], .rounded-\[5px\], .rounded-\[8px\], .rounded-\[10px\]) {
+  border-radius: 2px;
+}
+.brochure-audy h2 {
+  font-size: 25px;
 }

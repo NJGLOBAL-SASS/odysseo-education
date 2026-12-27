@@ -11,18 +11,51 @@ import { StepParcours } from "./step-parcours";
 import { StepProjet } from "./step-projet";
 import { StepValidation } from "./step-validation";
 import { validateStep } from "./validate-step";
+import { BAC_DETAIL_SHOWN, asksBacSeries, normalizePassportNumber, usesBacSeriesMenu } from "@/lib/qualification";
 import { emptyDraft, type IntakeDraft, type StepErrors, type ReferralInfo } from "./types";
 import { Spinner } from "@/components/ui/spinner";
 import { getAttributionClient, looksLikeOfferRef } from "@/lib/attribution";
 import { getMetaBrowserIds, hasMarketingConsent } from "@/lib/tracking/meta-pixel";
 import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events";
+import { brand, brandKey } from "@/brand";
+import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
+import { LiveWelcome } from "./live-welcome";
+import { ConfirmModal } from "./confirm-modal";
+import { GateScreen } from "./gate-screen";
+import { ShortTrack } from "./short-track";
+import { BAC_PENDING, gateAnswered, shortTrackReason } from "@/lib/strict-intake";
 
 const STEP_COUNT = 4;
 
-const REF_STORAGE_KEY = "odysseo_ref";
+const REF_STORAGE_KEY = brandKey("ref");
 
 /** Brouillon du formulaire (PACK-01) : restauré au retour, vidé après l'envoi. Jamais le consentement. */
-const DRAFT_STORAGE_KEY = "odysseo_form_draft";
+const DRAFT_STORAGE_KEY = brandKey("form_draft");
+/** ODY-55 §4 : jeton du brouillon enregistré côté serveur (liste « Abandons » de l'équipe). */
+const SERVER_DRAFT_KEY = brandKey("form_draft_id");
+
+function serverDraftId() {
+  try {
+    return localStorage.getItem(SERVER_DRAFT_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Enregistre le brouillon (sans jamais bloquer le formulaire). */
+function saveServerDraft(step: number, data: IntakeDraft, locale: string) {
+  fetch("/api/candidatures/brouillon", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: serverDraftId() || undefined, step, data, locale }),
+    keepalive: true,
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((json: { id?: string } | null) => {
+      if (json?.id) localStorage.setItem(SERVER_DRAFT_KEY, json.id);
+    })
+    .catch(() => {});
+}
 
 type StoredDraft = { step: number; data: Partial<IntakeDraft> };
 
@@ -63,6 +96,7 @@ function writeDraft(step: number, data: IntakeDraft) {
 
 function clearDraft() {
   try {
+    localStorage.removeItem(SERVER_DRAFT_KEY);
     localStorage.removeItem(DRAFT_STORAGE_KEY);
   } catch {
     // ignore
@@ -76,6 +110,8 @@ function clearDraft() {
  */
 function readReferralCode() {
   if (typeof window === "undefined") return "";
+  // Sans programme partenaires (ODY-51), ?src= est une provenance (/liens?src=tiktok-bio), pas un code.
+  if (!brand.features.partners) return "";
   const url = new URLSearchParams(window.location.search);
   const rawRef = (url.get("ref") || "").trim();
   const fromUrl = ((looksLikeOfferRef(rawRef) ? "" : rawRef) || url.get("partenaire") || url.get("src") || "").trim();
@@ -90,7 +126,7 @@ function readReferralCode() {
   }
 }
 
-const OFFER_STORAGE_KEY = "odysseo_offer";
+const OFFER_STORAGE_KEY = brandKey("offer");
 const URL_LEVELS: Record<string, string> = {
   language: "language",
   licence: "licence",
@@ -124,6 +160,7 @@ export function IntakeForm() {
   const [data, setData] = useState<IntakeDraft>(emptyDraft);
   const [errors, setErrors] = useState<StepErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const sending = useRef(false);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<DoneResult | null>(null);
   const startedAt = useRef(Date.now());
@@ -141,6 +178,38 @@ export function IntakeForm() {
       setStep(draft.step);
     }
     draftRestored.current = true;
+    // ODY-55 §4 : lien de relance « ?reprise=JETON » : on reprend là où le candidat s'est arrêté.
+    const reprise = new URLSearchParams(window.location.search).get("reprise");
+    if (reprise) {
+      fetch(`/api/candidatures/brouillon?id=${encodeURIComponent(reprise)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json: { id: string; step: number; data: Partial<IntakeDraft> } | null) => {
+          if (!json) return;
+          localStorage.setItem(SERVER_DRAFT_KEY, json.id);
+          setData((d) => {
+            const next = { ...d };
+            for (const key of Object.keys(emptyDraft) as (keyof IntakeDraft)[]) {
+              const v = json.data[key];
+              if (v !== undefined && typeof v === typeof emptyDraft[key]) (next as Record<string, unknown>)[key] = v;
+            }
+            return next;
+          });
+          setStep(Math.max(0, Math.min(STEP_COUNT - 1, json.step)));
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  // ODY-59 : langue du rapport pré-remplie avec la langue du formulaire (modifiable).
+  useEffect(() => {
+    setData((d) => (d.reportLanguage ? d : { ...d, reportLanguage: locale === "en" ? "en" : "fr" }));
+  }, [locale]);
+
+  // ODY-51 §2.3 : « Comment avez-vous connu… » pré-rempli selon le dernier lien utilisé (modifiable).
+  useEffect(() => {
+    if (!brand.features.liveTracking) return;
+    const guess = discoveryFromSource(sourceFromCookieHeader(document.cookie));
+    if (guess) setData((d) => (d.discoverySource ? d : { ...d, discoverySource: guess }));
   }, []);
 
   // Offre choisie sur /offres : niveau pré-sélectionné (après le brouillon, qu'il remplace).
@@ -194,6 +263,14 @@ export function IntakeForm() {
       dateOfBirth: t("errors.dateOfBirth"),
       consent: t("errors.consent"),
       domainsMax: t("errors.domainsMax"),
+      passportRequired: t("errors.passportRequired"),
+      passportNumber: t("errors.passportNumber"),
+      passportExpired: t("errors.passportExpired"),
+      priceAck: t("errors.priceAck"),
+      transcriptsRequired: t("fields.uploads.transcriptsRequired"),
+      transcriptsAlways: t("fields.uploads.transcriptsAlways"),
+      passportTooShort: t("errors.passportTooShort"),
+      passportScanRequired: t("errors.passportScanRequired"),
       average: (max: number) => t("errors.average", { max }),
       englishScore: ({ type, min, max, step }: { type: string; min: number; max: number; step: number }) =>
         t("errors.englishScore", {
@@ -211,6 +288,7 @@ export function IntakeForm() {
     if (Object.keys(stepErrors).length > 0) return;
 
     if (step < STEP_COUNT - 1) {
+      saveServerDraft(step + 1, data, locale);
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -220,6 +298,9 @@ export function IntakeForm() {
   }
 
   async function submit() {
+    // ODY-56 · Bloc 3 : un seul envoi, même en cas de double clic.
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setSubmitError("");
 
@@ -227,8 +308,28 @@ export function IntakeForm() {
     // l'attribution du dossier et l'API Conversions Meta (dédupliquée par code dossier).
     const attribution = getAttributionClient();
     const marketingConsent = hasMarketingConsent();
+    // ODY-52 : série du bac seulement à partir du bac (« foreign » = texte libre hors Cameroun).
+    const bacSeries = asksBacSeries(data.highestDegree)
+      ? usesBacSeriesMenu(data.country)
+        ? data.bacSeries
+        : "foreign"
+      : "";
+    const passportValid = data.passportStatus === "valid";
     const payload = {
       ...data,
+      bacSeries,
+      bacSeriesDetail: BAC_DETAIL_SHOWN.includes(bacSeries) ? data.bacSeriesDetail.trim() : "",
+      passportNumber: passportValid ? normalizePassportNumber(data.passportNumber) : "",
+      passportExpiry: passportValid ? data.passportExpiry : "",
+      // 2026-12-10 : formulaire strict → HSK facultatif et relevé bancaire non demandé.
+      hsk: data.hsk || "0",
+      bankStatement: data.bankStatement || "unknown",
+      // ODY-55 : moyenne toujours sur 20 ; « inconnue » seulement avec la photo des relevés.
+      averageScale: data.averageUnknown ? "unknown" : "20",
+      averageValue: data.averageUnknown ? "" : data.averageValue,
+      currentDegree: data.currentSituation === "pupil" || data.currentSituation === "student" ? data.currentDegree : "",
+      // Sans programme partenaires, la question « recommandé par un partenaire » n'est pas posée.
+      referred: brand.features.partners ? data.referred : "no",
       locale,
       srcParam: refCode,
       offerRef: offerRef || undefined,
@@ -237,6 +338,7 @@ export function IntakeForm() {
       marketingConsent,
       ...(marketingConsent && getMetaBrowserIds(attribution?.fbclid, attribution?.firstVisitAt)),
       pageUrl: window.location.origin + window.location.pathname,
+      draftId: serverDraftId() || undefined,
     };
 
     try {
@@ -257,6 +359,7 @@ export function IntakeForm() {
     } catch {
       setSubmitError(t("errors.generic"));
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   }
@@ -266,6 +369,53 @@ export function IntakeForm() {
     return (
       <div className="wrap py-6">
         <DoneScreen result={result} firstName={firstName} email={data.email.trim()} targetLevel={data.targetLevel} />
+        <ConfirmModal firstName={firstName} code={result.code} />
+      </div>
+    );
+  }
+
+  // ODY-58 : formulaire en deux voies. Premier écran (passeport, projet), puis dossier complet
+  // ou réponse courte (prospect, sans rapport).
+  if (brand.features.strictIntake && !data.gateDone) {
+    return (
+      <div className="wrap py-4">
+        {brand.features.liveTracking && <LiveWelcome />}
+        <div className="intake-card card mt-2 p-4">
+          <GateScreen
+            data={data}
+            errors={errors}
+            onChange={onChange}
+            onContinue={() => {
+              const e: StepErrors = {};
+              if (!["valid", "inProgress", "none"].includes(data.passportStatus)) e.passportStatus = t("errors.required");
+              if (data.highestDegree !== BAC_PENDING && !degreeOptions.includes(data.highestDegree)) e.highestDegree = t("errors.required");
+              if (!["week", "month", "browsing"].includes(data.startReadiness)) e.startReadiness = t("errors.required");
+              setErrors(e);
+              if (Object.keys(e).length > 0 || !gateAnswered(data.passportStatus, data.startReadiness)) return;
+              setData((d) => ({ ...d, gateDone: true }));
+              setStep(0);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const shortReason = brand.features.strictIntake ? shortTrackReason(data.passportStatus, data.startReadiness, data.highestDegree) : null;
+  if (shortReason) {
+    return (
+      <div className="wrap py-4">
+        <div className="intake-card card mt-2 p-4">
+          <ShortTrack
+            reason={shortReason}
+            data={data}
+            onChange={onChange}
+            draftId={serverDraftId()}
+            onBack={() => setData((d) => ({ ...d, gateDone: false }))}
+            onDone={clearDraft}
+          />
+        </div>
       </div>
     );
   }
@@ -285,6 +435,8 @@ export function IntakeForm() {
         </div>
       )}
 
+      {brand.features.liveTracking && <LiveWelcome />}
+
       {offerRef && (step === 0 || step === 2) && (
         <div className="mt-2 flex items-center gap-2.5 rounded-brand border border-bord bg-white px-3.5 py-2.5 text-sm">
           <Tag className="h-4 w-4 flex-shrink-0 text-rouge" />
@@ -292,7 +444,7 @@ export function IntakeForm() {
         </div>
       )}
 
-      <div className="card mt-2 p-4">
+      <div className="intake-card card mt-2 p-4">
         {step === 0 && <StepVous data={data} errors={errors} onChange={onChange} />}
         {step === 1 && <StepParcours data={data} errors={errors} onChange={onChange} />}
         {step === 2 && <StepProjet data={data} errors={errors} onChange={onChange} />}

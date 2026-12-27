@@ -1,5 +1,157 @@
 # Changelog
 
+## [Non publié] – 2026-12-10 · Étape 3 du formulaire allégée (Audy)
+
+### Modifié
+- **Étape « Projet » : 6 questions au lieu de 11.** Beaucoup d'abandons à cette étape. Retirés ou déplacés (formulaire strict, Audy seulement) :
+  - **relevé bancaire en USD** retiré (le budget en FCFA suffit ; enregistré « Je ne sais pas ») ;
+  - **anglais en une seule question** (certificat, ou « pas de certificat, je parle anglais / peu ou pas d'anglais ») ;
+  - **niveau de chinois (HSK) facultatif** (« Aucun » si non répondu) ;
+  - **numéro, date d'expiration et photo du passeport** déplacés à la dernière étape, juste avant l'envoi. Mêmes contrôles qu'avant (validité 6 mois après la rentrée, photo obligatoire).
+- **Dernière étape** : « Où en êtes-vous ? » n'est plus reposée (déjà au premier écran). Titre « Dernière étape ».
+
+## [Non publié] – 2026-12-10 · Diplôme au premier écran, liste des diplômes réduite
+
+### Modifié
+- **Liste des diplômes** réduite à ceux qui ouvrent le supérieur en Chine : Bac / BT / GCE A Level, Licence / Bachelor, Diplôme d'ingénieur, Master. BTS, HND, DUT et Doctorat retirés. Les anciens dossiers restent lisibles. Diplôme d'ingénieur : Master ou Doctorat proposés.
+- **Premier écran (Audy)** : trois questions au lieu de deux. Le plus haut diplôme est demandé dès l'entrée (repris à l'étape Parcours).
+
+### Ajouté
+- **« Je suis en terminale »** : réponse courte « Bac en cours » (prospect, sans rapport), relance prévue le 20 juillet suivant, après les résultats. Messages WhatsApp préparés en FR et EN.
+
+## [Non publié] – 2026-12-08 · Relances, suppression d'un profil, étapes du suivi, téléphone
+
+### Corrigé
+- **Relances envoyées au mauvais numéro** : une règle du 06/12 envoyait les relances au parent qui finance, alors que le rapport était parti à l'étudiant. Désormais le rapport et toutes ses relances partent au même numéro : le parent s'il a rempli le formulaire, sinon l'étudiant. Les dossiers antérieurs (sans « rempli par ») restent sur le numéro de l'étudiant. Quand le rapport part à l'étudiant, la copie courte au parent reste proposée. La fiche affiche « Rapport et relances envoyés à ».
+- **Téléphone, zoom forcé** : sur petit écran, tous les champs passent à 16 px (l'iPhone ne zoome plus quand on tape), et la page ne peut plus être plus large que l'écran.
+
+### Ajouté
+- **Supprimer un profil** depuis la fiche dossier (administrateurs) : il faut retaper le code du dossier. Supprime la fiche et tout ce qui en dépend, fichiers privés compris. Refusé si un paiement a été confirmé (on clôture alors le dossier).
+- **Nouvelles étapes du suivi** : Dossier complet (avant le dépôt), Entretien avec l'université (facultatif), JW202 reçu (après l'admission), Visa obtenu (avant le départ).
+
+### Modifié
+- Libellés plus clairs : « Rapport vérifié par l'équipe » (avant l'envoi), « Rapport accepté, offres choisies » (le OUI de l'étudiant), « Dossier ouvert (1er versement reçu) ».
+
+## [Non publié] – 2026-12-08 · Audy · « Sur le terrain » : photos et vidéos des salons
+
+**Avant :** la rubrique Business ne montrait aucune image réelle de l'équipe en Chine.
+**Maintenant :** une galerie « Sur le terrain » montre les salons où l'équipe rencontre les fabricants, avec un bandeau sur l'accueil.
+
+### Ajouté
+- **Page Business, section « Sur le terrain »** (lien /business#terrain), le salon le plus récent en premier :
+  - Shanghai, 2 décembre 2026 : 1 photo ;
+  - salon des pièces automobiles de Guangzhou, août 2026 : 4 photos et 2 vidéos (contrôle des pièces, une journée au salon).
+- **Accueil : bandeau « Business en Chine »** avec 2 photos, une vidéo et un lien vers la rubrique Business.
+- **Porte « Business en Chine » de l'accueil** : la dernière photo de salon remplace la photo de la Foire de Canton.
+- Légende sous la galerie : les marques visibles sont celles d'exposants rencontrés, pas des partenaires.
+
+### Technique
+- Médias dans `public/brand/audy/business/` : photos en JPEG 1600 px sans données de localisation, vidéos verticales 540 × 960 (8 Mo environ), chargées seulement au clic.
+- Un salon = une entrée dans `src/brand/audy/field.ts` (date, ville, titre, textes FR/EN, photos, vidéos).
+
+## [Non publié] – 2026-12-08 · Audy · Devis PDF « S'installer en Chine » et « Société à Hong Kong »
+
+**Avant :** les packs Chine et Hong Kong affichaient un prix « à partir de », sans détail ; pour en savoir plus, il fallait écrire sur WhatsApp.
+**Maintenant :** chaque pack propose un devis PDF détaillé, établi au nom du client, en français ou en anglais. Pour aller plus loin, le client réserve une consultation payante (déduite s'il signe).
+
+### Ajouté
+- **Deux devis PDF séparés**, repris du cahier « S'installer en Chine, tarifs 2027 » et adaptés à Audy Consulting (aucun nom de partenaire, pas de bureau à Douala) :
+  - **S'installer en Chine** (3 pages) : formule Guangzhou à prix fixes, autres villes sur devis, ce qui n'est pas compris, documents, étapes, bon à savoir ;
+  - **Société à Hong Kong** (2 pages) : pack, maintenance à partir de la 2e année, étapes, comparatif Chine / Hong Kong.
+- **Français et anglais** : le site en français donne le PDF français, le site en anglais le PDF anglais ; un lien permet de prendre l'autre langue.
+- **Téléchargement contre nom et WhatsApp** : le devis porte le nom du client et un numéro BIZ-xxx. Le contact arrive dans « Demandes Business » (provenance « Devis PDF téléchargé ») avec l'alerte habituelle. Même numéro et même pack dans les 30 jours : le même devis est renvoyé, sans nouvelle alerte.
+- **Bloc « S'implanter en Asie » en anglais** sur /en/business (le reste de la page reste en français pour l'instant).
+
+### Modifié
+- **Prix Chine et Hong Kong** alignés sur la grille 2027, prix fermes en FCFA, € et CA$ (CA$ = € × 1,46), valables jusqu'au 31 mars 2027 :
+  - Chine, Guangzhou : 1 513 000 F / 2 305 € / 3 365 CA$ ; avec bureau virtuel : 2 283 000 F / 3 480 € / 5 080 CA$ ;
+  - Hong Kong : 923 000 F / 1 405 € / 2 055 CA$ ; maintenance : 568 000 F / 865 € / 1 265 CA$ par an.
+- **Tests** : les lignes de chaque devis font le total dans les trois monnaies.
+
+## [Non publié] – 2026-12-08 · Audy · Rubrique Business (sourcing, voyage d'achat, visa d'affaires)
+
+**Avant :** /business affichait « Bientôt disponible » et un bouton WhatsApp.
+**Maintenant :** une page complète reprise du cahier « Offres, tarifs et parcours client v5 », adaptée à Audy Consulting (couleurs, contacts, aucun nom de partenaire), grille tarifaire inchangée. Le formulaire crée une demande BIZ-xxx dans le tableau de bord.
+
+### Ajouté
+- **Page /business**, mobile d'abord. Elle contient :
+  - l'en-tête et 5 profils de clients, chacun menant à son groupe d'offres ;
+  - un sélecteur de devise (FCFA, €, CA$) : chaque prix est fixé séparément dans les trois devises, sans conversion ; le pays de résidence du formulaire change aussi la devise ;
+  - **Sourcing** : Recherche de produits, Audit fournisseur, Pack Premium, Achat clé en main (commission par tranches, calculateur avec taux réel et minimum d'achat) ;
+  - **Conseils** : Consultation, Étude de projet d'équipement ;
+  - **Venir en Chine** : Accompagnement sur place (grille 2 à 14 jours en $, simulateur), Immersion 7 jours, Foire de Canton 2027 ;
+  - **Visa d'affaires**, règle du fondateur du 08/12/2026, selon la résidence et la nationalité :
+    - passeport exempté (49 pays, jusqu'au 31/12/2028) : pas de procédure, on propose l'accompagnement sur place ;
+    - client en Afrique : de 550 000 à 750 000 F selon le profil, prix exact par devis sur WhatsApp ;
+    - diaspora dont le passeport exige un visa : étude du dossier, puis rapport avec le tarif ;
+  - **Logistique** : groupage Afrique au m³ avec estimation, Europe et Canada sur devis ;
+  - **S'implanter en Asie** : Pack Installation Chine, Pack Société Hong Kong, tableau comparatif ;
+  - **E-commerce** : sur devis après diagnostic ;
+  - les exemples terrain (sans nom de fournisseur), les lives TikTok, le paiement, la FAQ et le formulaire ;
+  - un seul lien vers le parcours Étudiant, en bas de page.
+- **Un seul fichier de réglages** : `src/brand/audy/business.ts`. Les valeurs [À CONFIRMER] y sont à `null` et ne sont pas affichées.
+- **Formulaire** (un écran) : questions selon l'offre (destination, visa, nationalité, dates, ville, niveau e-commerce), message si le budget est sous le minimum d'achat. L'envoi donne un numéro BIZ-001, BIZ-002… et un bouton WhatsApp pré-rempli. La provenance est lue dans `?src=bio|live|whatsapp|facebook`.
+- **Alerte à l'équipe** « Nouvelle demande Business » : e-mail aux adresses des alertes (Paramètres), notification et Telegram, avec offre, profil, pays, budget et cas du visa.
+- **Tableau de bord** : onglet « Demandes Business » avec 12 statuts (nouvelle → livrée / perdue), filtres Diaspora, Visa demandé et Budget > 5 M F, notes internes et lien WhatsApp.
+- **Base** : table `business_requests` et séquence `business_request_seq`. Script : `prisma/sql/biz01_demandes_business.sql`, à exécuter sur la base Audy avant la mise en ligne.
+- **Tests** : devises, grille, commission par tranches, accompagnement, groupage, les trois cas du visa, champs du formulaire.
+
+### Modifié
+- **Menu** : « Études en Chine » et « Business en Chine ». Sur /business, l'en-tête, le menu mobile et le pied de page ne montrent plus Cursus, Offres, Universités ni la FAQ Études.
+- **Accueil** : la porte Business affiche « Découvrir » au lieu de « Bientôt ». Le mot « bientôt » est retiré des phrases sur le business.
+
+## [Non publié] – 2026-12-07 · ODY-59 · Langue du rapport (français ou anglais)
+
+**Avant :** le rapport, les messages d'envoi et les relances étaient toujours en français, même pour un étudiant anglophone.
+**Maintenant :** le formulaire demande « En quelle langue souhaitez-vous recevoir votre rapport ? » (pré-rempli avec la langue du formulaire).
+
+### Ajouté
+- **Formulaire, dernière étape** : choix Français / Anglais.
+- **Base** : colonne `reportLanguage` · script `prisma/sql/ody59_langue_rapport.sql`, à exécuter sur la base Audy avant la mise en ligne. Anciens dossiers : langue du formulaire (« déduit »).
+- **Consigne pour Claude** : « Langue du rapport : ANGLAIS (EN). Rédiger tout le rapport et le message en anglais. » dans « Copier le profil complet » et « Copier le profil pour Claude ».
+- **Messages en anglais** : modèles d'envoi (`config/messages_whatsapp.en.json`), relances R1 à R3 (`config/messages_relance.en.json`) et message au parent.
+- **Fiche** : ligne « Langue du rapport » ; badge « Rapport en anglais (EN) » dans le bloc Rapport.
+
+## [Non publié] – 2026-12-07 · ODY-58 · Formulaire en deux voies (Audy)
+
+**Avant :** tout le monde pouvait envoyer une demande complète, même sans passeport ou « juste pour se renseigner ». Chaque demande coûtait une analyse et un rapport.
+**Maintenant :** l'analyse et le rapport sont réservés aux dossiers complets et prouvés. Les autres reçoivent une réponse courte et deviennent des prospects à relancer.
+
+### Ajouté
+- **Premier écran « Avant de commencer »** : « Avez-vous un passeport valide ? » et « Où en êtes-vous dans votre projet ? ». Rappel des pièces à préparer.
+- **Réponse courte** (pas de passeport, passeport en cours, « je me renseigne ») : message clair selon le cas, 4 champs (nom, WhatsApp, pays, niveau et domaine facultatifs), aucun rapport. Lien vers la chaîne WhatsApp et les lives.
+- **Page « Prospects à relancer »** (tableau de bord) : message WhatsApp préparé selon la raison, relance à 30 jours (45 sans passeport), bouton « Prêt : envoyer le formulaire », archivage.
+- **Base** : table `prospects` · script `prisma/sql/ody58_deux_voies.sql`, à exécuter sur la base Audy avant la mise en ligne.
+- Règles `src/lib/strict-intake.ts` (+ tests).
+
+### Modifié (Audy seulement, drapeau `strictIntake`)
+- **Passeport** : numéro, date d'expiration et **photo obligatoires** ; passeport encore valide **6 mois après la rentrée visée**.
+- **Relevé de notes de la dernière année obligatoire pour tous**, même avec la moyenne saisie.
+- « Je me renseigne » retiré de la dernière étape (déjà orienté vers la réponse courte).
+- Contrôle serveur : une demande complète sans ces pièces est refusée.
+- Odysseo : inchangé.
+## [Non publié] – 2026-12-07 · Tableau de bord sur téléphone : fiche candidature à la bonne largeur
+
+**Avant :** sur téléphone, la fiche d'une candidature était environ 1,5 fois plus large que l'écran (561 px pour 375 px) : il fallait zoomer et dézoomer. En cause, les lignes du bloc « Alertes envoyées à l'équipe » (texte sur une seule ligne) qui élargissaient toute la colonne.
+**Maintenant :** les colonnes de la fiche ne s'élargissent plus (`grid-cols-1` = `minmax(0, 1fr)`) ; les textes trop longs sont coupés avec « … ». Les 11 autres pages du tableau de bord ont été mesurées à 375 px : aucune ne déborde.
+
+## [Non publié] – 2026-12-06 · Destinataires du rapport (étudiant, parent ou les deux)
+
+**Avant :** le formulaire ne demandait pas qui le remplissait. « Rempli par : parent » était déduit de « Qui gère et finance », et le message du rapport s'adressait au parent (son prénom) tout en partant sur le WhatsApp de l'étudiant.
+**Maintenant :** le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent ou tuteur reçoit un message 2 court quand il est destinataire.
+
+### Ajouté
+- **Formulaire, étape « Vous »** : « Qui remplit ce formulaire ? » (étudiant / parent ou tuteur), en premier. Si c'est un parent : rappel de saisir les infos de l'étudiant et bloc parent obligatoire.
+- **Bloc parent ou tuteur** : « À qui envoyer le rapport d'analyse ? » (les deux, recommandé / étudiant / parent). Mineur : question masquée, « les deux » d'office. Sans parent dans le dossier : rien de plus à remplir.
+- **Base** : colonnes `filledBy` et `reportRecipients` (facultatives) · script `prisma/sql/ody57_destinataires_rapport.sql`, à exécuter avant la mise en ligne.
+- **Règles** `src/lib/report/recipients.ts` (+ tests) : destinataires effectifs, y compris pour les anciens dossiers (déduction depuis « Qui gère et finance », signalée « déduit »).
+- **Fiche candidature** : lignes « Formulaire rempli par » et « Rapport à envoyer à » ; bloc « Copie au parent ou tuteur » (message 2 prêt, bouton WhatsApp vers le parent).
+- **Mail « Nouveau dossier »** : « Rempli par », « Rapport à envoyer à » et la ligne « Parent / tuteur ».
+
+### Modifié
+- **Message 1 et modèles d'envoi** : toujours au prénom de l'étudiant.
+- **Relances (OUI, 1er versement)** : envoyées au parent ou tuteur quand c'est lui qui finance et qu'il est destinataire (badge « → au parent ou tuteur » dans la file), sinon à l'étudiant.
+
 ## [0.17.0] – 2026-11-19 · PACK-13 (1re partie) : tout ce qui ne dépend pas de l'API Claude
 
 **Avant :** le rapport était rédigé et mis en page à la main, avec Claude, hors plateforme.

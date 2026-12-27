@@ -52,7 +52,7 @@ export const needsRecheck = (checked: CheckedOffer[]) => checked.some((c) => c.s
 
 /** Références saisies à la main (« B-03, L-07 ») → liste propre et unique. */
 export function parseRefs(text: string) {
-  return [...new Set(text.toUpperCase().split(/[\s,;]+/).map((r) => r.trim()).filter((r) => /^[A-Z]{1,3}-\d{1,3}$/.test(r)))];
+  return [...new Set(text.toUpperCase().split(/[\s,;]+/).map((r) => r.trim()).filter((r) => /^[A-Z]{1,3}-\d{1,4}$/.test(r)))];
 }
 
 /** Date limite la plus proche, à venir, parmi les offres du rapport. */

@@ -22,7 +22,7 @@ import { generateChecklist, progressOf, REPORT_PROGRAMS } from "./checklist";
 export const REVEAL_REASONS = ["entretien", "pre_admission", "admission"] as const;
 
 export const reportOfferSchema = z.object({
-  ref: z.string().trim().toUpperCase().regex(/^[A-Z]{1,3}-\d{2}$/),
+  ref: z.string().trim().toUpperCase().regex(/^[A-Z]{1,3}-\d{2,4}$/),
   role: z.enum(["ambitieuse", "cible", "securite", "alternative"]),
   revealedAt: z.string().datetime().nullish(),
   revealReason: z.enum(REVEAL_REASONS).nullish(),

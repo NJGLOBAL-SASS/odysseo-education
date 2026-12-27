@@ -3,9 +3,10 @@ import { Download, MessageCircle } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { linkActive } from "@/lib/report/server";
-import { ODYSSEO_WHATSAPP } from "@/lib/report/constants";
+import { BRAND_WHATSAPP } from "@/lib/report/constants";
 import { PdfPages } from "@/components/report/pdf-pages";
 import { MarkRead } from "./mark-read";
+import { brand } from "@/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ const TEXT = {
     error: "L'aperçu n'est pas disponible sur ce téléphone : utilisez « Télécharger le PDF ».",
     expiredTitle: "Ce lien n'est plus valable",
     expiredText: "Écrivez-nous sur WhatsApp : nous vous renvoyons votre rapport à jour.",
-    contact: "Écrire à Odysseo sur WhatsApp",
+    contact: `Écrire à ${brand.shortName} sur WhatsApp`,
     noPdf: "Votre rapport vous a été envoyé directement sur WhatsApp.",
   },
   en: {
@@ -37,12 +38,12 @@ const TEXT = {
     error: "The preview is not available on this phone: use “Download the PDF”.",
     expiredTitle: "This link is no longer valid",
     expiredText: "Write to us on WhatsApp: we will send you your updated report.",
-    contact: "Write to Odysseo on WhatsApp",
+    contact: `Write to ${brand.shortName} on WhatsApp`,
     noPdf: "Your report was sent to you directly on WhatsApp.",
   },
 };
 
-const wa = (text: string) => `https://wa.me/${ODYSSEO_WHATSAPP}?text=${encodeURIComponent(text)}`;
+const wa = (text: string) => `https://wa.me/${BRAND_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 export default async function ReportLinkPage({ params }: { params: { token: string } }) {
   const doc = /^[\w-]{32}$/.test(params.token)
@@ -55,7 +56,7 @@ export default async function ReportLinkPage({ params }: { params: { token: stri
   return (
     <main className="mx-auto w-full max-w-[720px] px-4 pb-28 pt-5">
       <header className="mb-5 flex items-center justify-between gap-3">
-        <Image src="/images/logo/logo-full-black-tight.png" alt="Odysseo Education" width={150} height={40} priority className="h-8 w-auto" />
+        <Image src={brand.logo.full} alt={brand.name} width={150} height={40} priority className="h-8 w-auto" />
         {doc && active && <span className="font-mono text-xs text-gris">{t.file} {doc.candidate.code}</span>}
       </header>
 
@@ -63,7 +64,7 @@ export default async function ReportLinkPage({ params }: { params: { token: stri
         <section className="rounded-2xl bg-white p-6 text-center shadow-sm">
           <h1 className="text-xl font-extrabold">{t.expiredTitle}</h1>
           <p className="mt-2 text-sm text-gris">{t.expiredText}</p>
-          <a href={wa(doc ? doc.candidate.code : "Bonjour Odysseo")} className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#1FAF55] px-5 font-bold text-white">
+          <a href={wa(doc ? doc.candidate.code : `Bonjour ${brand.shortName}`)} className="mt-5 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-wa px-5 font-bold text-white">
             <MessageCircle className="h-5 w-5" /> {t.contact}
           </a>
         </section>
@@ -93,7 +94,7 @@ export default async function ReportLinkPage({ params }: { params: { token: stri
           <div className="fixed inset-x-0 bottom-0 border-t border-bord bg-white/95 p-3 backdrop-blur">
             <a
               href={wa(t.ouiText(doc.candidate.code))}
-              className="mx-auto flex min-h-[52px] max-w-[720px] items-center justify-center gap-2 rounded-xl bg-[#1FAF55] font-bold text-white"
+              className="mx-auto flex min-h-[52px] max-w-[720px] items-center justify-center gap-2 rounded-xl bg-wa font-bold text-white"
             >
               <MessageCircle className="h-5 w-5" /> {t.oui}
             </a>

@@ -20,7 +20,7 @@ export function StepVous({
   const t = useTranslations("intake");
   const age = ageFrom(data.dateOfBirth);
   const isMinor = age !== null && age >= 0 && age < 18;
-  const showGuardian = isMinor || data.managedBy === "parent" || data.managedBy === "guardian";
+  const showGuardian = isMinor || data.filledBy === "parent" || data.managedBy === "parent" || data.managedBy === "guardian";
 
   // Le pays choisi devient l'indicatif par défaut tant qu'aucun numéro n'est saisi.
   function onCountryChange(country: string, code: string) {
@@ -34,6 +34,19 @@ export function StepVous({
     <section>
       <h2 className="text-xl font-extrabold">{t("steps.vous.title")}</h2>
       <p className="mb-3 text-sm text-gris">{t("steps.vous.intro")}</p>
+
+      <Field label={t("fields.filledBy.label")} required error={errors.filledBy}>
+        <ChipGroup
+          name="filledBy"
+          value={data.filledBy}
+          onChange={(v) => onChange("filledBy", v as IntakeDraft["filledBy"])}
+          options={[
+            { value: "student", label: t("fields.filledBy.options.student") },
+            { value: "parent", label: t("fields.filledBy.options.parent") },
+          ]}
+        />
+      </Field>
+      {data.filledBy === "parent" && <p className="-mt-2 mb-3.5 text-[13px] text-gris">{t("fields.filledBy.parentHint")}</p>}
 
       <Field label={t("fields.fullName.label")} required error={errors.fullName}>
         <TextInput
@@ -172,6 +185,23 @@ export function StepVous({
               error={errors.guardianWhatsapp}
             />
           </Field>
+
+          {isMinor ? (
+            <p className="text-[13px] text-gris">{t("fields.guardianBlock.recipients.minorNote")}</p>
+          ) : (
+            <Field label={t("fields.guardianBlock.recipients.label")} required error={errors.reportRecipients}>
+              <ChipGroup
+                name="reportRecipients"
+                value={data.reportRecipients}
+                onChange={(v) => onChange("reportRecipients", v as IntakeDraft["reportRecipients"])}
+                options={[
+                  { value: "both", label: t("fields.guardianBlock.recipients.options.both") },
+                  { value: "student", label: t("fields.guardianBlock.recipients.options.student") },
+                  { value: "parent", label: t("fields.guardianBlock.recipients.options.parent") },
+                ]}
+              />
+            </Field>
+          )}
         </div>
       )}
     </section>

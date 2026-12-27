@@ -1,18 +1,34 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
+
+import { budgetBandLabel } from "@/brand/price";
+import { brand } from "@/brand";
+import { PassportDetails } from "./passport-details";
 
 import { Field, TextInput, ChipGroup, MultiChipGroup } from "./fields";
 import type { IntakeDraft, StepErrors } from "./types";
 import { asksEnglishLevel } from "./validate-step";
 import {
   BANK_STATEMENT_BANDS,
+  BUDGET_BANDS,
+  BUDGET_BAND_FCFA,
+  INTAKES,
+  allowedLevels,
   DOMAIN_CODES,
   ENGLISH_CERTIFICATES,
   HSK_LEVELS,
   MAX_DOMAINS,
   isScoredCertificate,
 } from "@/lib/qualification";
+
+/** Choix unique (formulaire strict) : certificat, ou « pas de certificat » + niveau. */
+function englishChoice(d: IntakeDraft) {
+  if (d.englishCertificate !== "none") return d.englishCertificate;
+  if (d.englishLevel === "yes") return "none-yes";
+  return d.englishLevel ? "none-little" : "";
+}
 
 export function StepProjet({
   data,
@@ -24,23 +40,25 @@ export function StepProjet({
   onChange: <K extends keyof IntakeDraft>(field: K, value: IntakeDraft[K]) => void;
 }) {
   const t = useTranslations("intake");
+  const locale = useLocale() as "fr" | "en";
+  const levels = allowedLevels(data.highestDegree);
+  const strict = brand.features.strictIntake;
+  // ODY-55 : un niveau que le diplôme ne permet pas (ex. Master avec un DUT, ou lien d'offre) est retiré.
+  useEffect(() => {
+    if (data.targetLevel && !levels.includes(data.targetLevel)) onChange("targetLevel", "");
+  }, [data.targetLevel, levels, onChange]);
 
   return (
     <section>
       <h2 className="text-xl font-extrabold">{t("steps.projet.title")}</h2>
       <p className="mb-3 text-sm text-gris">{t("steps.projet.intro")}</p>
 
-      <Field label={t("fields.level.label")} required error={errors.targetLevel}>
+      <Field label={t("fields.level.label")} hint={t("fields.levelHint")} required error={errors.targetLevel}>
         <ChipGroup
           name="level"
           value={data.targetLevel}
           onChange={(v) => onChange("targetLevel", v)}
-          options={[
-            { value: "language", label: t("fields.level.options.language") },
-            { value: "licence", label: t("fields.level.options.licence") },
-            { value: "master", label: t("fields.level.options.master") },
-            { value: "doctorat", label: t("fields.level.options.doctorat") },
-          ]}
+          options={levels.map((v) => ({ value: v, label: t(`fields.level.options.${v}`) }))}
         />
       </Field>
 
@@ -64,6 +82,8 @@ export function StepProjet({
         </Field>
       )}
 
+      {/* ODY-58 : avec le formulaire en deux voies, le passeport valide est déjà acquis (premier écran). */}
+      {!brand.features.strictIntake && (
       <Field label={t("fields.passport.label")} required error={errors.passportStatus}>
         <ChipGroup
           name="passport"
@@ -76,14 +96,45 @@ export function StepProjet({
           ]}
         />
       </Field>
+      )}
+      {brand.features.strictIntake && errors.passportStatus && (
+        <p className="mb-3.5 text-[13.5px] font-semibold text-rouge">{errors.passportStatus}</p>
+      )}
 
-      <Field label={t("fields.englishCertificate.label")} required error={errors.englishCertificate}>
-        <ChipGroup
-          name="englishCertificate"
-          value={data.englishCertificate}
-          onChange={(v) => onChange("englishCertificate", v)}
-          options={ENGLISH_CERTIFICATES.map((c) => ({ value: c, label: t(`fields.englishCertificate.options.${c}`) }))}
-        />
+      {/* 2026-12-10 : formulaire strict (Audy) → numéro, date et photo à la dernière étape. */}
+      {!brand.features.strictIntake && data.passportStatus === "valid" && (
+        <PassportDetails data={data} errors={errors} onChange={onChange} withScan={false} />
+      )}
+
+      <Field label={t("fields.englishCertificate.label")} required error={errors.englishCertificate ?? (strict ? errors.englishLevel : undefined)}>
+        {strict ? (
+          // 2026-12-10 : une seule question (certificat, ou niveau sans certificat).
+          <ChipGroup
+            name="englishCertificate"
+            column
+            value={englishChoice(data)}
+            onChange={(v) => {
+              if (v === "none-yes" || v === "none-little") {
+                onChange("englishCertificate", "none");
+                onChange("englishLevel", v === "none-yes" ? "yes" : "little");
+              } else {
+                onChange("englishCertificate", v);
+              }
+            }}
+            options={[
+              ...ENGLISH_CERTIFICATES.filter((c) => c !== "none").map((c) => ({ value: c, label: t(`fields.englishCertificate.options.${c}`) })),
+              { value: "none-yes", label: t("fields.englishCertificate.noneYes") },
+              { value: "none-little", label: t("fields.englishCertificate.noneLittle") },
+            ]}
+          />
+        ) : (
+          <ChipGroup
+            name="englishCertificate"
+            value={data.englishCertificate}
+            onChange={(v) => onChange("englishCertificate", v)}
+            options={ENGLISH_CERTIFICATES.map((c) => ({ value: c, label: t(`fields.englishCertificate.options.${c}`) }))}
+          />
+        )}
       </Field>
 
       {isScoredCertificate(data.englishCertificate) && (
@@ -105,7 +156,7 @@ export function StepProjet({
         </Field>
       )}
 
-      {asksEnglishLevel(data) && (
+      {!strict && asksEnglishLevel(data) && (
         <Field label={t("fields.english.label")} required error={errors.englishLevel}>
           <ChipGroup
             name="english"
@@ -120,7 +171,7 @@ export function StepProjet({
         </Field>
       )}
 
-      <Field label={t("fields.hsk.label")} required error={errors.hsk}>
+      <Field label={strict ? `${t("fields.hsk.label")} ${t("fields.discovery.optional")}` : t("fields.hsk.label")} required={!strict} error={errors.hsk}>
         <ChipGroup
           name="hsk"
           value={data.hsk}
@@ -129,26 +180,28 @@ export function StepProjet({
         />
       </Field>
 
-      <Field label={t("fields.bankStatement.label")} hint={t("fields.bankStatement.hint")} required error={errors.bankStatement}>
-        <ChipGroup
-          name="bankStatement"
-          value={data.bankStatement}
-          onChange={(v) => onChange("bankStatement", v)}
-          options={BANK_STATEMENT_BANDS.map((b) => ({ value: b, label: t(`fields.bankStatement.options.${b}`) }))}
-        />
-      </Field>
+      {/* 2026-12-10 : relevé bancaire (en USD) retiré du formulaire strict ; le budget en FCFA suffit. */}
+      {!strict && (
+        <Field label={t("fields.bankStatement.label")} hint={t("fields.bankStatement.hint")} required error={errors.bankStatement}>
+          <ChipGroup
+            name="bankStatement"
+            value={data.bankStatement}
+            onChange={(v) => onChange("bankStatement", v)}
+            options={BANK_STATEMENT_BANDS.map((b) => ({ value: b, label: t(`fields.bankStatement.options.${b}`) }))}
+          />
+        </Field>
+      )}
 
-      <Field label={t("fields.funding.label")} required error={errors.fundingPlan}>
+      <Field label={t("fields.budget.label")} hint={t("fields.budget.hint")} required error={errors.budgetBand}>
         <ChipGroup
-          name="funding"
-          value={data.fundingPlan}
-          onChange={(v) => onChange("fundingPlan", v)}
+          name="budget"
+          value={data.budgetBand}
+          onChange={(v) => onChange("budgetBand", v)}
           column
-          options={[
-            { value: "scholarshipOnly", label: t("fields.funding.options.scholarshipOnly") },
-            { value: "familyPart", label: t("fields.funding.options.familyPart") },
-            { value: "fullFunding", label: t("fields.funding.options.fullFunding") },
-          ]}
+          options={BUDGET_BANDS.map((b) => ({
+            value: b,
+            label: budgetBandLabel(t(`fields.budget.options.${b}`), BUDGET_BAND_FCFA[b]!.min, BUDGET_BAND_FCFA[b]!.max, locale),
+          }))}
         />
       </Field>
 
@@ -157,11 +210,7 @@ export function StepProjet({
           name="intake"
           value={data.targetIntake}
           onChange={(v) => onChange("targetIntake", v)}
-          options={[
-            { value: "march", label: t("fields.intake.options.march") },
-            { value: "september", label: t("fields.intake.options.september") },
-            { value: "later", label: t("fields.intake.options.later") },
-          ]}
+          options={INTAKES.map((v) => ({ value: v, label: t(`fields.intake.options.${v}`) }))}
         />
       </Field>
     </section>

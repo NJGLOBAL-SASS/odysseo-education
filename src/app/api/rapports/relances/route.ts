@@ -6,9 +6,11 @@ import { prisma } from "@/lib/prisma";
 import { postponeReminder, reminderSent, remindersDueToday, stopReminders } from "@/lib/report/server";
 import { STOP_REASONS } from "@/lib/report/status";
 import { waNumber } from "@/lib/report/reminders";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 /** Liste « À relancer aujourd'hui » (ODY-15 §7.3), message prêt pour chaque ligne. */
 export async function GET() {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
   const rows = await remindersDueToday();
@@ -22,6 +24,7 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: NextRequest) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
   const body = schema.safeParse(await req.json().catch(() => null));

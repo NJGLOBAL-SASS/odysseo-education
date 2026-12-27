@@ -47,7 +47,7 @@ export async function AdvisorCard({
           rel="noopener noreferrer"
           data-track-location="conseiller"
           aria-label={t("advisorWhatsapp")}
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#1FAF55] text-white"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-wa text-white"
         >
           <MessageCircle className="h-5 w-5" />
         </a>

@@ -4,6 +4,7 @@ import { ArrowRight, Link2, Gift, TrendingUp, LayoutDashboard, UserPlus } from "
 import { Link } from "@/i18n/navigation";
 import { BrandWatermark } from "@/components/layout/brand-watermark";
 import { publicPageMetadata } from "@/lib/seo";
+import { brand } from "@/brand";
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return publicPageMetadata("partners", params.locale);
@@ -33,7 +34,7 @@ export default async function PartnersPublicPage({ params }: { params: { locale:
       <div className="wrap-site relative py-14">
         <div className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-extrabold sm:text-4xl">
-            {isFr ? "Devenez partenaire Odysseo" : "Become an Odysseo partner"}
+            {isFr ? `Devenez partenaire ${brand.shortName}` : `Become an ${brand.shortName} partner`}
           </h1>
           <p className="mt-3 text-gris">
             {isFr

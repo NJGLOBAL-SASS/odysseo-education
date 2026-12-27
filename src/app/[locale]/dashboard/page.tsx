@@ -13,6 +13,10 @@ import { LinkClicksCard } from "@/components/dashboard/link-clicks-card";
 import { ReportStatsCard } from "@/components/dashboard/report/report-stats-card";
 import { ReportBadge } from "@/components/dashboard/report/report-badge";
 import { listInclude, summarize } from "@/lib/report/server";
+import { brand } from "@/brand";
+import { LiveControl } from "@/components/dashboard/live-control";
+import { currentLive } from "@/lib/live/server";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PIPELINE = Object.keys(STATUS_LABELS_FR);
@@ -51,6 +55,7 @@ function Card({
 }
 
 export default async function DashboardOverviewPage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   const t = await getTranslations("dashboard.overview");
   const tc = await getTranslations("dashboard.common");
   const session = await auth();
@@ -116,6 +121,9 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
     prisma.partnerApplication.count({ where: { status: "PENDING" } }),
   ]);
 
+  // ODY-51 §2.2 : live TikTok en cours (marque qui suit ses lives).
+  const live = brand.features.liveTracking ? await currentLive() : null;
+
   const statusCount = new Map(byStatus.map((s) => [s.status as string, s._count]));
   const qualified = QUALIFIED.reduce((sum, s) => sum + (statusCount.get(s) ?? 0), 0);
   const admitted = (statusCount.get("ADMIS") ?? 0) + (statusCount.get("VISA_EN_COURS") ?? 0);
@@ -152,10 +160,17 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
         </Link>
       </div>
 
-      {pendingRequests > 0 && (
+      {brand.features.liveTracking && (
+        <LiveControl
+          locale={locale}
+          initial={live ? { id: live.id, title: live.title, startedAt: live.startedAt.toISOString(), received: live.received } : null}
+        />
+      )}
+
+      {brand.features.partners && pendingRequests > 0 && (
         <Link
           href="/dashboard/partenaires?onglet=demandes"
-          className="flex items-center gap-3 rounded-brand border border-rouge/25 bg-[#FFF6F6] px-4 py-3 text-sm transition-colors hover:bg-[#FFEDED]"
+          className="flex items-center gap-3 rounded-brand border border-rouge/25 bg-rouge-50 px-4 py-3 text-sm transition-colors hover:bg-rouge-100"
         >
           <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-rouge text-white">
             <Inbox className="h-4 w-4" />
@@ -182,31 +197,38 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Card title={t("trend")} subtitle={t("trendHint", { count: recent30.length })} className="xl:col-span-2">
+        <Card
+          title={t("trend")}
+          subtitle={t("trendHint", { count: recent30.length })}
+          className={brand.features.partners ? "xl:col-span-2" : "xl:col-span-3"}
+        >
           <TrendChart data={trend} locale={locale} />
         </Card>
 
-        <Card title={t("referral")} subtitle={t("referralHint")}>
-          <div className="grid grid-cols-3 gap-3 text-center">
-            {[
-              { label: t("clicks"), value: clicks30 },
-              { label: t("files"), value: referredSubmissions30 },
-              { label: t("conversionShort"), value: linkConversion == null ? "—" : `${linkConversion}%` },
-            ].map((k) => (
-              <div key={k.label} className="rounded-[10px] bg-fond px-2 py-3">
-                <p className="text-xl font-extrabold tabular-nums">{k.value}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-gris">{k.label}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-bord px-3 py-2.5 text-sm">
-            <Link2 className="h-4 w-4 text-rouge" />
-            <span>{t.rich("partnerShare", { pct: partnerShare, b })}</span>
-          </div>
-        </Card>
+        {/* Parrainage : seulement pour une marque avec partenaires (Audy : masqué, réactivable). */}
+        {brand.features.partners && (
+          <Card title={t("referral")} subtitle={t("referralHint")}>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              {[
+                { label: t("clicks"), value: clicks30 },
+                { label: t("files"), value: referredSubmissions30 },
+                { label: t("conversionShort"), value: linkConversion == null ? "—" : `${linkConversion}%` },
+              ].map((k) => (
+                <div key={k.label} className="rounded-[10px] bg-fond px-2 py-3">
+                  <p className="text-xl font-extrabold tabular-nums">{k.value}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-gris">{k.label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-bord px-3 py-2.5 text-sm">
+              <Link2 className="h-4 w-4 text-rouge" />
+              <span>{t.rich("partnerShare", { pct: partnerShare, b })}</span>
+            </div>
+          </Card>
+        )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title={t("pipeline")} subtitle={t("pipelineHint")}>
           <BarList
             emptyLabel={t("noData")}
@@ -274,39 +296,41 @@ export default async function DashboardOverviewPage({ params }: { params: { loca
           </ul>
         </section>
 
-        <Card
-          title={t("topPartners")}
-          action={
-            <Link href="/dashboard/partenaires" className="text-xs font-semibold text-gris hover:text-noir">
-              {tc("manage")}
-            </Link>
-          }
-        >
-          {topPartners.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gris">{t("noPartners")}</p>
-          ) : (
-            <ol className="space-y-3">
-              {topPartners.map((p, i) => (
-                <li key={p.id} className="flex items-center gap-3 text-sm">
-                  <span
-                    className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      i === 0 ? "bg-rouge text-white" : "bg-fond text-gris"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{p.fullName}</span>
-                    <span className="block font-mono text-[11px] text-gris">
-                      {t("partnerFiles", { code: p.referralCode, count: p._count.candidates })}
+        {brand.features.partners && (
+          <Card
+            title={t("topPartners")}
+            action={
+              <Link href="/dashboard/partenaires" className="text-xs font-semibold text-gris hover:text-noir">
+                {tc("manage")}
+              </Link>
+            }
+          >
+            {topPartners.length === 0 ? (
+              <p className="py-6 text-center text-sm text-gris">{t("noPartners")}</p>
+            ) : (
+              <ol className="space-y-3">
+                {topPartners.map((p, i) => (
+                  <li key={p.id} className="flex items-center gap-3 text-sm">
+                    <span
+                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        i === 0 ? "bg-rouge text-white" : "bg-fond text-gris"
+                      }`}
+                    >
+                      {i + 1}
                     </span>
-                  </span>
-                  <span className="font-bold tabular-nums">{t("pts", { count: p.pointsBalance })}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{p.fullName}</span>
+                      <span className="block font-mono text-[11px] text-gris">
+                        {t("partnerFiles", { code: p.referralCode, count: p._count.candidates })}
+                      </span>
+                    </span>
+                    <span className="font-bold tabular-nums">{t("pts", { count: p.pointsBalance })}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+        )}
       </div>
     </div>
   );

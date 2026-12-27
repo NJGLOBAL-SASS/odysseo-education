@@ -200,7 +200,7 @@ export function PartnerApplications({ onPartnerCreated }: { onPartnerCreated: ()
                   className={cn(
                     "flex flex-shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
                     app.status === "PENDING" && "bg-[#FFF3D6] text-[#8A6200]",
-                    app.status === "APPROVED" && "bg-[#E1F6EA] text-ok",
+                    app.status === "APPROVED" && "bg-wa-pale text-ok",
                     app.status === "REJECTED" && "bg-fond text-gris"
                   )}
                 >
@@ -219,7 +219,7 @@ export function PartnerApplications({ onPartnerCreated }: { onPartnerCreated: ()
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
                 >
-                  <MessageCircle className="h-4 w-4 flex-shrink-0 text-[#1FAF55]" /> {app.whatsapp}
+                  <MessageCircle className="h-4 w-4 flex-shrink-0 text-wa" /> {app.whatsapp}
                 </a>
                 <span className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 flex-shrink-0 text-gris" /> {app.country}, {app.city}
@@ -446,7 +446,7 @@ function ContractActions({
               href={`https://wa.me/${app.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(tk("waMessage", { firstName, link }))}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-sm bg-[#1FAF55] text-white"
+              className="btn-sm bg-wa text-white"
             >
               <MessageCircle className="h-4 w-4" /> {tk("openWhatsapp")}
             </a>

@@ -4,6 +4,11 @@ import { Check, Plane, Car, Landmark, BedDouble, ArrowRight } from "lucide-react
 
 import { formatFcfa, ENGLISH_TEST_OPTION_PRICE, VISA_ADMISSION_REFUND_RATE, type Locale, type Program } from "@/lib/programs";
 import { cn } from "@/lib/utils";
+import { brand } from "@/brand";
+import { equivSuffix } from "@/brand/price";
+import { EquivNote } from "@/components/ui/equiv-note";
+import { ScholarshipCases } from "@/components/audy/scholarship-cases";
+import { IntakeMonths } from "@/components/audy/intake-strip";
 
 /**
  * Sections des pages cursus, au style des grilles tarifaires officielles
@@ -11,7 +16,8 @@ import { cn } from "@/lib/utils";
  * qui génère les brochures PDF (variante `print`).
  */
 
-const CONTACT_EMAIL = "contact.odysseo@gmail.com";
+// Contact affiché : e-mail de la marque, sinon WhatsApp (Audy n'a pas d'adresse e-mail, D12).
+const CONTACT_EMAIL = brand.contacts.email || `WhatsApp ${brand.contacts.whatsappDisplay}`;
 
 /** Rendu des textes de données contenant <b>…</b> (contenu interne, pas de saisie utilisateur). */
 export function Rich({ text }: { text: string }) {
@@ -154,7 +160,7 @@ export async function ScholarshipsSection({ program, locale }: { program: Progra
               <tr key={profile} className={cn("border-b border-[#E3E3E8]", i % 2 === 1 && "bg-[#F7F7F8]")}>
                 <td className="px-4 py-3 font-bold">{profile}</td>
                 <td className="px-4 py-3">{strategy}</td>
-                <td className="bg-[#FFEDED] px-4 py-3 font-bold">
+                <td className="bg-rouge-100 px-4 py-3 font-bold">
                   {i === 0 && program.excellentTarget ? program.excellentTarget[locale] : target}
                 </td>
               </tr>
@@ -217,15 +223,21 @@ export async function LanguageProgramsSection() {
 
 export async function CalendarSection() {
   const t = await getTranslations("programs.calendar");
+  // Audy : mini-frise des mois dans chaque carte (fondateur, 04/12/2026).
+  const audyLocale: Locale | null = brand.id === "audy" ? ((await getLocale()) === "en" ? "en" : "fr") : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
       <div className="grid gap-3 md:grid-cols-2 print:grid-cols-2">
         <HeadCard title={t("marchTitle")} tone="red">
-          {t.rich("march", { b })}
+          {audyLocale ? <IntakeMonths intake="march" locale={audyLocale} text={t.rich("march", { b })} /> : t.rich("march", { b })}
         </HeadCard>
         <HeadCard title={t("septemberTitle")} tone="black">
-          {t.rich("september", { b })}
+          {audyLocale ? (
+            <IntakeMonths intake="september" locale={audyLocale} text={t.rich("september", { b })} />
+          ) : (
+            t.rich("september", { b })
+          )}
         </HeadCard>
       </div>
     </section>
@@ -278,7 +290,7 @@ export async function TimelineSection({ program, locale }: { program: Program; l
 }
 
 /** Exemple chiffré de bourse partielle en Bachelor (Jiangsu University of Science and Technology). */
-export async function BachelorExampleSection() {
+export async function BachelorExampleSection({ print }: { print?: boolean } = {}) {
   const t = await getTranslations("programs.example");
   const locale = (await getLocale()) as Locale;
   const waves = [
@@ -287,6 +299,11 @@ export async function BachelorExampleSection() {
     { n: 3, amount: 400_000, cls: "bg-noir text-white", h: "h-[70px] print:h-[64px]" },
     { n: 4, amount: 200_000, cls: "bg-gris text-white", h: "h-[35px] print:h-[40px]" },
   ];
+  // Audy (fondateur, 04/12/2026) : 2e exemple tiré d'une vraie lettre d'admission (Hubei University of
+  // Technology, 2025) : scolarité 20 000 RMB/an, 11 000 RMB après bourse (1 RMB ≈ 100 FCFA). Textes dans
+  // content/brands/audy/messages.*.json ; Odysseo n'affiche que l'exemple de Jiangsu.
+  // Web seulement : dans la brochure, ce 2e exemple ajoutait une page presque vide.
+  const second = brand.id === "audy" && !print ? { full: 2_000_000, paid: 1_100_000 } : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
@@ -303,7 +320,7 @@ export async function BachelorExampleSection() {
           <span>{t("partial")}</span>
           <span className="flex h-5 overflow-hidden rounded-sm">
             <span className="w-1/2 bg-rouge" />
-            <span className="flex w-1/2 items-center justify-center bg-[#FFD9D9] text-[11px] font-bold text-rouge-fonce sm:text-xs">
+            <span className="flex w-1/2 items-center justify-center bg-rouge-200 text-[11px] font-bold text-rouge-fonce sm:text-xs">
               {t("offered")}
             </span>
           </span>
@@ -329,6 +346,34 @@ export async function BachelorExampleSection() {
         </div>
         <div className="rounded-[8px] bg-noir p-4 text-[15px] leading-snug text-white md:w-[230px] print:w-[230px]">{t.rich("callout", { b, r })}</div>
       </div>
+
+      {second && (
+        <div className="mt-8 border-t border-bord pt-6">
+          <p className="mb-3 text-sm font-extrabold uppercase">{t("second.title")}</p>
+          <Callout>{t.rich("second.university", { b })}</Callout>
+          <div className="mt-4 space-y-2.5">
+            <div className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-3 text-[15px] sm:grid-cols-[200px_1fr_110px]">
+              <span>{t("withoutScholarship")}</span>
+              <span className="h-5 rounded-sm bg-[#E3E3E8]" />
+              <b className="text-right">{formatFcfa(second.full, locale)}</b>
+            </div>
+            <div className="grid grid-cols-[minmax(0,150px)_1fr_auto] items-center gap-3 text-[15px] sm:grid-cols-[200px_1fr_110px]">
+              <span>{t("second.partial")}</span>
+              <span className="flex h-5 overflow-hidden rounded-sm">
+                <span className="bg-rouge" style={{ width: `${(second.paid / second.full) * 100}%` }} />
+                <span className="flex flex-1 items-center justify-center bg-rouge-200 text-xs font-bold text-rouge-fonce">
+                  <span className="hidden sm:inline">{t("offered")}</span>
+                </span>
+              </span>
+              <span className="text-right">
+                <b className="text-rouge">{formatFcfa(second.paid, locale)}</b>
+                <span className="block text-xs text-gris">{t("perYear")}</span>
+              </span>
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-gris">{t("second.note")}</p>
+        </div>
+      )}
 
       <Callout className="mt-5">{t.rich("more", { b })}</Callout>
       <p className="mt-2 text-sm text-gris">{t("disclaimer")}</p>
@@ -414,7 +459,7 @@ export async function TicketSection() {
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
       <div className="overflow-x-auto pb-1">
         <div className="relative min-w-[560px] px-2 pt-7">
-          <p className="absolute left-[25%] right-[25%] top-0 rounded-t-[10px] bg-[#FFEDED] py-1 text-center text-sm font-extrabold uppercase text-rouge-fonce">
+          <p className="absolute left-[25%] right-[25%] top-0 rounded-t-[10px] bg-rouge-100 py-1 text-center text-sm font-extrabold uppercase text-rouge-fonce">
             {t("window")}
           </p>
           <div className="relative flex justify-between">
@@ -466,19 +511,20 @@ export async function PriceSection({
       <div className="mb-3 border-b-[4px] border-rouge bg-noir px-5 py-5 text-white" data-keep-next>
         <span className="text-[38px] font-extrabold leading-none tracking-tight sm:text-[46px]">{formatFcfa(program.price, locale)}</span>{" "}
         <span className="text-[17px] font-bold">{t("allInclusive")}</span>
+        <EquivNote fcfa={program.price} locale={locale} className="ml-2 text-[15px] font-semibold opacity-80" />
       </div>
       {belowPrice}
       <p className="mb-3 text-[15px] leading-relaxed">{program.priceText[locale]}</p>
-      <div className="rounded-r-[6px] border-l-[5px] border-rouge bg-[#FFEDED] px-5 py-4 text-[15px]">{t.rich("included", { b })}</div>
+      <div className="rounded-r-[6px] border-l-[5px] border-rouge bg-rouge-100 px-5 py-4 text-[15px]">{t.rich("included", { b })}</div>
       {program.englishTestOption && (
-        <div className="mt-3 flex flex-col gap-3 bg-[#FFEDED] px-5 py-4 sm:flex-row sm:items-center">
+        <div className="mt-3 flex flex-col gap-3 bg-rouge-100 px-5 py-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <b className="block text-[15px]">{t("optionTitle")}</b>
             <span className="text-[15px] text-gris">{t("optionText")}</span>
           </div>
           <div className="text-center sm:w-32 sm:border-l sm:border-rouge">
             <b className="block text-2xl text-rouge">{formatFcfa(ENGLISH_TEST_OPTION_PRICE, locale)}</b>
-            <span className="text-sm">FCFA</span>
+            <span className="text-sm">FCFA{equivSuffix(ENGLISH_TEST_OPTION_PRICE, locale)}</span>
           </div>
         </div>
       )}
@@ -518,7 +564,10 @@ export async function PaymentSection({ program, locale }: { program: Program; lo
               ))}
               <tr className="bg-rouge text-white">
                 <td className="px-4 py-3 font-extrabold uppercase">{tp("total")}</td>
-                <td className="px-4 py-3 text-right text-xl font-extrabold tabular-nums">{formatFcfa(total, locale)}</td>
+                <td className="px-4 py-3 text-right text-xl font-extrabold tabular-nums">
+                  {formatFcfa(total, locale)}
+                  <EquivNote fcfa={total} locale={locale} className="block text-xs font-semibold opacity-80" />
+                </td>
               </tr>
             </tbody>
           </table>
@@ -533,7 +582,7 @@ export async function PaymentSection({ program, locale }: { program: Program; lo
 async function VisaRefundSection({ program, locale }: { program: Program; locale: Locale }) {
   const t = await getTranslations("programs.refund.visa");
   const [, launch, admission, afterVisa] = program.payments;
-  const fcfa = (n: number) => `${formatFcfa(n, locale)} FCFA`;
+  const fcfa = (n: number) => `${formatFcfa(n, locale)} FCFA${equivSuffix(n, locale)}`;
   const rows: { situation: string; outcome: ReactNode; tone: "ok" | "neutral" | "info" }[] = [
     { situation: t("noAdmission"), outcome: t.rich("noAdmissionOutcome", { b, amount: fcfa(launch!.amount) }), tone: "ok" },
     {
@@ -563,7 +612,7 @@ async function VisaRefundSection({ program, locale }: { program: Program; locale
             {rows.map((row, i) => (
               <tr key={i} className="border-b border-[#E3E3E8]">
                 <td className="px-4 py-3 font-bold">{row.situation}</td>
-                <td className={cn("px-4 py-3", row.tone === "ok" && "bg-[#FFEDED]", row.tone === "info" && "bg-[#F2F2F4]")}>{row.outcome}</td>
+                <td className={cn("px-4 py-3", row.tone === "ok" && "bg-rouge-100", row.tone === "info" && "bg-[#F2F2F4]")}>{row.outcome}</td>
               </tr>
             ))}
           </tbody>
@@ -662,10 +711,11 @@ export async function ClosingCta({
 async function PrintPageHeader({ program, locale }: { program: Program; locale: Locale }) {
   const t = await getTranslations("programs.brochure");
   return (
-    <div className="brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white">
+    // Audy (ODY-52) : bandeau bordeaux et filet or, comme la grille tarifaire d'origine.
+    <div className={brand.id === "audy" ? "brochure-bleed mb-7 border-b-[4px] border-or bg-rouge py-3.5 text-white" : "brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white"}>
       <div className="flex items-center justify-between">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/logo/logo-full-white-tight.png" alt="Odysseo" className="h-[9mm] w-auto" />
+        <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-[9mm] w-auto" />
         <span className="text-[15px] font-bold">{t("header", { name: program.short[locale] })}</span>
       </div>
     </div>
@@ -709,10 +759,14 @@ export async function ProgramBody({
         [
           <TimelineSection key="tl" program={program} locale={locale} />,
           program.example === "bachelorScholarship" ? (
-            <BachelorExampleSection key="ex" />
+            <BachelorExampleSection key="ex" print={print} />
           ) : (
             <JourneySection key="jr" program={program} locale={locale} />
           ),
+          // Audy : trois vraies bourses Master / Doctorat (web seulement, jamais dans les brochures).
+          brand.id === "audy" && !print && (program.slug === "master" || program.slug === "doctorat") ? (
+            <ScholarshipCases key="cases" level={program.slug} locale={locale} />
+          ) : null,
         ],
         [<ArrivalSection key="arr" />, <TicketSection key="tk" />],
         [price, <PaymentSection key="pay" program={program} locale={locale} />, extra],

@@ -3,20 +3,24 @@
  * Toutes les transitions du statut unique (AdmissionReport.status) passent par ici et
  * écrivent une ligne d'historique (CandidateEvent).
  */
+import { reportLanguageOf } from "./language";
 import "server-only";
+import { mainContact } from "@/lib/report/recipients";
 
 import { randomBytes } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { publicSiteUrl } from "@/lib/referral";
-import { CATALOGUE_VERSION, getOffer } from "@/lib/matching/catalogue";
+import { catalogueLabel, getOffer } from "@/lib/matching/catalogue";
 import { PROGRAM_BY_LEVEL, TARIFS, firstInstallment as installmentOf } from "@/lib/pricing/tarifs";
 import { optionLabel } from "@/lib/intake-labels";
 import { appendStage, firstNameOf, normalizeHistory, stagePosition, type Stage } from "@/lib/tracking-stages";
 import { isClosed, isPreSend, reportBadge, reportStatus, type ReportStatus, type SendMode } from "./status";
 import { MAX_REMINDERS, isDueToday, planReminders, postponedDate, reminderMessage, validUntilFrom } from "./reminders";
 import { checkOffers, needsRecheck, nearestDeadline, type SnapshotOffer } from "./offers-check";
+import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 export type Actor = { id?: string | null; name: string };
@@ -95,6 +99,7 @@ export interface DepositInput {
 }
 
 export async function depositDocument(input: DepositInput, actor: Actor) {
+  await ensureCatalogue();
   return prisma.$transaction(async (tx) => {
     const report = await ensureReport(tx, input.candidateId);
     const last = await tx.reportDocument.findFirst({ where: { candidateId: input.candidateId }, orderBy: { version: "desc" }, select: { version: true } });
@@ -112,7 +117,7 @@ export async function depositDocument(input: DepositInput, actor: Actor) {
         nbOffres: input.nbOffres ?? (input.refs.length || null),
         firstInstallment: firstInstallmentFor(report.program),
         offersSnapshot: input.refs.length ? (snapshotOf(input.refs) as unknown as Prisma.InputJsonValue) : undefined,
-        catalogueVersion: input.refs.length ? CATALOGUE_VERSION : null,
+        catalogueVersion: input.refs.length ? catalogueLabel() : null,
         token: newToken(),
         depositedById: actor.id ?? null,
         depositedByName: actor.name,
@@ -367,13 +372,15 @@ export function summarize(c: ListRow, now = new Date()): ReportSummary {
 // ── Liste « À relancer aujourd'hui » (ODY-15 §7.3) ──
 
 export async function remindersDueToday(now = new Date()) {
+  await ensureCatalogue();
   const rows = await prisma.reportReminder.findMany({
     where: { status: { in: PENDING_REMINDER }, dueAt: { lte: new Date(now.getTime() + 86_400_000) } },
     orderBy: [{ dueAt: "asc" }],
     include: {
       candidate: {
         select: {
-          id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, guardianName: true, targetIntake: true,
+          id: true, code: true, fullName: true, whatsapp: true, country: true, managedBy: true, filledBy: true, guardianName: true, targetIntake: true,
+          guardianWhatsapp: true, reportRecipients: true, age: true, reportLanguage: true, locale: true,
           admissionReport: { select: { status: true, publishedAt: true, paymentReceivedAt: true } },
         },
       },
@@ -385,10 +392,13 @@ export async function remindersDueToday(now = new Date()) {
   return due.map((r) => {
     const doc = r.documentId ? byId.get(r.documentId) : undefined;
     const c = r.candidate;
-    const parent = c.managedBy !== "self";
+    // 08/12/2026 : les relances partent au numéro qui a reçu le rapport (parent seulement s'il a rempli le formulaire).
+    const parent = mainContact(c) === "parent";
     const checked = checkSnapshot(doc?.offersSnapshot, now);
     const read = Boolean(doc?.readAt);
+    const lang = reportLanguageOf(c);
     const message = reminderMessage(r.number, {
+      lang,
       read,
       cas: doc?.cas ?? "standard",
       parent,
@@ -399,15 +409,17 @@ export async function remindersDueToday(now = new Date()) {
         prenom: parent && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName),
         lien_rapport: doc?.blobUrl ? reportLink(doc.token) : null,
         nb_offres: doc?.nbOffres ?? null,
-        rentree: optionLabel("targetIntake", c.targetIntake) || null,
+        rentree: optionLabel("targetIntake", c.targetIntake, lang) || null,
         premier_versement: doc?.firstInstallment ? new Intl.NumberFormat("fr-FR").format(doc.firstInstallment).replace(/ | /g, " ") : null,
+        premier_versement_equiv: doc?.firstInstallment ? equivSuffix(doc.firstInstallment) : null,
       },
     });
     return {
       id: r.id,
       number: r.number,
       dueAt: r.dueAt.toISOString(),
-      candidate: { id: c.id, code: c.code, firstName: firstNameOf(c.fullName), whatsapp: c.whatsapp, country: c.country },
+      candidate: { id: c.id, code: c.code, firstName: firstNameOf(c.fullName), whatsapp: parent ? c.guardianWhatsapp! : c.whatsapp, country: c.country },
+      toParent: parent,
       cas: doc?.cas ?? "standard",
       read,
       validUntil: doc?.validUntil?.toISOString() ?? null,

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { reportRecipientsFor } from "@/lib/report/recipients";
 
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { seriousnessScore } from "@/lib/scoring";
 import { auth } from "@/lib/auth";
 import { intakeSchema, normalizePhone, ageFrom } from "@/lib/validations/intake";
-import { generateCandidateCode } from "@/lib/utils";
+import { nextCandidateCode } from "@/lib/candidate-code";
+import { unreadIds } from "@/lib/candidate-reads";
 import { findPartnerByCode, awardPoints, logBlockedAttribution, POINTS_RULES } from "@/lib/points";
 import { notifyNewCandidate } from "@/lib/notifications";
 import { prepareDraftReport, newCandidateTelegram } from "@/lib/report/draft";
@@ -13,19 +17,29 @@ import { REFERRAL_COOKIE } from "@/lib/referral";
 import { looksLikeOfferRef } from "@/lib/attribution";
 import {
   DEGREE_FIELD_REQUIRED_INDEXES,
+  budgetFcfaMax,
+  degreeRank,
+  fundingPlanFromBudget,
   averageDisplay,
   averageToPct,
   bankStatementUsdMax,
   hskToInt,
   isScoredCertificate,
+  normalizePassportNumber,
   parseDecimal,
+  parseIsoDate,
 } from "@/lib/qualification";
-import fr from "@/i18n/messages/fr.json";
-import en from "@/i18n/messages/en.json";
+import { en, fr } from "@/i18n/branded-messages";
 import { isMetaCapiConfigured, sendMetaLeadEvent } from "@/lib/meta-capi";
-import { MOTEUR_VERSION, recommendForCandidate } from "@/lib/matching/catalogue";
+import { catalogueLabel, getOffer, recommendForCandidate } from "@/lib/matching/catalogue";
+import { brand } from "@/brand";
+import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
+import { attachableLiveId } from "@/lib/live/server";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
+import { strictIntakeIssues } from "@/lib/strict-intake";
 
 export async function POST(req: NextRequest) {
+  await ensureCatalogue();
   const raw = await req.json();
 
   // Détection anti-robot : honeypot rempli ou soumission trop rapide.
@@ -41,18 +55,45 @@ export async function POST(req: NextRequest) {
   const d = parsed.data;
 
   // Filière obligatoire pour une Licence ou un Master (libellés FR ou EN, même ordre).
-  const degreeIdx = [fr, en].map((m) => m.intake.fields.degree.options.indexOf(d.highestDegree)).find((i) => i >= 0) ?? -1;
-  if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeIdx) && !d.degreeField?.trim()) {
+  if (DEGREE_FIELD_REQUIRED_INDEXES.includes(degreeRank(d.highestDegree)) && !d.degreeField?.trim()) {
     return NextResponse.json(
       { error: "Données invalides.", issues: { fieldErrors: { degreeField: ["required"] } } },
       { status: 400 }
     );
   }
 
+  // ODY-51 §2.3 : « Comment avez-vous connu… » obligatoire pour une marque qui suit ses lives.
+  if (brand.features.liveTracking && !(DISCOVERY_OPTIONS as readonly string[]).includes(d.discoverySource ?? "")) {
+    return NextResponse.json(
+      { error: "Données invalides.", issues: { fieldErrors: { discoverySource: ["required"] } } },
+      { status: 400 }
+    );
+  }
+
+  // ODY-58 : formulaire en deux voies. Le dossier complet exige passeport valide (numéro, date,
+  // photo), relevé de la dernière année et projet prêt ; sinon c'est une réponse courte (/api/prospects).
+  if (brand.features.strictIntake) {
+    const strict = strictIntakeIssues(d);
+    if (Object.keys(strict).length > 0) {
+      return NextResponse.json(
+        { error: "Données invalides.", issues: { fieldErrors: Object.fromEntries(Object.entries(strict).map(([k, v]) => [k, [v]])) } },
+        { status: 400 }
+      );
+    }
+  }
+
   if (isBot) {
     // On simule un succès sans rien enregistrer, pour ne pas alerter le robot.
-    return NextResponse.json({ ok: true, code: "ODY-000000" });
+    return NextResponse.json({ ok: true, code: `${brand.filePrefix}-000000` });
   }
+
+  // ODY-56 · Bloc 3 : même numéro WhatsApp + même niveau dans les 10 minutes = un seul dossier.
+  const recent = await prisma.candidate.findFirst({
+    where: { whatsapp: normalizePhone(d.whatsapp), targetLevel: d.targetLevel, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } },
+    select: { code: true },
+    orderBy: { createdAt: "desc" },
+  });
+  if (recent) return NextResponse.json({ ok: true, code: recent.code, duplicate: true, recommendations: { cycle: null, offers: [] } });
 
   // Attribution de source, par ordre de fiabilité : le lien de parrainage
   // (?ref= capté côté client), puis le cookie posé par /r/CODE (visite
@@ -100,15 +141,41 @@ export async function POST(req: NextRequest) {
       bankStatementUsdMax: bankStatementUsdMax(d.bankStatement),
       originalDiplomas: d.originalDiplomas === "yes",
       country: d.country,
-      fundingPlan: d.fundingPlan,
+      fundingPlan: fundingPlanFromBudget(d.budgetBand),
       highestDegree: d.highestDegree,
+      targetIntake: d.targetIntake,
+      passportStatus: d.passportStatus,
+      budgetFcfaMax: budgetFcfaMax(d.budgetBand),
     },
     d.locale,
   );
 
+  const seriousness = seriousnessScore({
+    highestDegree: d.highestDegree,
+    targetLevel: d.targetLevel,
+    averageKnown: averageValue != null,
+    transcriptsUrl: d.transcriptsUrl,
+    passportScanUrl: d.passportScanUrl,
+    passportStatus: d.passportStatus,
+    startReadiness: d.startReadiness,
+    payer: d.payer,
+    hasCompatibleOffer: matching.stored.length > 0,
+  });
+
+  // ODY-51 §2.1-2.2 : dernier lien suivi (cookie de 30 jours) et live en cours ou terminé depuis moins de 3 h.
+  const liveTracking = brand.features.liveTracking
+    ? {
+        source: parseSourceParam(req.cookies.get(SOURCE_COOKIE)?.value) ?? "direct",
+        liveSessionId: await attachableLiveId().catch((err) => {
+          console.error("[live] rattachement impossible :", err);
+          return null;
+        }),
+      }
+    : {};
+
   const candidate = await prisma.candidate.create({
     data: {
-      code: generateCandidateCode(),
+      code: await nextCandidateCode(),
       fullName: d.fullName.trim(),
       whatsapp: normalizePhone(d.whatsapp),
       email: d.email,
@@ -116,7 +183,14 @@ export async function POST(req: NextRequest) {
       age: age ?? undefined,
       country: d.country,
       city: d.city.trim(),
+      filledBy: d.filledBy || undefined,
       managedBy: d.managedBy,
+      reportLanguage: d.reportLanguage || d.locale,
+      reportRecipients: reportRecipientsFor({
+        minor: age !== null && age < 18,
+        hasGuardian: Boolean(d.guardianWhatsapp?.trim()),
+        chosen: d.reportRecipients,
+      }),
       guardianName: d.guardianName,
       guardianLink: d.guardianLink,
       guardianWhatsapp: d.guardianWhatsapp ? normalizePhone(d.guardianWhatsapp) : undefined,
@@ -125,6 +199,8 @@ export async function POST(req: NextRequest) {
       degreeYear: d.degreeYear,
       degreeAverage: averageDisplay(averageValue, d.averageScale, d.locale),
       degreeField: d.degreeField?.trim() || undefined,
+      bacSeries: d.bacSeries || undefined,
+      bacSeriesDetail: d.bacSeriesDetail?.trim() || undefined,
       averageValue: averageValue ?? undefined,
       averageScale: d.averageScale,
       averagePct: averagePct ?? undefined,
@@ -133,6 +209,8 @@ export async function POST(req: NextRequest) {
       fieldOfStudy: domainLabels.join(" + "),
       studyFields: d.domains,
       passportStatus: d.passportStatus,
+      passportNumber: d.passportStatus === "valid" ? normalizePassportNumber(d.passportNumber ?? "") : undefined,
+      passportExpiry: d.passportStatus === "valid" ? (parseIsoDate(d.passportExpiry ?? "") ?? undefined) : undefined,
       // Sans certificat : réponse Oui / Un peu / Non ; avec certificat ou études en anglais : « Oui ».
       englishLevel: d.englishCertificate === "none" ? d.englishLevel! : "yes",
       englishCertificate: d.englishCertificate,
@@ -140,8 +218,21 @@ export async function POST(req: NextRequest) {
       hskLevel: hskToInt(d.hsk) ?? undefined,
       bankStatement: d.bankStatement,
       bankStatementUsdMax: bankStatementUsdMax(d.bankStatement) ?? undefined,
-      fundingPlan: d.fundingPlan,
+      // ODY-55 : « Budget » remplace « Financement » ; le mode de financement en est déduit (moteur PACK-02).
+      fundingPlan: fundingPlanFromBudget(d.budgetBand),
+      budgetBand: d.budgetBand,
+      budgetFcfaMax: budgetFcfaMax(d.budgetBand),
+      currentDegree: d.currentDegree || undefined, // libellé de la liste, ou « none »
       targetIntake: d.targetIntake,
+      startReadiness: d.startReadiness,
+      payer: d.payer,
+      priceAcknowledged: d.priceAcknowledged === true,
+      transcriptsUrl: d.transcriptsUrl || undefined,
+      passportScanUrl: d.passportScanUrl || undefined,
+      // ODY-55 §3 : score de sérieux (équipe uniquement).
+      seriousnessScore: seriousness.score,
+      seriousnessBand: seriousness.band,
+      seriousnessDetail: seriousness.detail as unknown as Prisma.InputJsonValue,
       referredByPartnerDeclared: d.partnerDeclared,
       discoverySource: d.discoverySource,
       consentGiven: d.consentGiven,
@@ -161,9 +252,18 @@ export async function POST(req: NextRequest) {
       marketingConsent: d.marketingConsent === true,
       // Recommandations (PACK-02) : références et rôles seulement ([] pour Langue / Licence).
       recommendations: matching.stored.map(({ ref, role }) => ({ ref, role })),
-      matchingVersion: MOTEUR_VERSION,
+      matchingVersion: catalogueLabel(),
+      ...liveTracking,
     },
   });
+
+  // ODY-55 §4 : le brouillon de ce candidat (et ses autres brouillons du même numéro) ne sont plus des abandons.
+  await prisma.intakeDraft
+    .updateMany({
+      where: { candidateId: null, OR: [...(d.draftId ? [{ id: d.draftId }] : []), { whatsapp: candidate.whatsapp }] },
+      data: { candidateId: candidate.id },
+    })
+    .catch((err) => console.error("[brouillon] marquage impossible :", err));
 
   if (partner) {
     await prisma.referralEvent.create({
@@ -180,7 +280,8 @@ export async function POST(req: NextRequest) {
     console.error("[rapport] brouillon non créé :", candidate.code, err);
   }
 
-  notifyNewCandidate({ ...candidate, partner }, newCandidateTelegram(candidate, draft)).catch((err) => console.error("[notify] échec :", err));
+  // ODY-56 · Bloc 4 : attendu avant la réponse (sur Vercel, un envoi non attendu peut être coupé).
+  await notifyNewCandidate({ ...candidate, partner }, newCandidateTelegram(candidate, draft)).catch((err) => console.error("[notify] échec :", err));
   // PACK-12 : plus d'e-mail automatique à l'étudiant (le rapport lui est envoyé sur WhatsApp).
   appendCandidateRow(candidate).catch((err) => console.error("[google-sheets] échec :", err));
 
@@ -204,7 +305,18 @@ export async function POST(req: NextRequest) {
 }
 
 /** Liste des candidatures pour le tableau de bord (protégé). */
+/** ODY-55 §3 : date limite la plus proche parmi les offres proposées par le moteur (tri « urgence »). */
+function nearestDeadline(recommendations: unknown): string | null {
+  if (!Array.isArray(recommendations)) return null;
+  const dates = recommendations
+    .map((r) => (r && typeof r === "object" && "ref" in r ? getOffer(String(r.ref))?.date_limite : null))
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  return dates[0] ?? null;
+}
+
 export async function GET(req: NextRequest) {
+  await ensureCatalogue();
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Non authentifié." }, { status: 401 });
@@ -230,6 +342,8 @@ export async function GET(req: NextRequest) {
     take: 500,
     include: {
       partner: { select: { fullName: true, referralCode: true } },
+      // ODY-51 §2.5 : nom du live auquel le dossier est rattaché (colonne « Source »).
+      ...(brand.features.liveTracking && { liveSession: { select: { title: true } } }),
       // Messages de l'espace étudiant non lus par l'équipe (pastille dans la liste).
       _count: {
         select: {
@@ -243,10 +357,14 @@ export async function GET(req: NextRequest) {
 
   // ODY-15 : résumé du rapport (badge, filtres rapides), sans les données internes.
   const now = new Date();
+  // ODY-56 · Bloc 5 : non lus de CE membre (Audy).
+  const unread = brand.id === "audy" ? await unreadIds(session.user.id!, candidates.map((c) => c.id)) : null;
   return NextResponse.json({
     candidates: candidates.map(({ admissionReport: _a, reportDocuments: _d, reportReminders: _r, ...c }) => ({
       ...c,
       report: summarize({ ...c, admissionReport: _a, reportDocuments: _d, reportReminders: _r }, now),
+      urgency: nearestDeadline(c.recommendations),
+      ...(unread && { isUnread: unread.has(c.id) }),
     })),
   });
 }

@@ -90,7 +90,7 @@ export default function PartnerAccessPage() {
             <p className="text-center text-xs text-gris">{t("stayLoggedIn")}</p>
           </form>
         )}
-        {error && <p className="mt-3 rounded-[10px] bg-[#FFEDED] p-3 text-sm font-semibold text-rouge-fonce">{t(`errors.${error}`)}</p>}
+        {error && <p className="mt-3 rounded-[10px] bg-rouge-100 p-3 text-sm font-semibold text-rouge-fonce">{t(`errors.${error}`)}</p>}
       </div>
     </div>
   );

@@ -5,15 +5,16 @@ import path from "node:path";
 import PDFDocument from "pdfkit";
 
 import { commissionTable, fcfa, type Block, type ContractConfig, type Inline } from "./rules";
+import { brand } from "@/brand";
 
 const ROOT = process.cwd();
 const FONT_REGULAR = path.join(ROOT, "src/assets/fonts/Inter-Regular.ttf");
 const FONT_BOLD = path.join(ROOT, "src/assets/fonts/Inter-ExtraBold.ttf");
-const LOGO = path.join(ROOT, "public/images/logo/logo-full-black-tight.png");
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
-const GRIS = "#5B5B66";
-const BORD = "#D9D9DE";
+const LOGO = path.join(ROOT, `public${brand.logo.full}`);
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
+const GRIS = brand.colors.muted;
+const BORD = brand.colors.border;
 
 export type SignatureInfo = {
   /** Images lues côté serveur (absentes pour l'aperçu). */
@@ -37,7 +38,7 @@ export type ContractPdfInput = {
 /** Rendu A4 du contrat rempli (en-tête, texte, tableau des commissions, signatures, pied de page X/Y). */
 export function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
   const { blocks, config, number, version, contentHash, signature, preview } = input;
-  const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 54, left: 52, right: 52 }, bufferPages: true, info: { Title: `Contrat ${number}`, Author: "Odysseo Education" } });
+  const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 54, left: 52, right: 52 }, bufferPages: true, info: { Title: `Contrat ${number}`, Author: brand.name } });
   doc.registerFont("R", FONT_REGULAR);
   doc.registerFont("B", FONT_BOLD);
   const chunks: Buffer[] = [];
@@ -138,12 +139,12 @@ function drawCommissions(doc: PDFKit.PDFDocument, config: ContractConfig, left: 
   let y = doc.y + 2;
   const top = y;
   // En-tête
-  doc.rect(left, y, width, 26).fill("#0B0B0D");
+  doc.rect(left, y, width, 26).fill(brand.colors.ink);
   doc.font("B").fontSize(8).fillColor("#FFFFFF").text("Cursus de l'étudiant", left + 6, y + 9, { width: firstCol - 8 });
   table.paliers.forEach((p, i) => doc.text(p.label, left + firstCol + i * col + 4, y + 4, { width: col - 8, align: "center" }));
   y += 26;
   table.rows.forEach((r, ri) => {
-    if (ri % 2 === 1) doc.rect(left, y, width, rowH).fill("#F4F4F6");
+    if (ri % 2 === 1) doc.rect(left, y, width, rowH).fill(brand.colors.bg);
     doc.font("B").fontSize(8.5).fillColor(NOIR).text(r.service, left + 6, y + 5, { width: firstCol - 8 });
     r.amounts.forEach((a, i) => doc.font("R").text(`${fcfa(a)} FCFA`, left + firstCol + i * col, y + 5, { width: col, align: "center" }));
     y += rowH;
@@ -162,7 +163,7 @@ function drawSignatures(doc: PDFKit.PDFDocument, s: SignatureInfo, config: Contr
   doc.rect(left, y, half, boxH).strokeColor(BORD).lineWidth(0.6).stroke();
   doc.rect(right, y, half, boxH).stroke();
 
-  doc.font("B").fontSize(8.5).fillColor(ROUGE).text("POUR ODYSSEO", left + 10, y + 8);
+  doc.font("B").fontSize(8.5).fillColor(ROUGE).text(`POUR ${brand.upperName}`, left + 10, y + 8);
   doc.font("B").fontSize(9).fillColor(NOIR).text(`${config.signataire_odysseo.nom}, ${config.signataire_odysseo.fonction.toLowerCase()}`, left + 10, y + 22, { width: half - 20 });
   // Cachet et signature superposés (usage des documents officiels) : le cachet dessous, légèrement
   // tourné, la signature du fondateur par-dessus, qui le traverse en biais.

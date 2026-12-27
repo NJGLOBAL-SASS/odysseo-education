@@ -232,7 +232,7 @@ export function AdmissionPanel({
 
   return (
     <div className="space-y-5 text-sm">
-      {!hasSpace && <p className="rounded-[8px] bg-[#FFF5D6] px-3 py-2">{t("noSpace")}</p>}
+      {!hasSpace && <p className="rounded-[8px] bg-fond px-3 py-2">{t("privateLinkNote")}</p>}
 
       {/* ── Rapport ── */}
       <div className="space-y-3">
@@ -329,11 +329,11 @@ export function AdmissionPanel({
             {busy === "save" && <Spinner />} {t("save")}
           </button>
           {report && (
-            <button type="button" onClick={() => call("publish")} disabled={Boolean(busy) || !hasSpace} className="btn-sm-dark">
+            <button type="button" onClick={() => call("publish")} disabled={Boolean(busy)} className="btn-sm-dark">
               {busy === "publish" && <Spinner />} {report.publishedAt ? t("republish") : t("publish")}
             </button>
           )}
-          {report?.publishedAt && (
+          {report?.publishedAt && hasSpace && (
             <button type="button" onClick={() => copy(fill(wa.report, { name: firstName, count: report.offers.length, link: `${portalLink}/fr/espace/rapport`, advisor: advisorName }))} className="btn-sm-ghost">
               <Copy className="h-4 w-4" /> {t("copyReport")}
             </button>

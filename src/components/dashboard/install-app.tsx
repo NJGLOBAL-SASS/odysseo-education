@@ -13,8 +13,9 @@ import {
 } from "@/lib/pwa/install";
 import { useToast } from "@/components/ui/toast";
 import { Spinner } from "@/components/ui/spinner";
+import { brand, brandKey } from "@/brand";
 
-const BANNER_DISMISS_KEY = "odysseo_install_banner_dismissed";
+const BANNER_DISMISS_KEY = brandKey("install_banner_dismissed");
 
 function useInstallState() {
   const promptable = useSyncExternalStore(subscribeInstall, canPromptInstall, () => false);
@@ -34,7 +35,7 @@ function IosInstructions({ onClose }: { onClose: () => void }) {
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-96.png" alt="" className="h-11 w-11 rounded-[10px]" />
+            <img src={brand.icons.app96} alt="" className="h-11 w-11 rounded-[10px]" />
             <div>
               <p className="font-extrabold">{t("iosTitle")}</p>
               <p className="text-xs text-gris">{t("iosSubtitle")}</p>
@@ -172,7 +173,7 @@ export function InstallAppBanner() {
     <>
       <div className="mb-5 flex animate-fade-up items-center gap-3 rounded-brand bg-noir p-3 pr-2 text-white md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-96.png" alt="" className="h-10 w-10 flex-shrink-0 rounded-[10px] ring-1 ring-white/15" />
+        <img src={brand.icons.app96} alt="" className="h-10 w-10 flex-shrink-0 rounded-[10px] ring-1 ring-white/15" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{t("bannerTitle")}</p>
           <p className="text-xs text-[#B4B4BE]">{t("bannerText")}</p>

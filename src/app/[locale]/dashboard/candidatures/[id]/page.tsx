@@ -1,4 +1,6 @@
 import { PROGRAM_BY_LEVEL } from "@/lib/pricing/tarifs";
+import { MAIN_CONTACT_LABEL, filledByLabel, mainContact } from "@/lib/report/recipients";
+import { REPORT_LANG_LABEL, reportLanguageOf } from "@/lib/report/language";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, BellRing, Paperclip, Send } from "lucide-react";
@@ -6,7 +8,7 @@ import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, Bell
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { APP_TIME_ZONE } from "@/lib/utils";
 import { StatusUpdater } from "@/components/dashboard/status-updater";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -14,18 +16,28 @@ import { InternalNotes } from "@/components/dashboard/internal-notes";
 import { EmailComposerButton } from "@/components/dashboard/email-composer";
 import { CandidateDocuments } from "@/components/dashboard/documents/candidate-documents";
 import { getOffer } from "@/lib/matching/catalogue";
+import { matchingFor } from "@/lib/report/draft";
 import { getInternalOffer } from "@/lib/matching/internes";
 import type { StoredRecommendation } from "@/lib/matching/types";
 import { TrackingEditor } from "@/components/dashboard/tracking-editor";
 import { PortalAccess } from "@/components/dashboard/portal-access";
 import { ChatThread } from "@/components/portal/chat-thread";
 import { ALL_STAGES, firstNameOf, normalizeHistory } from "@/lib/tracking-stages";
+import { BandBadge } from "@/components/dashboard/band-badge";
+import { bandCMessage, waLink } from "@/lib/band-messages";
+import { CopyProfileButton } from "@/components/dashboard/copy-profile-button";
+import { MarkUnreadButton } from "@/components/dashboard/mark-unread-button";
+import { markRead } from "@/lib/candidate-reads";
+import { profileText } from "@/lib/profile-text";
 import { AdmissionPanel } from "@/components/dashboard/admission-panel";
 import { PaymentsPanel } from "@/components/dashboard/payments-panel";
+import { DeleteCandidate } from "@/components/dashboard/delete-candidate";
 import { ReportPanel } from "@/components/dashboard/report/report-panel";
 import { listOffers } from "@/lib/matching/catalogue";
 import { portalUrl } from "@/lib/portal/host";
 import { retentionExpired } from "@/lib/admission/retention";
+import { brand } from "@/brand";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 function Row({ label, value }: { label: string; value?: string | number | null }) {
   if (value === null || value === undefined || value === "") return null;
@@ -48,7 +60,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const CHANNEL_ICONS = { EMAIL: Mail, WHATSAPP: Smartphone, PUSH: BellRing, TELEGRAM: Send };
 const LOG_STATUS = {
-  SENT: "bg-[#E1F6EA] text-ok",
+  SENT: "bg-wa-pale text-ok",
   SKIPPED: "bg-fond text-gris",
   FAILED: "bg-erreur-fond text-erreur",
   PENDING: "bg-[#FFF3D6] text-[#8A6200]",
@@ -57,6 +69,7 @@ const LOG_STATUS = {
 type StoredAttachment = { name: string; size: number };
 
 export default async function CandidateDetailPage({ params }: { params: { locale: string; id: string } }) {
+  await ensureCatalogue();
   const [candidate, session, t] = await Promise.all([
     prisma.candidate.findUnique({
       where: { id: params.id },
@@ -102,11 +115,39 @@ export default async function CandidateDetailPage({ params }: { params: { locale
     label: stageLabels[h.stage] ?? h.stage,
     date: dateOnly.format(new Date(h.date)),
   }));
+  // ODY-56 · Bloc 5 : ouvrir la fiche = lu (Audy, pour ce membre).
+  if (brand.id === "audy" && session?.user?.id) await markRead(session.user.id, candidate.id);
   const recommendations = (Array.isArray(candidate.recommendations) ? candidate.recommendations : []) as unknown as StoredRecommendation[];
+  // ODY-56 · Bloc 1 : offres d'une autre rentrée, nettement meilleures (calculées à l'affichage).
+  const alternative = recommendations.length ? matchingFor(candidate).alternative : null;
+  const recoRow = (reco: StoredRecommendation, other: boolean) => {
+    const offer = getOffer(reco.ref);
+    const internal = getInternalOffer(reco.ref);
+    return (
+      <li key={reco.ref} className="py-2.5 text-sm">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="font-mono text-xs font-bold">{reco.ref}</span>
+          <span className="rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">{t(`recommendations.roles.${reco.role}`)}</span>
+          {other && <span className="rounded-full bg-rouge/10 px-2 py-0.5 text-xs font-semibold text-rouge">{t("recommendations.otherIntake")}</span>}
+          <b className="min-w-0 break-words">{internal?.universite ?? "—"}</b>
+        </div>
+        <p className="mt-0.5 text-xs text-gris">
+          {[
+            offer?.lieu_affiche,
+            offer && (offer.date_limite ? t("recommendations.deadline", { date: offer.date_limite.split("-").reverse().join("/") }) : t("recommendations.deadlineTbc")),
+            internal?.partenaire && `${t("recommendations.partner")} : ${internal.partenaire}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {internal?.note_interne && <p className="mt-1 text-xs text-gris">{internal.note_interne}</p>}
+      </li>
+    );
+  };
   // PACK-10 : rapport et checklist. Offres du catalogue avec la vraie université (équipe seulement).
   const offerOptions = listOffers().map((o) => ({
     ref: o.ref,
-    label: `${o.ref} · ${o.lieu_affiche} · ${o.cycle === "phd" ? "PhD" : "Master"}${getInternalOffer(o.ref) ? ` — ${getInternalOffer(o.ref)!.universite}` : ""}${o.publiable ? "" : " (à vérifier)"}`,
+    label: `${o.ref} · ${o.lieu_affiche} · ${({ phd: "PhD", master: "Master", langue: "Langue", bachelor: "Licence", mbbs: "Médecine", preparatoire: "Préparatoire" } as Record<string, string>)[o.cycle] ?? o.cycle}${getInternalOffer(o.ref) ? ` — ${getInternalOffer(o.ref)!.universite}` : ""}${o.publiable ? "" : " (à vérifier)"}`,
   }));
   const waAdmission = (await getTranslations({ locale: "fr", namespace: "dashboard.candidate.admission" })).raw("wa") as Record<
     "report" | "payment" | "redo" | "prepared" | "reminder",
@@ -128,6 +169,22 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           <h1 className="page-title break-words">{candidate.fullName}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gris">
             <StatusBadge status={candidate.status} locale={L} />
+            {candidate.seriousnessBand && (
+              <span className="flex items-center gap-1">
+                <BandBadge band={candidate.seriousnessBand} score={candidate.seriousnessScore} />
+                {candidate.seriousnessScore != null && <span>{t("score", { score: candidate.seriousnessScore })}</span>}
+              </span>
+            )}
+            {candidate.seriousnessBand === "C" && (
+              <a
+                href={waLink(candidate.whatsapp, bandCMessage(firstNameOf(candidate.fullName), candidate.code, candidate.locale))}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-sm-ghost"
+              >
+                {t("bandC")}
+              </a>
+            )}
             <span>
               {candidate.country}, {candidate.city} · {t("receivedOn", { date: dateTime.format(candidate.createdAt) })}
             </span>
@@ -138,20 +195,25 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             href={`https://wa.me/${candidate.whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-sm bg-[#1FAF55] text-white hover:bg-[#1A9A4A]"
+            className="btn-sm bg-wa text-white hover:bg-wa-fonce"
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
-          <EmailComposerButton
-            candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}
-            senderEmail={session?.user?.email ?? ""}
-          />
+          <CopyProfileButton text={profileText(candidate)} label={t("copyProfile")} done={t("copiedProfile")} />
+          {brand.id === "audy" && <MarkUnreadButton candidateId={candidate.id} />}
+          {brand.features.emails && (
+            <EmailComposerButton
+              candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}
+              senderEmail={session?.user?.email ?? ""}
+            />
+          )}
           <StatusUpdater candidateId={candidate.id} currentStatus={candidate.status} locale={L} />
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="grid content-start gap-6 md:grid-cols-2 lg:col-span-2">
+      {/* grid-cols-1 = minmax(0, 1fr) : un texte qui ne se coupe pas (ex. alertes) n'élargit plus la page sur téléphone. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6 md:grid-cols-2 lg:col-span-2">
           <Section title={t("sections.you")}>
             <Row label={r("whatsapp")} value={candidate.whatsapp} />
             <Row label={r("email")} value={candidate.email ?? r("notProvided")} />
@@ -159,7 +221,10 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("age")} value={candidate.age != null ? t("rows.ageValue", { age: candidate.age }) : null} />
             <Row label={r("country")} value={candidate.country} />
             <Row label={r("city")} value={candidate.city} />
+            <Row label={r("filledBy")} value={filledByLabel(candidate)} />
             <Row label={r("managedBy")} value={optionLabel("managedBy", candidate.managedBy, L)} />
+            <Row label={r("reportRecipients")} value={MAIN_CONTACT_LABEL[mainContact(candidate)]} />
+            <Row label={r("reportLanguage")} value={REPORT_LANG_LABEL[reportLanguageOf(candidate)] + (candidate.reportLanguage ? "" : " (déduit)")} />
             <Row label={r("guardian")} value={candidate.guardianName} />
             <Row label={r("guardianLink")} value={optionLabel("guardianLink", candidate.guardianLink, L)} />
             <Row label={r("guardianWhatsapp")} value={candidate.guardianWhatsapp} />
@@ -168,6 +233,8 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           <Section title={t("sections.background")}>
             <Row label={r("situation")} value={optionLabel("currentSituation", candidate.currentSituation, L)} />
             <Row label={r("degree")} value={candidate.highestDegree} />
+            <Row label={r("currentDegree")} value={candidate.currentDegree === "none" ? "—" : candidate.currentDegree} />
+            <Row label={r("bacSeries")} value={bacSeriesLabel(candidate.bacSeries, candidate.bacSeriesDetail, L) || null} />
             <Row label={r("degreeYear")} value={candidate.degreeYear} />
             <Row label={r("degreeField")} value={candidate.degreeField} />
             <Row label={r("average")} value={candidate.degreeAverage} />
@@ -182,13 +249,38 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <Row label={r("level")} value={optionLabel("targetLevel", candidate.targetLevel, L)} />
             <Row label={r("field")} value={candidate.fieldOfStudy} />
             <Row label={r("passport")} value={optionLabel("passportStatus", candidate.passportStatus, L)} />
+            <Row label={r("passportNumber")} value={candidate.passportNumber} />
+            <Row
+              label={r("passportExpiry")}
+              value={candidate.passportExpiry ? new Intl.DateTimeFormat(L, { timeZone: "UTC" }).format(candidate.passportExpiry) : null}
+            />
             <Row label={r("englishCertificate")} value={optionLabel("englishCertificate", candidate.englishCertificate, L)} />
             <Row label={r("englishScore")} value={candidate.englishScore} />
             <Row label={r("english")} value={optionLabel("englishLevel", candidate.englishLevel, L)} />
             <Row label={r("hsk")} value={candidate.hskLevel != null ? optionLabel("hskLevel", String(candidate.hskLevel), L) : null} />
             <Row label={r("bankStatement")} value={optionLabel("bankStatement", candidate.bankStatement, L)} />
-            <Row label={r("funding")} value={optionLabel("fundingPlan", candidate.fundingPlan, L)} />
+            <Row label={r("funding")} value={budgetLabel(candidate, L)} />
             <Row label={r("intake")} value={optionLabel("targetIntake", candidate.targetIntake, L)} />
+            <Row label={r("readiness")} value={optionLabel("startReadiness", candidate.startReadiness, L)} />
+            <Row label={r("payer")} value={optionLabel("payer", candidate.payer, L)} />
+            <Row label={r("priceAck")} value={candidate.priceAcknowledged ? r("priceAckYes") : null} />
+            {(candidate.transcriptsUrl || candidate.passportScanUrl) && (
+              <div className="flex justify-between gap-4 border-b border-bord py-2.5 text-sm last:border-0">
+                <dt className="text-gris">{r("files")}</dt>
+                <dd className="flex gap-3 text-right font-semibold">
+                  {candidate.transcriptsUrl && (
+                    <a href={`/api/candidatures/${candidate.id}/form-files/transcripts`} target="_blank" rel="noreferrer" className="underline">
+                      {r("transcripts")}
+                    </a>
+                  )}
+                  {candidate.passportScanUrl && (
+                    <a href={`/api/candidatures/${candidate.id}/form-files/passport`} target="_blank" rel="noreferrer" className="underline">
+                      {r("passportScan")}
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
           </Section>
 
           {/* ODY-15 : rapport d'admissibilité envoyé, relances et historique, sous le profil. */}
@@ -209,29 +301,14 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                   {["master", "doctorat"].includes(candidate.targetLevel) ? t("recommendations.none") : t("recommendations.noneLevel")}
                 </p>
               ) : (
-                <ol className="divide-y divide-bord">
-                  {recommendations.map((reco) => {
-                    const offer = getOffer(reco.ref);
-                    const internal = getInternalOffer(reco.ref);
-                    return (
-                      <li key={reco.ref} className="py-2.5 text-sm">
-                        <div className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-mono text-xs font-bold">{reco.ref}</span>
-                          <span className="rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">
-                            {t(`recommendations.roles.${reco.role}`)}
-                          </span>
-                          <b className="min-w-0 break-words">{internal?.universite ?? "—"}</b>
-                        </div>
-                        <p className="mt-0.5 text-xs text-gris">
-                          {[offer?.lieu_affiche, internal?.partenaire && `${t("recommendations.partner")} : ${internal.partenaire}`]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                        {internal?.note_interne && <p className="mt-1 text-xs text-gris">{internal.note_interne}</p>}
-                      </li>
-                    );
-                  })}
-                </ol>
+                <ol className="divide-y divide-bord">{recommendations.map((reco) => recoRow(reco, false))}</ol>
+              )}
+              {alternative && (
+                <div className="mt-4 rounded-[10px] border border-bord bg-fond p-3">
+                  <p className="text-sm font-bold">{alternative.title}</p>
+                  <p className="mt-0.5 text-xs text-gris">{alternative.text}</p>
+                  <ol className="mt-1 divide-y divide-bord">{alternative.stored.map((reco) => recoRow(reco, true))}</ol>
+                </div>
               )}
             </section>
           )}
@@ -252,7 +329,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                 <Globe className="h-4 w-4 text-gris" /> {t("directArrival")}
               </div>
             )}
-            <Row label={r("typedCode")} value={!viaLink ? candidate.referredByPartnerDeclared : null} />
+            {brand.features.partners && <Row label={r("typedCode")} value={!viaLink ? candidate.referredByPartnerDeclared : null} />}
             <Row label={r("discovery")} value={optionLabel("discoverySource", candidate.discoverySource, L)} />
             <Row label={r("offerRef")} value={candidate.offerRef} />
             <Row label={r("utmSource")} value={candidate.utmSource} />
@@ -316,9 +393,11 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             candidateId={candidate.id}
             currentUser={{ id: session?.user?.id ?? "", role: session?.user?.role ?? "STAFF" }}
           />
+
+          {session?.user?.role === "ADMIN" && <DeleteCandidate candidateId={candidate.id} code={candidate.code} />}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className="card p-5">
             <h2 className="section-title mb-1">{t("portal.title")}</h2>
             <PortalAccess
@@ -353,7 +432,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                   placeholder: t("portalMessages.placeholder"),
                   send: t("portalMessages.send"),
                   failed: t("portalMessages.failed"),
-                  you: "Odysseo",
+                  you: brand.shortName,
                   read: t("portalMessages.read"),
                 }}
               />

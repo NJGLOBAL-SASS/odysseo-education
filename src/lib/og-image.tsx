@@ -3,14 +3,15 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 
 import { OG_IMAGE_SIZE, SITE_NAME } from "@/lib/seo";
+import { brand } from "@/brand";
 
 /**
  * Image de partage 1200×630 (Open Graph / Twitter) — PACK-05.
  * Fond noir #0B0B0D, logo blanc Odysseo, barre rouge #FF0000, titre en blanc, police Inter.
  * Générée au build (routes statiques), à partir des fichiers du dépôt.
  */
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
 
 const root = process.cwd();
 const asset = (...p: string[]) => readFile(path.join(root, ...p));
@@ -18,7 +19,7 @@ const asset = (...p: string[]) => readFile(path.join(root, ...p));
 let cache: Promise<{ logo: string; regular: Buffer; extraBold: Buffer }> | null = null;
 function loadAssets() {
   cache ??= Promise.all([
-    asset("public", "images", "logo", "logo-full-white-tight.png"),
+    asset("public", brand.logo.fullWhite),
     asset("src", "assets", "fonts", "Inter-Regular.ttf"),
     asset("src", "assets", "fonts", "Inter-ExtraBold.ttf"),
   ]).then(([logo, regular, extraBold]) => ({

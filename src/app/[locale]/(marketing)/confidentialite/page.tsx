@@ -4,9 +4,10 @@ import { setRequestLocale } from "next-intl/server";
 import { LegalPageShell, LegalSection } from "@/components/legal/legal-page-shell";
 import { Link } from "@/i18n/navigation";
 import { legalPageMetadata } from "@/lib/seo";
+import { brand } from "@/brand";
 
 const LAST_UPDATED = { fr: "10 novembre 2026", en: "November 10, 2026" };
-const CONTACT = "contact.odysseo@gmail.com";
+const CONTACT = brand.contacts.email;
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
   return legalPageMetadata("/confidentialite", params.locale);
@@ -15,15 +16,22 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
 export default function PrivacyPolicyPage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale);
   const isFr = params.locale !== "en";
-  const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
+  // Sans adresse e-mail (Audy) : contact par WhatsApp.
+  const mail = CONTACT ? (
+    <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+  ) : (
+    <a href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || brand.contacts.whatsapp).replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
+      WhatsApp {brand.contacts.whatsappDisplay}
+    </a>
+  );
 
   if (!isFr) {
     return (
       <LegalPageShell title="Privacy Policy" updatedAt={`Last updated: ${LAST_UPDATED.en}`}>
         <LegalSection title="1. Who we are">
           <p>
-            <strong>Odysseo Education</strong> operates this website and helps students prepare their applications to
-            study, work or settle in China. Odysseo Education is the controller of the personal data described below. For
+            <strong>{brand.name}</strong> operates this website and helps students prepare their applications to
+            study, work or settle in China. {brand.name} is the controller of the personal data described below. For
             any question about this policy, contact us at {mail}.
           </p>
         </LegalSection>
@@ -81,11 +89,11 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
         </LegalSection>
 
         <LegalSection title="4. Who receives your data">
-          <p>Only the Odysseo Education team, and the providers strictly needed to run the service:</p>
+          <p>Only the {brand.name} team, and the providers strictly needed to run the service:</p>
           <ul>
             <li><strong>Vercel</strong> (hosting of the website and dashboard).</li>
             <li><strong>Neon</strong> (PostgreSQL database hosting).</li>
-            <li><strong>Brevo</strong> (sending of transactional emails, including emails written by our team).</li>
+            {brand.features.emails && <li><strong>Brevo</strong> (sending of transactional emails, including emails written by our team).</li>}
             <li><strong>Google</strong> (private staff-only Google Sheets copy of applications; optional Google sign-in for staff).</li>
             <li><strong>Meta — WhatsApp Cloud API</strong> (WhatsApp notifications to the team).</li>
             <li>Your browser's push service (Google, Mozilla, Apple), for staff push notifications only.</li>
@@ -100,8 +108,8 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
           <ul>
             <li>Application data and related emails: for the duration of your application process, then for a reasonable follow-up and archiving period.</li>
             <li>
-              Documents sent from your student space (passport, diplomas, transcripts…): stored privately, accessible only to the
-              Odysseo team and sent to universities and their partners for your application only. They are kept until 12 months
+              Documents sent from your student space (passport, diplomas, transcripts…): stored privately, accessible only to the{" "}
+              {brand.shortName} team and sent to universities and their partners for your application only. They are kept until 12 months
               after your file is closed (or after your arrival in China), then deleted.
             </li>
             <li>Partnership requests: for the duration of the partnership; declined requests for up to 12 months after the decision.</li>
@@ -141,8 +149,8 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
     <LegalPageShell title="Politique de confidentialité" updatedAt={`Dernière mise à jour : ${LAST_UPDATED.fr}`}>
       <LegalSection title="1. Qui sommes-nous">
         <p>
-          <strong>Odysseo Education</strong> édite ce site et accompagne les étudiants dans leurs démarches d'études, de
-          travail ou d'installation en Chine. Odysseo Education est responsable du traitement des données décrites
+          <strong>{brand.name}</strong> édite ce site et accompagne les étudiants dans leurs démarches d'études, de
+          travail ou d'installation en Chine. {brand.name} est responsable du traitement des données décrites
           ci-dessous. Pour toute question sur cette politique, écrivez-nous à {mail}.
         </p>
       </LegalSection>
@@ -206,11 +214,11 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
       </LegalSection>
 
       <LegalSection title="4. Qui reçoit vos données">
-        <p>Uniquement l'équipe Odysseo Education et les prestataires strictement nécessaires au service :</p>
+        <p>Uniquement l'équipe {brand.name} et les prestataires strictement nécessaires au service :</p>
         <ul>
           <li><strong>Vercel</strong> (hébergement du site et du tableau de bord).</li>
           <li><strong>Neon</strong> (hébergement de la base de données PostgreSQL).</li>
-          <li><strong>Brevo</strong> (envoi des emails, y compris ceux rédigés par notre équipe).</li>
+          {brand.features.emails && <li><strong>Brevo</strong> (envoi des emails, y compris ceux rédigés par notre équipe).</li>}
           <li><strong>Google</strong> (copie privée des candidatures dans Google Sheets, réservée à l'équipe ; connexion Google facultative de l'équipe).</li>
           <li><strong>Meta — WhatsApp Cloud API</strong> (alertes WhatsApp envoyées à l'équipe).</li>
           <li>Le service push de votre navigateur (Google, Mozilla, Apple), uniquement pour les notifications de l'équipe.</li>
@@ -227,7 +235,7 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
           <li>Dossier de candidature et emails associés : pendant la durée de votre procédure, puis pendant une durée raisonnable de suivi et d'archivage.</li>
           <li>
             Documents envoyés depuis votre espace étudiant (passeport, diplômes, relevés…) : stockés de façon privée,
-            accessibles uniquement à l'équipe Odysseo et transmis aux universités et à leurs partenaires pour votre seule
+            accessibles uniquement à l'équipe {brand.shortName} et transmis aux universités et à leurs partenaires pour votre seule
             candidature. Ils sont conservés jusqu'à 12 mois après la clôture de votre dossier (ou votre arrivée en Chine),
             puis supprimés.
           </li>

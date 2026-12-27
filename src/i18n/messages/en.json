@@ -25,9 +25,9 @@
     "shareMessage": "Get your profile analysed for free to study in China with a scholarship: {link}",
     "download": "Download my signed contract",
     "dashboard": "Go to my dashboard",
-    "kit": "Your sharing kit (video for students, visuals, messages) is sent to you by your Odysseo contact on WhatsApp.",
+    "kit": "Your sharing kit (video for students, visuals, messages) is sent to you by your {brand} contact on WhatsApp.",
     "invalidTitle": "This link is no longer valid",
-    "invalidText": "Message us on WhatsApp +86 131 7946 8571 to receive a new one.",
+    "invalidText": "Message us on WhatsApp {brandWhatsapp} to receive a new one.",
     "whatsapp": "Message us on WhatsApp",
     "errors": {
       "accept": "Tick the box after reading the contract.",
@@ -45,7 +45,7 @@
   "offers": {
     "index": {
       "eyebrow": "Scholarship offers · 2027 intake",
-      "title": "{count} scholarship offers for the 2027 intakes",
+      "title": "{count} open programmes for the 2027 intakes · {universities} universities",
       "intro": "Chinese language, Bachelor's, Medicine, Master's and PhD programmes at Chinese universities. The university's name is shared with you as soon as your application file is opened.",
       "cta": "Free profile assessment",
       "filters": {
@@ -59,7 +59,14 @@
         "reset": "Clear filters",
         "intake": "Intake",
         "allIntakes": "All",
-        "intakeOption": "{date} intake"
+        "intakeOption": "{date} intake",
+        "language": "Teaching language",
+        "province": "Province",
+        "allProvinces": "All provinces",
+        "maxCost": "Maximum yearly cost",
+        "anyCost": "No limit",
+        "upTo": "up to {amount}",
+        "freeOnly": "Free tuition only"
       },
       "results": "{count, plural, =0 {No offers} one {# offer} other {# offers}}",
       "empty": "No offer matches these filters.",
@@ -70,13 +77,23 @@
       "phd": "PhD",
       "langue": "Language",
       "bachelor": "Bachelor's",
-      "mbbs": "Medicine"
+      "mbbs": "Medicine",
+      "preparatoire": "Foundation year"
     },
     "card": {
       "university": "University *** – {place}",
       "majors": "{count, plural, one {# programme} other {# programmes}}",
       "deadline": "Deadline: {date}",
-      "view": "View offer"
+      "view": "View offer",
+      "free": "Free tuition",
+      "closing": "{count, plural, =0 {Closes today} one {Closes tomorrow} other {Closes in # days}}",
+      "cost": "Yearly cost: {amount}",
+      "eligibility": "Check my eligibility",
+      "languages": {
+        "chinois": "Chinese",
+        "anglais": "English",
+        "bilingue": "Bilingual"
+      }
     },
     "detail": {
       "back": "All offers",
@@ -103,10 +120,10 @@
       "eligibility": "Check my eligibility",
       "eligibilityHint": "Free assessment, reply on WhatsApp within 24 hours.",
       "whatsapp": "Ask a question on WhatsApp",
-      "waMessage": "Hello Odysseo, I am interested in offer {ref}.",
+      "waMessage": "Hello {brand}, I am interested in offer {ref}.",
       "note": "Indicative amounts provided by the universities, subject to confirmation upon admission. No admission is guaranteed.",
       "metaTitle": "Scholarship {cycle} in {city} – {ref}",
-      "metaDescription": "{cycle} in {place}, {intake} intake: {arguments}. Check your eligibility for free with Odysseo Education."
+      "metaDescription": "{cycle} in {place}, {intake} intake: {arguments}. Check your eligibility for free with {brandName}."
     },
     "home": {
       "eyebrow": "2027 scholarship offers",
@@ -149,7 +166,7 @@
       "paid": "Payment received: you can send your documents in the Documents tab.",
       "openDocuments": "Send my documents",
       "question": "I have a question",
-      "waMessage": "Hello Odysseo, I have a question about my report (file {code}).",
+      "waMessage": "Hello {brand}, I have a question about my report (file {code}).",
       "parentOnly": "Only the student can confirm the application, from their own access.",
       "outdated": "The report has just been updated: read it again before confirming.",
       "errors": {
@@ -168,7 +185,7 @@
       "deadline": "Next deadline: {date}",
       "now": "To provide now",
       "later": "Later",
-      "prepared": "Prepared by Odysseo",
+      "prepared": "Prepared by {brand}",
       "preparedIntro": "Your advisor writes these documents. Read them, then approve them or ask for a change.",
       "optional": "Optional",
       "status": {
@@ -248,7 +265,7 @@
       "iosText": "Install the app first: in Safari, tap Share then “Add to Home Screen”, and open “My application” from your home screen."
     },
     "appName": "My application",
-    "brand": "Odysseo — My application",
+    "brand": "{brand} — My application",
     "nav": {
       "home": "My application",
       "documents": "Documents",
@@ -257,14 +274,14 @@
     },
     "login": {
       "title": "Sign in to your space",
-      "intro": "Follow your application, exchange documents and write to the Odysseo team.",
+      "intro": "Follow your application, exchange documents and write to the {brand} team.",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign in",
       "google": "Continue with Google",
       "or": "or",
       "forgot": "Forgot your password?",
-      "noAccount": "No space yet? Your Odysseo advisor opens it after reviewing your application.",
+      "noAccount": "No space yet? Your {brand} advisor opens it after reviewing your application.",
       "errors": {
         "invalid": "Incorrect email or password.",
         "tooMany": "Too many attempts. Try again in 15 minutes.",
@@ -348,7 +365,7 @@
       "declare": {
         "open": "I made a payment",
         "title": "Declare a payment",
-        "intro": "Tell us what you paid and attach the proof. Your advisor checks it, then your Odysseo receipt is issued.",
+        "intro": "Tell us what you paid and attach the proof. Your advisor checks it, then your {brand} receipt is issued.",
         "step": "Instalment",
         "otherStep": "Other payment",
         "amount": "Amount paid (FCFA)",
@@ -405,7 +422,7 @@
       "offersNote": "Indicative selection, confirmed by your advisor.",
       "university": "Univ. *** – {place}",
       "contactTitle": "A question?",
-      "contactText": "Write to the Odysseo team from the messages: the reply arrives in your space and by email.",
+      "contactText": "Write to the {brand} team from the messages: the reply arrives in your space and by email.",
       "contactButton": "Write to the team",
       "documentsTitle": "Documents",
       "documentsText": "Send your documents and find the ones the team shares with you.",
@@ -417,10 +434,10 @@
     },
     "documents": {
       "title": "Documents",
-      "intro": "What you sent and the documents the Odysseo team shares with you.",
+      "intro": "What you sent and the documents the {brand} team shares with you.",
       "send": "Send documents",
       "empty": "No documents yet.",
-      "fromTeam": "Shared by the Odysseo team",
+      "fromTeam": "Shared by the {brand} team",
       "fromMe": "Sent by you",
       "fromStudent": "Sent by the student",
       "fromParent": "Sent by the parent",
@@ -452,12 +469,12 @@
     },
     "messages": {
       "title": "Messages",
-      "intro": "Talk with the Odysseo team about your application.",
+      "intro": "Talk with the {brand} team about your application.",
       "empty": "No messages yet. Write your first question below.",
       "placeholder": "Your message…",
       "send": "Send",
       "you": "You",
-      "team": "Odysseo team",
+      "team": "{brand} team",
       "failed": "The message was not sent. Please try again.",
       "hint": "The team replies in your space, with an email alert."
     },
@@ -503,62 +520,7 @@
     "reference": "Reference: {digest}"
   },
   "suivi": {
-    "stages": {
-      "rapport_expire": {"label": "Report expired", "next": "Ask your advisor for a new report"},
-      "perdu": {"label": "File not pursued", "next": "Contact your advisor if you change your mind"},
-      "accord": {"label": "Offer chosen", "next": "Make the first payment to open your file"},
-      "rapport_valide": {"label": "Report approved", "next": "Your report is being sent to you on WhatsApp"},
-      "rapport_pret": {"label": "Report in preparation", "next": "Your advisor is reviewing your eligibility report"},
-      "recu": {
-        "label": "Application received",
-        "next": "An advisor contacts you on WhatsApp within 24 hours"
-      },
-      "analyse": {
-        "label": "Profile analysis",
-        "next": "We are preparing your selection of universities"
-      },
-      "rapport_envoye": {
-        "label": "Eligibility report sent",
-        "next": "Read your report and reply to your advisor on WhatsApp"
-      },
-      "valide_attente_paiement": {
-        "label": "Application confirmed",
-        "next": "Your advisor sends you the payment instructions on WhatsApp"
-      },
-      "ouvert": {
-        "label": "File opened",
-        "next": "Send the documents requested by your advisor"
-      },
-      "documents": {
-        "label": "Documents in preparation",
-        "next": "Translations, CV and study plan in progress"
-      },
-      "depose": {
-        "label": "Applications submitted",
-        "next": "The universities are reviewing your file (several weeks)"
-      },
-      "admis": {
-        "label": "Admission received",
-        "next": "Receiving the Admission Notice and the JW202"
-      },
-      "visa": {
-        "label": "Visa in preparation",
-        "next": "Appointment at the embassy"
-      },
-      "depart": {
-        "label": "Ready to leave",
-        "next": "Send your flight details for the airport welcome"
-      },
-      "arrive": { "label": "Arrived in China 🎉", "next": "" },
-      "en_attente_etudiant": {
-        "label": "Waiting for you",
-        "next": "We are waiting for a document from you"
-      },
-      "clos": {
-        "label": "File closed",
-        "next": "File closed, contact your advisor"
-      }
-    }
+    "stages": {"recu": {"label": "Application received", "next": "An advisor contacts you on WhatsApp within 24 hours"}, "analyse": {"label": "Profile analysis", "next": "We are preparing your selection of universities"}, "rapport_pret": {"label": "Report in preparation", "next": "Your advisor is reviewing your eligibility report"}, "rapport_valide": {"label": "Report checked by the team", "next": "Your report is being sent to you on WhatsApp"}, "rapport_envoye": {"label": "Eligibility report sent", "next": "Read your report and reply to your advisor on WhatsApp"}, "accord": {"label": "Report accepted, offers chosen", "next": "Make the first payment to open your file"}, "valide_attente_paiement": {"label": "Application confirmed", "next": "Your advisor sends you the payment instructions on WhatsApp"}, "ouvert": {"label": "File opened (first payment received)", "next": "Send the documents requested by your advisor"}, "documents": {"label": "Documents in preparation", "next": "Translations, CV and study plan in progress"}, "complet": {"label": "File complete", "next": "Your file is ready: we are submitting your applications"}, "depose": {"label": "Applications submitted", "next": "The universities are reviewing your file (several weeks)"}, "entretien": {"label": "University interview", "next": "Prepare the interview with your advisor"}, "admis": {"label": "Admission received", "next": "Waiting for the JW202 from the university"}, "jw202": {"label": "JW202 received", "next": "Preparing your visa application"}, "visa": {"label": "Visa in preparation", "next": "Appointment at the embassy"}, "visa_obtenu": {"label": "Visa obtained", "next": "Book your flight and send us your itinerary"}, "depart": {"label": "Ready to leave", "next": "Send your flight details for the airport welcome"}, "arrive": {"label": "Arrived in China 🎉", "next": ""}, "en_attente_etudiant": {"label": "Waiting for you", "next": "We are waiting for a document from you"}, "clos": {"label": "File closed", "next": "File closed, contact your advisor"}, "perdu": {"label": "File not pursued", "next": "Contact your advisor if you change your mind"}, "rapport_expire": {"label": "Report expired", "next": "Ask your advisor for a new report"}}
   },
   "countryPicker": {
     "search": "Search for a country…",
@@ -580,16 +542,16 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "menu": "Menu",
-    "brand": "Odysseo Education",
+    "brand": "{brandName}",
     "faq": "FAQ",
     "universities": "Universities",
     "videos": "Campus videos",
     "partnerSpace": "Partner space"
   },
   "photoCredits": {"siteTitle": "Site photos", "campusTitle": "Campus photos", "eyebrow": "Credits", "title": "Photo credits", "intro": "The campus photos on this site are freely licensed files from Wikimedia Commons. Each one is credited below with its author and license.", "count": "{count, plural, one {# photo} other {# photos}}", "photo": "Photo: {author}", "source": "View the file", "logos": "University logos: property of each university, from Wikipedia and Wikimedia Commons. Their presence does not mean an official partnership. To request removal, write to us.", "unknown": "Author not stated"},
-  "university": {"back": "All universities", "city": "City", "province": "Province", "founded": "Founded", "status": "Status", "public": "Public university", "private": "Private university", "dfc": "Double First-Class", "dfcText": "National program of China's most recognised universities", "ministry": "Under the Ministry of Education", "about": "About", "campus": "The campus", "photoCredit": "Photo: {author} · {license}, via Wikimedia Commons", "photoUnknown": "author not stated", "allCredits": "All photo credits", "intro": "{name} is a {kind} Chinese university{founded, select, none {} other { founded in {founded}}}{place, select, none {} other {, located in {place}}}.", "kindPublic": "public", "kindPrivate": "private", "domainSentence": "It is best known for {domain}.", "dfcSentence": "It is part of the national \"Double First-Class\" program, which brings together China's most recognised universities.", "ministrySentence": "It reports directly to the Chinese Ministry of Education.", "levelsTitle": "Study at {name}", "levelsIntro": "The programs open to international students, scholarships and tuition fees change every year. Your advisor checks the ones that fit your profile.", "levelCta": "Get the programs and scholarships", "reportTitle": "Programs, scholarships and tuition fees", "reportText": "Get the up-to-date list of this university's programs that fit your profile, with possible scholarships and fees, for free in your personalised report.", "cta": "Free analysis of my profile", "ctaHint": "Free, no commitment. Reply on WhatsApp within 24 h.", "submit": "Submit my application for free", "metaTitle": "Study at {name} ({place}) – programs and scholarships", "metaDescription": "Study at {name}, {place}: overview, campus, programs and scholarships for international students. Free profile analysis with Odysseo Education.", "domains": {"pluridisciplinaire": "its multidisciplinary teaching", "ingenierie": "engineering and sciences", "education": "teacher training and education sciences", "economie": "economics, finance and management", "sante": "medicine and health sciences", "agriculture": "agriculture and life sciences", "arts": "arts and communication", "droit": "law and political science", "energie": "energy and geosciences", "langues": "languages and international studies", "sport": "sport", "maritime": "maritime sciences", "medecine-chinoise": "traditional Chinese medicine"}},
+  "university": {"back": "All universities", "city": "City", "province": "Province", "founded": "Founded", "status": "Status", "public": "Public university", "private": "Private university", "dfc": "Double First-Class", "dfcText": "National program of China's most recognised universities", "ministry": "Under the Ministry of Education", "about": "About", "campus": "The campus", "photoCredit": "Photo: {author} · {license}, via Wikimedia Commons", "photoUnknown": "author not stated", "allCredits": "All photo credits", "intro": "{name} is a {kind} Chinese university{founded, select, none {} other { founded in {founded}}}{place, select, none {} other {, located in {place}}}.", "kindPublic": "public", "kindPrivate": "private", "domainSentence": "It is best known for {domain}.", "dfcSentence": "It is part of the national \"Double First-Class\" program, which brings together China's most recognised universities.", "ministrySentence": "It reports directly to the Chinese Ministry of Education.", "levelsTitle": "Study at {name}", "levelsIntro": "The programs open to international students, scholarships and tuition fees change every year. Your advisor checks the ones that fit your profile.", "levelCta": "Get the programs and scholarships", "reportTitle": "Programs, scholarships and tuition fees", "reportText": "Get the up-to-date list of this university's programs that fit your profile, with possible scholarships and fees, for free in your personalised report.", "cta": "Free analysis of my profile", "ctaHint": "Free, no commitment. Reply on WhatsApp within 24 h.", "submit": "Submit my application for free", "metaTitle": "Study at {name} ({place}) – programs and scholarships", "metaDescription": "Study at {name}, {place}: overview, campus, programs and scholarships for international students. Free profile analysis with {brandName}.", "domains": {"pluridisciplinaire": "its multidisciplinary teaching", "ingenierie": "engineering and sciences", "education": "teacher training and education sciences", "economie": "economics, finance and management", "sante": "medicine and health sciences", "agriculture": "agriculture and life sciences", "arts": "arts and communication", "droit": "law and political science", "energie": "energy and geosciences", "langues": "languages and international studies", "sport": "sport", "maritime": "maritime sciences", "medecine-chinoise": "traditional Chinese medicine"}},
   "campusVideos": {"eyebrow": "Virtual tour", "title": "Visit the campuses", "intro": "Videos published by the universities themselves, on their official channel.", "all": "See all {count} videos", "play": "Play the video: {title}", "official": "Official video · YouTube channel \"{channel}\"", "posterCredit": "Cover: {author} · {license}, via Wikimedia Commons", "privacy": "The video only loads when you press play: YouTube then receives your IP address and may set its own cookies.", "campusTitle": "The campus on video", "ctaText": "Like a campus? Your advisor checks your eligibility for free.", "cta": "Free analysis of my profile"},
-  "universities": {"eyebrow": "Universities", "title": "{count} Chinese universities", "intro": "Chinese public universities, from language courses to PhD. You always apply with your Odysseo advisor, who checks your eligibility and submits your application.", "search": "Search for a university", "searchPlaceholder": "Name in English or Chinese…", "results": "{count, plural, =0 {No university} one {# university} other {# universities}}", "empty": "No university matches this search.", "cta": "Free analysis of my profile", "ctaText": "Interested in a university? Your advisor checks your eligibility for free.", "creditsLink": "Photo credits", "credit": "Logos: property of each university, from Wikipedia and Wikimedia Commons. Their presence does not mean an official partnership."},
+  "universities": {"eyebrow": "Universities", "title": "{count} Chinese universities", "intro": "Chinese public universities, from language courses to PhD. You always apply with your {brand} advisor, who checks your eligibility and submits your application.", "search": "Search for a university", "searchPlaceholder": "Name in English or Chinese…", "results": "{count, plural, =0 {No university} one {# university} other {# universities}}", "empty": "No university matches this search.", "cta": "Free analysis of my profile", "ctaText": "Interested in a university? Your advisor checks your eligibility for free.", "creditsLink": "Photo credits", "credit": "Logos: property of each university, from Wikipedia and Wikimedia Commons. Their presence does not mean an official partnership."},
   "home": {
     "hero": {
       "eyebrow": "Support from start to finish · 2027 intakes",
@@ -603,13 +565,13 @@
     },
     "logos": {
       "title": "Study at Chinese universities",
-      "intro": "Well-known Chinese universities, from language courses to PhD. You always apply with your Odysseo advisor.",
+      "intro": "Well-known Chinese universities, from language courses to PhD. You always apply with your {brand} advisor.",
       "all": "See all {count} universities"
     },
     "admissions": {
       "eyebrow": "Our proof",
       "title": "Real admissions, obtained by our students",
-      "intro": "Admission letters received by students supported by Odysseo. Personal details hidden, published with their consent.",
+      "intro": "Admission letters received by students supported by {brand}. Personal details hidden, published with their consent.",
       "count": "{count, plural, one {# admission letter} other {# admission letters}}",
       "countLabel": "{count, plural, one {admission letter} other {admission letters}}",
       "hint": "Tap a letter to enlarge it."
@@ -644,7 +606,7 @@
         "Every payment comes with a receipt, visible in your space."
       ],
       "alertTitle": "Protect yourself from scams",
-      "alert": "Never pay to a number that was not given to you by your Odysseo advisor. If in doubt, write to us before paying.",
+      "alert": "Never pay to a number that was not given to you by your {brand} advisor. If in doubt, write to us before paying.",
       "honest": "No agency can honestly guarantee an admission or a scholarship. We only submit complete, verified applications, and the refund conditions are written on each program.",
       "link": "See prices and refunds"
     },
@@ -718,7 +680,7 @@
     }
   },
   "intake": {
-    "progress": "Step {current} of {total}",
+    "progress": "Step {current} of {total}", "gate": {"title": "Before you start", "intro": "Three questions to see whether we can analyse your application right now.", "degree": {"label": "Your highest diploma obtained", "hint": "Only these diplomas give access to higher education in China.", "pending": "I am in my final year of secondary school (no Bac yet)"}, "passport": {"label": "Do you have a valid passport?", "options": {"valid": "Yes, valid", "inProgress": "Application in progress", "none": "No"}}, "readiness": {"label": "Where are you in your project?", "options": {"week": "Ready to start my application this week", "month": "Ready to start it this month", "browsing": "I am just looking for information"}}, "needTitle": "For the full analysis, have ready:", "needPassport": "your passport: number, expiry date and a photo of the page with your picture;", "needTranscripts": "the transcript of the final year of your highest degree (photo or PDF).", "continue": "Continue"}, "shortTrack": {"noPassport": {"title": "A valid passport is required", "text": "Without a valid passport you cannot apply in China, and we cannot analyse your application. Start your passport application now: it is the first step. Leave us your WhatsApp: we will send you our advice and get back to you."}, "passportInProgress": {"title": "Come back as soon as you have your passport", "text": "The full analysis requires a valid passport (number and photo). Leave us your WhatsApp: we will contact you again in a month to start your application."}, "bacPending": {"title": "The Bac is required to study in China", "text": "Chinese universities require the Bac, BT or GCE A Level already obtained. Focus on your exam! Leave us your WhatsApp: we will contact you after the results to start your application."}, "browsing": {"title": "Just looking? We have what you need", "text": "The personalised analysis is for people ready to start their application. In the meantime, leave your WhatsApp: we will send you our advice, scholarships and deadlines."}, "level": "Target level (optional)", "field": "Preferred field (optional)", "fieldPlaceholder": "E.g. computer science, medicine…", "consent": "I agree that {brandName} may contact me on WhatsApp about my study project.", "submit": "Send", "back": "Change my answers", "doneTitle": "Got it!", "doneText": "We will write to you on WhatsApp very soon. In the meantime, follow our advice:", "channel": "WhatsApp channel", "tiktok": "Our TikTok lives"},
     "referral": {
       "banner": "You were referred by {name} — the referral will be applied automatically.",
       "lockedTitle": "Referral applied automatically",
@@ -743,7 +705,7 @@
       "validation": {
         "name": "Validation",
         "title": "Last step",
-        "intro": "Just 3 more short questions."
+        "intro": "A few more questions, then your passport."
       }
     },
     "fields": {
@@ -763,6 +725,11 @@
       "dateOfBirth": { "label": "Date of birth" },
       "country": { "label": "Country", "placeholder": "Choose…" },
       "city": { "label": "City", "placeholder": "e.g. Douala" },
+      "filledBy": {
+        "label": "Who is filling in this form?",
+        "options": { "student": "The student", "parent": "A parent or guardian" },
+        "parentHint": "Enter the student's details below: name, WhatsApp, date of birth. Your own contact details are requested further down."
+      },
       "managedBy": {
         "label": "Who manages and funds your project?",
         "options": {
@@ -784,7 +751,12 @@
           "auntUncle": "Uncle / aunt",
           "other": "Guardian / other"
         },
-        "whatsapp": "Parent or guardian WhatsApp number"
+        "whatsapp": "Parent or guardian WhatsApp number",
+        "recipients": {
+          "label": "Who should receive the analysis report?",
+          "options": { "both": "Both (recommended)", "student": "The student", "parent": "The parent or guardian" },
+          "minorNote": "As the student is under 18, the report will be sent to both the student and their parent or guardian."
+        }
       },
       "situation": {
         "label": "Current situation",
@@ -795,26 +767,10 @@
           "none": "Not currently active"
         }
       },
-      "degree": {
-        "label": "Highest diploma obtained",
-        "placeholder": "Choose…",
-        "options": [
-          "Probatoire / GCE O Level",
-          "Bac / GCE A Level",
-          "BTS / HND / DUT",
-          "Bachelor's",
-          "Master's",
-          "PhD",
-          "Other"
-        ]
-      },
+      "degree": {"label": "Highest diploma obtained", "placeholder": "Choose…", "options": ["Bac / BT / GCE A Level", "Bachelor's degree (Licence)", "Engineering degree", "Master's degree"]},
       "degreeOther": { "label": "Specify the diploma" },
       "degreeYear": { "label": "Year obtained", "placeholder": "Choose…" },
-      "degreeAverage": {
-        "label": "Average obtained for this diploma",
-        "hint": "Check your transcript.",
-        "placeholder": "e.g. 13.5"
-      },
+      "degreeAverage": {"label": "Average obtained for this diploma (out of 20)", "hint": "Check your transcript. Decimals accepted.", "placeholder": "E.g. 13.5", "unknown": "I don't know my exact average: I will send a photo of my transcripts"},
       "averageScale": {
         "label": "On which scale?",
         "options": {
@@ -830,6 +786,8 @@
         "placeholder": "e.g. Civil engineering, Biology, Accounting",
         "hint": "Type freely: suggestions appear, but you can write something else."
       },
+      "bacSeries": {"label": "Your Bac / A Level stream", "placeholder": "Choose your stream…", "hint": "Even if you already have a higher degree: your Bac stream helps us advise you.", "groups": {"general": "General Bac", "technical": "Technical Bac", "gce": "GCE Advanced Level (English-speaking)", "other": "Other"}, "options": {"bac-a": "Bac A (Arts, Philosophy, Languages)", "bac-c": "Bac C (Maths and Physical sciences)", "bac-d": "Bac D (Maths and Life sciences)", "bac-e": "Bac E (Maths and Technology)", "bac-ti": "Bac TI (Computer science)", "bac-tech-industrial": "Industrial technical Bac (F1, F2, F3, F4…)", "bac-tech-commercial": "Commercial technical Bac (ACA, ACC, FIG…)", "gce-science": "GCE A Level Science", "gce-arts": "GCE A Level Arts", "gce-commercial": "GCE A Level Commercial", "gce-technical": "GCE A Level Technical", "other": "Other (specify)"}},
+      "bacSeriesDetail": {"labelTechnical": "Specify your stream or specialty", "placeholderTechnical": "e.g. F4 Civil engineering, F3 Electrical engineering, ACC", "labelGce": "Your subjects", "placeholderGce": "e.g. Maths, Physics, Chemistry", "hintGce": "Optional, but it helps us choose your majors.", "labelOther": "Specify your Bac", "placeholderOther": "e.g. Bac S, Bac G2, Bac F7", "labelForeign": "Type and specialty of your Bac", "placeholderForeign": "e.g. Bac S Sciences (Senegal), WASSCE Science, Bac D", "hintForeign": "Write the exact name of your Bac (or equivalent diploma) and its specialty."},
       "originalDiplomas": {
         "label": "Do you have your original diplomas?",
         "options": {
@@ -865,14 +823,10 @@
         }
       },
       "fieldOther": { "label": "Specify the field" },
-      "passport": {
-        "label": "Passport",
-        "options": {
-          "valid": "Valid",
-          "inProgress": "In progress",
-          "none": "Not yet"
-        }
-      },
+      "passport": {"label": "Do you have a passport?", "options": {"valid": "Yes, valid", "inProgress": "In progress", "none": "No"}},
+      "passportRequired": "A passport is required to apply in China. Get yours, then come back to fill in this form.",
+      "passportNumber": {"label": "Passport number", "placeholder": "e.g. AA1234567", "hint": "It is at the top right of the page with your photo."},
+      "passportExpiry": {"label": "Passport expiry date", "soon": "Your passport expires in less than a year. China usually requires at least 6 months of validity after you arrive: plan to renew it."},
       "english": {
         "label": "Do you speak English?",
         "options": { "yes": "Yes", "little": "A little", "no": "No" }
@@ -885,8 +839,11 @@
           "duolingo": "Duolingo",
           "studiedInEnglish": "No certificate, but I studied in English",
           "none": "No certificate"
-        }
+        },
+        "noneYes": "No certificate, but I speak English",
+        "noneLittle": "No certificate, little or no English"
       },
+      "passportBlock": "Your passport",
       "englishScore": {
         "label": "Your {type} score",
         "hint": {
@@ -925,14 +882,7 @@
           "fullFunding": "I (or my family) can fund it fully"
         }
       },
-      "intake": {
-        "label": "Target intake",
-        "options": {
-          "march": "March 2027",
-          "september": "September 2027",
-          "later": "Later"
-        }
-      },
+      "intake": {"label": "Target intake", "options": {"march": "March 2027", "september": "September 2027", "march2028": "March 2028", "later": "Later"}},
       "referred": {
         "label": "Did someone refer you to us?",
         "options": { "no": "No", "yes": "Yes, a partner or advisor" }
@@ -953,8 +903,8 @@
         }
       },
       "consent": {
-        "label": "I agree that Odysseo Education uses my information to review my application and contact me on WhatsApp and by email."
-      }
+        "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp and by email."
+      }, "currentDegree": {"label": "Diploma in progress", "hint": "E.g. you are studying for a Bachelor's and already hold the Bac: choose Bac above and Bachelor's here.", "placeholder": "Choose…", "none": "None: I am not studying"}, "levelHint": "In China, a Master's requires a Bachelor's degree.", "budget": {"label": "Possible yearly budget in China", "hint": "Tuition and housing, after scholarship: what you or your family can pay each year.", "options": {"lt1500": "Less than 1.5 million FCFA", "1500-3000": "1.5 to 3 million FCFA", "3000-5000": "3 to 5 million FCFA", "gt5000": "More than 5 million FCFA"}}, "readiness": {"label": "When are you ready to start your application?", "options": {"week": "This week", "month": "This month", "browsing": "I'm just looking for information"}}, "payer": {"label": "Who will pay the support fees?", "options": {"self": "Myself", "family": "My family", "unknown": "I don't know yet"}}, "reportLanguage": {"label": "In which language would you like to receive your report?", "hint": "The report and our WhatsApp messages will be written in this language.", "options": {"fr": "French (Français)", "en": "English"}}, "price": {"title": "Before you send", "text": "The analysis is free. If you decide to open your application, the opening fee is {opening} — full support: {total}.", "ack": "I understand"}, "uploads": {"title": "Your documents (optional)", "hint": "Applications with documents are reviewed first.", "passport": "Photo of your passport (photo page)", "transcripts": "Photo of your transcripts", "choose": "Photo or PDF", "replace": "Replace", "sent": "Sent: {name}", "sending": "Sending…", "error": "Upload failed. Try again with a photo or a PDF of 10 MB maximum.", "transcriptsRequired": "Send a photo of your transcripts, or enter your average.", "transcriptsAlways": "Add a photo or PDF of the transcript of the final year of your highest degree: it is required for the analysis.", "transcriptsLast": "Transcript of the final year of your highest degree (photo or PDF)"}
     },
     "errors": {
       "required": "This field is required.",
@@ -965,8 +915,11 @@
       "average": "Enter a valid average, between 0 and {max} (e.g. 13.5).",
       "englishScore": "Enter your {type} score: between {min} and {max}{step, select, half { (in steps of 0.5)} other {}}.",
       "domainsMax": "2 fields maximum.",
+      "passportRequired": "A valid passport is required to submit your request.",
+      "passportNumber": "Invalid number: letters and digits only (5 to 15), e.g. AA1234567.",
+      "passportExpired": "This passport has expired: renew it before submitting your request.", "passportTooShort": "Your passport must still be valid 6 months after your target intake: renew it before sending your request.", "passportScanRequired": "Add a photo of your passport (the page with your picture): it is required for the analysis.",
       "consent": "Check this box to submit your application.",
-      "generic": "The submission failed. Check your connection and try again."
+      "generic": "The submission failed. Check your connection and try again.", "priceAck": "Tick \"I understand\" to send your request."
     },
     "navigation": {
       "prev": "Back",
@@ -981,11 +934,11 @@
       "codeNote": "Keep this code: it's used to track your application.",
       "emailNote": "A confirmation email with your code has just been sent to {email}.",
       "whatsappButton": "Send my code on WhatsApp",
-      "waMessage": "Hello Odysseo Education, I have just filled in the form. My application code: {code}.",
+      "waMessage": "Hello {brandName}, I have just filled in the form. My application code: {code}.",
       "waOffers": "Recommended offers: {refs}",
       "offers": {
         "title": "{count, plural, one {Your recommended offer} other {Your # recommended offers}}",
-        "subtitle": "Indicative selection, confirmed by an Odysseo advisor within 24 hours.",
+        "subtitle": "Indicative selection, confirmed by an {brand} advisor within 24 hours.",
         "roles": {
           "ambitieuse": "🎯 Ambitious",
           "cible": "✅ Target",
@@ -1103,8 +1056,10 @@
     }
   },
   "dashboard": {
-    "report": {"title": "Eligibility report", "intro": "The PDF and WhatsApp message sent to the student, follow-ups and history. Every team member can upload, send and follow up.", "loading": "Loading…", "failed": "The action failed. Please try again.", "badge": {"nouveau": "New", "pret": "Report ready", "pretV": "Report ready (v{version})", "envoye": "Sent · {date} · {by}", "envoyeShort": "Sent", "lu": "Read", "relance": "Follow-up {n}/{max}", "oui": "YES received", "versement": "1st payment", "sans_suite": "Closed", "infos": "Missing info", "analyse": "Analysis running", "a_revoir": "To review", "recheck": "⚠️ Offers to recheck"}, "stopReasons": {"pas_interesse": "Not interested", "autre_rentree": "Another intake", "injoignable": "Unreachable", "autre": "Other", "oui_recu": "YES received", "versement": "1st payment"}, "cases": {"standard": "Standard", "moyenne_faible": "Low grades", "mbbs": "Medicine (MBBS)", "parcours_complet": "Full pathway", "septembre_non_ouvert": "September not open yet", "master_phd": "Master / PhD", "langue": "Language", "peu_offres": "Few offers"}, "source": {"manuel": "manual upload", "ia": "AI analysis", "regles": "rules (fallback)"}, "copyProfile": "Copy profile for Claude", "profileCopied": "Profile copied: paste it into the Odysseo Claude project.", "deposit": "Upload the report", "replace": "Replace the report", "depositTitle": "Upload the report", "deposited": "Report saved: ready to send.", "pdf": "PDF report (10 MB max)", "pdfOnly": "PDF only, 10 MB maximum.", "uploadFailed": "The PDF upload failed. Check the connection and try again.", "message": "WhatsApp message", "messageHint": "Paste the message prepared with Claude. The private report link is added at the end when sending if it is missing.", "template": "Start from a template…", "cas": "Case", "nbOffres": "Number of offers", "refs": "Offer references (optional)", "refsHint": "E.g. B-03, L-07: used by “Recheck offers” and the “Offers to recheck” alert.", "save": "Save", "saving": "Saving…", "cancel": "Cancel", "needPdfOrMessage": "Add the PDF or the message.", "ready": "Report ready (v{version}) · uploaded on {date} by {name}", "download": "Download", "preview": "Show the PDF", "hidePreview": "Hide the PDF", "previewLoading": "Loading the PDF…", "previewError": "Preview unavailable: use “Download”.", "noPdf": "No PDF (sent outside the platform).", "sendWhatsapp": "Send via WhatsApp", "sharePdf": "Send on WhatsApp with the PDF", "linkOnly": "Send the link only", "pdfDesktopToast": "PDF downloaded and message ready: drag the PDF into the WhatsApp chat, then send.", "sendWithPdfHint": "The file goes with the message. On a phone, choose WhatsApp then the student; the message is also copied in case WhatsApp drops it.", "copyMessage": "Copy the message", "messageCopied": "Message copied", "shareToast": "Message copied: paste it under the PDF", "markSent": "Mark as sent (sent outside the platform)", "markedSent": "Report marked as sent. Follow-ups are scheduled.", "noNumber": "WhatsApp number missing or invalid: WhatsApp sending is not possible (“Share the PDF” still works).", "archive": "Archive this version", "archiveConfirm": "Archive version {version}? It stays visible in previous versions.", "confirmTitle": "Was the report sent?", "confirmYes": "Yes, mark as sent", "confirmNo": "Not yet", "reminderConfirmTitle": "Was the follow-up sent?", "sentBox": "Report sent on {date} at {time} by {name}", "sentMode": {"whatsapp_lien": "via WhatsApp", "partage_pdf": "by sharing the PDF", "hors_plateforme": "outside the platform"}, "readOn": "Read by the student on {date}", "notRead": "Link not opened by the student yet", "validUntil": "valid until {date}", "sentMessage": "Message sent", "reminders": "Follow-ups", "reminderSent": "✓ Follow-up {n}/{max} sent on {date} by {name}", "reminderPlanned": "Follow-up {n}/{max} planned on {date}", "reminderPostponed": "Follow-up {n}/{max} postponed to {date}", "reminderCancelled": "Follow-up {n}/{max} cancelled", "noReminders": "No follow-up planned.", "recheck": "Recheck offers", "recheckTitle": "Offers of report v{version} against today's catalogue", "offerState": {"ok": "✅ still open", "soon": "⚠️ deadline in less than 21 days", "closed": "❌ closed", "unknown": "❔ not found in the catalogue"}, "deadline": "deadline {date}", "fresh": "🆕 New matching offers: {refs}", "allGood": "Everything is open: nothing to do.", "noSnapshot": "Offer references were not entered at upload: check the PDF manually.", "prepareUpdate": "Prepare the updated report", "prepareUpdateHint": "Until the AI analysis is live: redo the report with Claude, then upload v{version} (“updated” message pre-filled).", "oui": "The student replied YES", "ouiSaved": "YES saved: follow-ups stopped.", "ouiDone": "YES received on {date} ({name})", "stop": "Stop follow-ups", "stopReason": "Reason (required)", "stopNote": "Detail (optional)", "stopConfirm": "Stop", "stopSaved": "Follow-ups stopped.", "stopped": "Closed: {reason}", "resume": "Resume follow-up", "resend": "Resend the report", "cancelSend": "Cancel sending", "cancelSendConfirm": "Cancel the sending of v{version} (mistake)? Planned follow-ups will be cancelled.", "sendCancelled": "Sending cancelled.", "paid": "1st payment received: report follow-up completed.", "versions": "Previous versions", "versionLine": "v{version} · {state}", "versionSent": "sent on {date}", "versionArchived": "archived", "versionReady": "ready", "history": "History", "noHistory": "Nothing yet.", "by": "by {name}", "events": {"rapport_depose": "Report uploaded", "rapport_modifie": "New version uploaded", "rapport_envoye": "Sent", "envoi_annule": "Sending cancelled", "rapport_lu": "Read", "relance_envoyee": "Follow-up sent", "relance_reportee": "Follow-up postponed", "relances_arretees": "Follow-ups stopped", "oui_recu": "YES received", "versement_recu": "1st payment received", "offres_reverifiees": "Offers rechecked", "version_archivee": "Version archived", "note": "Note"}, "list": {"filters": {"envoyer": "To send", "relancer": "Follow up today", "nonlus": "Sent, unread", "reverifier": "Offers to recheck", "tous": "All"}, "column": "Report", "waiting": "{time} ago", "select": "Select", "selected": "{count, plural, one {# application selected} other {# applications selected}}", "bulkSent": "Mark report sent", "bulkTitle": "Report already sent outside the platform", "bulkHint": "For applications that already received their report. Follow-ups start from this date (those already past: a single follow-up today).", "bulkDate": "Sending date", "bulkSave": "Mark sent ({count})", "bulkDone": "{done, plural, one {# application updated} other {# applications updated}}{skipped, plural, =0 {} other { · # skipped, already followed}}", "pipeline": "Internal status: {status}"}, "queue": {"empty": "No follow-up to do today 🎉", "position": "{current} of {total}", "relaunch": "Follow up on WhatsApp", "copy": "Copy", "postpone": "Postpone 2 days", "postponed": "Follow-up postponed by 2 days.", "next": "Next", "previous": "Previous", "read": "Read ✓", "unread": "Unread", "daysLeft": "{days, plural, =0 {expires today} one {# day left} other {# days left}}", "expired": "offer expired", "recheckWarning": "⚠️ Recheck before following up: an offer of the report closed or closes soon.", "open": "Open the file", "reminderN": "Follow-up {n}/{max}", "done": "Follow-up saved."}, "stats": {"title": "Reports: sent → read → YES", "subtitle": "By sending week, last 6 weeks", "week": "Week of", "sent": "Sent", "read": "Read", "oui": "YES", "ouiStage": "YES: no follow-up · R1 · R2 · R3", "responseTime": "Submission → sending time", "empty": "No report sent in this period."}, "newVersion": "Upload a new version", "missingTitle": "Incomplete profile: information is missing before the report", "missingAsk": "Ask on WhatsApp", "missingReceived": "Info received: prepare the report"},
+    "report": {"title": "Eligibility report", "intro": "The PDF and WhatsApp message sent to the student, follow-ups and history. Every team member can upload, send and follow up.", "loading": "Loading…", "failed": "The action failed. Please try again.", "badge": {"nouveau": "New", "pret": "Report ready", "pretV": "Report ready (v{version})", "envoye": "Sent · {date} · {by}", "envoyeShort": "Sent", "lu": "Read", "relance": "Follow-up {n}/{max}", "oui": "YES received", "versement": "1st payment", "sans_suite": "Closed", "infos": "Missing info", "analyse": "Analysis running", "a_revoir": "To review", "recheck": "⚠️ Offers to recheck"}, "stopReasons": {"pas_interesse": "Not interested", "autre_rentree": "Another intake", "injoignable": "Unreachable", "autre": "Other", "oui_recu": "YES received", "versement": "1st payment"}, "cases": {"standard": "Standard", "moyenne_faible": "Low grades", "mbbs": "Medicine (MBBS)", "parcours_complet": "Full pathway", "septembre_non_ouvert": "September not open yet", "master_phd": "Master / PhD", "langue": "Language", "peu_offres": "Few offers"}, "source": {"manuel": "manual upload", "ia": "AI analysis", "regles": "rules (fallback)"}, "copyProfile": "Copy profile for Claude", "profileCopied": "Profile copied: paste it into the {brand} Claude project.", "deposit": "Upload the report", "replace": "Replace the report", "depositTitle": "Upload the report", "deposited": "Report saved: ready to send.", "pdf": "PDF report (10 MB max)", "pdfOnly": "PDF only, 10 MB maximum.", "uploadFailed": "The PDF upload failed. Check the connection and try again.", "message": "WhatsApp message", "messageHint": "Paste the message prepared with Claude. The private report link is added at the end when sending if it is missing.", "template": "Start from a template…", "cas": "Case", "nbOffres": "Number of offers", "refs": "Offer references (optional)", "refsHint": "E.g. B-03, L-07: used by “Recheck offers” and the “Offers to recheck” alert.", "save": "Save", "saving": "Saving…", "cancel": "Cancel", "needPdfOrMessage": "Add the PDF or the message.", "ready": "Report ready (v{version}) · uploaded on {date} by {name}", "download": "Download", "preview": "Show the PDF", "hidePreview": "Hide the PDF", "previewLoading": "Loading the PDF…", "previewError": "Preview unavailable: use “Download”.", "noPdf": "No PDF (sent outside the platform).", "sendWhatsapp": "Send via WhatsApp", "copyMessage": "Copy the message", "messageCopied": "Message copied", "markSent": "Mark as sent (sent outside the platform)", "markedSent": "Report marked as sent. Follow-ups are scheduled.", "noNumber": "WhatsApp number missing or invalid: WhatsApp sending is not possible (“Share the PDF” still works).", "archive": "Archive this version", "archiveConfirm": "Archive version {version}? It stays visible in previous versions.", "confirmTitle": "Was the report sent?", "confirmYes": "Yes, mark as sent", "confirmNo": "Not yet", "reminderConfirmTitle": "Was the follow-up sent?", "sentBox": "Report sent on {date} at {time} by {name}", "sentMode": {"whatsapp_lien": "via WhatsApp", "partage_pdf": "by sharing the PDF", "hors_plateforme": "outside the platform"}, "readOn": "Read by the student on {date}", "notRead": "Link not opened by the student yet", "validUntil": "valid until {date}", "sentMessage": "Message sent", "reminders": "Follow-ups", "reminderSent": "✓ Follow-up {n}/{max} sent on {date} by {name}", "reminderPlanned": "Follow-up {n}/{max} planned on {date}", "reminderPostponed": "Follow-up {n}/{max} postponed to {date}", "reminderCancelled": "Follow-up {n}/{max} cancelled", "noReminders": "No follow-up planned.", "recheck": "Recheck offers", "recheckTitle": "Offers of report v{version} against today's catalogue", "offerState": {"ok": "✅ still open", "soon": "⚠️ deadline in less than 21 days", "closed": "❌ closed", "unknown": "❔ not found in the catalogue"}, "deadline": "deadline {date}", "fresh": "🆕 New matching offers: {refs}", "allGood": "Everything is open: nothing to do.", "noSnapshot": "Offer references were not entered at upload: check the PDF manually.", "prepareUpdate": "Prepare the updated report", "prepareUpdateHint": "Until the AI analysis is live: redo the report with Claude, then upload v{version} (“updated” message pre-filled).", "oui": "The student replied YES", "ouiSaved": "YES saved: follow-ups stopped.", "ouiDone": "YES received on {date} ({name})", "stop": "Stop follow-ups", "stopReason": "Reason (required)", "stopNote": "Detail (optional)", "stopConfirm": "Stop", "stopSaved": "Follow-ups stopped.", "stopped": "Closed: {reason}", "resume": "Resume follow-up", "resend": "Resend the report", "cancelSend": "Cancel sending", "cancelSendConfirm": "Cancel the sending of v{version} (mistake)? Planned follow-ups will be cancelled.", "sendCancelled": "Sending cancelled.", "paid": "1st payment received: report follow-up completed.", "versions": "Previous versions", "versionLine": "v{version} · {state}", "versionSent": "sent on {date}", "versionArchived": "archived", "versionReady": "ready", "history": "History", "noHistory": "Nothing yet.", "by": "by {name}", "events": {"rapport_depose": "Report uploaded", "rapport_modifie": "New version uploaded", "rapport_envoye": "Sent", "envoi_annule": "Sending cancelled", "rapport_lu": "Read", "relance_envoyee": "Follow-up sent", "relance_reportee": "Follow-up postponed", "relances_arretees": "Follow-ups stopped", "oui_recu": "YES received", "versement_recu": "1st payment received", "offres_reverifiees": "Offers rechecked", "version_archivee": "Version archived", "note": "Note"}, "list": {"filters": {"envoyer": "To send", "relancer": "Follow up today", "nonlus": "Sent, unread", "reverifier": "Offers to recheck", "tous": "All"}, "column": "Report", "waiting": "{time} ago", "select": "Select", "selected": "{count, plural, one {# application selected} other {# applications selected}}", "bulkSent": "Mark report sent", "bulkTitle": "Report already sent outside the platform", "bulkHint": "For applications that already received their report. Follow-ups start from this date (those already past: a single follow-up today).", "bulkDate": "Sending date", "bulkSave": "Mark sent ({count})", "bulkDone": "{done, plural, one {# application updated} other {# applications updated}}{skipped, plural, =0 {} other { · # skipped, already followed}}", "pipeline": "Internal status: {status}"}, "queue": {"toParent": "→ to the parent or guardian (payer)", "empty": "No follow-up to do today 🎉", "position": "{current} of {total}", "relaunch": "Follow up on WhatsApp", "copy": "Copy", "postpone": "Postpone 2 days", "postponed": "Follow-up postponed by 2 days.", "next": "Next", "previous": "Previous", "read": "Read ✓", "unread": "Unread", "daysLeft": "{days, plural, =0 {expires today} one {# day left} other {# days left}}", "expired": "offer expired", "recheckWarning": "⚠️ Recheck before following up: an offer of the report closed or closes soon.", "open": "Open the file", "reminderN": "Follow-up {n}/{max}", "done": "Follow-up saved."}, "stats": {"title": "Reports: sent → read → YES", "subtitle": "By sending week, last 6 weeks", "week": "Week of", "sent": "Sent", "read": "Read", "oui": "YES", "ouiStage": "YES: no follow-up · R1 · R2 · R3", "responseTime": "Submission → sending time", "empty": "No report sent in this period."}, "newVersion": "Upload a new version", "parentTitle": "Copy to the parent or guardian ({name})", "parentHint": "The report and the message above are addressed to the student. Also send this short message to the parent or guardian, with the same link.", "parentSend": "Send to the parent on WhatsApp", "missingTitle": "Incomplete profile: information is missing before the report", "missingAsk": "Ask on WhatsApp", "missingReceived": "Info received: prepare the report", "languageEn": "Report in English (EN)"},
     "kits": {
+      "videoCount": "{count, plural, one {# video} other {# videos}}",
+      "videos": {"title": "Videos", "hint": "MP4 or MOV, 100 MB maximum per video, 5 videos maximum. Partners can watch and download them from their kit page.", "saveFirst": "Save the kit first (draft) to add videos.", "add": "Add a video", "uploading": "Uploading the video… {percent}%", "checking": "Checking the video…", "added": "Video added", "remove": "Delete the video", "confirmRemove": "Delete the video “{name}” from the kit? Partners will no longer see it.", "removed": "Video deleted", "empty": "No video in this kit.", "errors": {"badType": "The video must be an MP4 or MOV file.", "tooBig": "The video is larger than 100 MB. Compress it (for example with your phone's “720p” export), then try again.", "tooManyVideos": "5 videos maximum per kit: delete one before adding another.", "upload": "The video upload failed ({detail}). Check the connection and try again."}},
       "title": "Partner kits",
       "intro": "One flyer and one text: the platform adds each partner's QR code, code and link. “Send” opens WhatsApp with the message ready.",
       "new": "New kit",
@@ -1201,6 +1156,7 @@
       "candidates": "Applications",
       "partners": "Partners",
       "newsletter": "Newsletter",
+      "offers": "Offers",
       "data": "Data",
       "team": "Team",
       "settings": "Settings",
@@ -1208,7 +1164,7 @@
       "teamSpace": "Team area",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "newItems": "{count} new"
+      "newItems": "{count} new", "stats": "Statistics", "abandons": "Abandoned forms", "prospects": "Prospects", "business": "Business requests"
     },
     "shell": {
       "admin": "Administrator",
@@ -1284,12 +1240,12 @@
       "bannerButton": "Install",
       "hide": "Hide",
       "done": "App installed",
-      "doneText": "Find Odysseo on your home screen.",
-      "iosTitle": "Install Odysseo",
+      "doneText": "Find {brand} on your home screen.",
+      "iosTitle": "Install {brand}",
       "iosSubtitle": "On your iPhone home screen",
       "iosStep1": "In Safari, tap <b>Share</b> at the bottom of the screen.",
       "iosStep2": "Choose <b>Add to Home Screen</b>.",
-      "iosStep3": "Tap <b>Add</b>, then open Odysseo from the icon. Then enable push notifications in Settings: on iPhone they only work in the installed app.",
+      "iosStep3": "Tap <b>Add</b>, then open {brand} from the icon. Then enable push notifications in Settings: on iPhone they only work in the installed app.",
       "gotIt": "Got it"
     },
     "overview": {
@@ -1388,12 +1344,12 @@
         "managedBy": "Managed by",
         "status": "Status",
         "date": "Received"
-      }
+      }, "band": "Band", "allBands": "All bands", "bandOption": "Band {band}"
     },
     "candidate": {
       "payments": {
         "title": "Payments",
-        "intro": "Payments declared by the student or parent arrive here. Check the proof, then confirm: the Odysseo receipt is issued and emailed.",
+        "intro": "Payments declared by the student or parent arrive here. Check the proof, then confirm: the {brand} receipt is issued and emailed.",
         "total": "Paid: {paid} FCFA of {total} FCFA",
         "legacy": "First payment recorded on {date}: {amount} FCFA (before receipts).",
         "pending": "To check",
@@ -1434,7 +1390,7 @@
       },
       "admission": {
         "title": "Report and documents",
-        "intro": "Eligibility report published in the student space, confirmation, then the document checklist.",
+        "intro": "Offers and program of the application, validation, then the document checklist (in the student space once opened).",
         "noSpace": "First create the student space (« Student space » card): the report is published there.",
         "program": "Programme billed",
         "offers": "Report offers (2 to 4)",
@@ -1479,7 +1435,7 @@
         "toReview": "Documents to check",
         "now": "To provide now",
         "later": "Later",
-        "prepared": "Prepared by Odysseo",
+        "prepared": "Prepared by {brand}",
         "optional": "optional",
         "validate": "Approve",
         "redo": "To redo",
@@ -1520,12 +1476,12 @@
           "payment": "Enter the amount and the date."
         },
         "wa": {
-          "report": "Bonjour {name} 👋\nVotre rapport d'admissibilité Odysseo est prêt : nous avons sélectionné {count} offres adaptées à votre profil.\n👉 Consultez-le dans votre espace : {link}\nSi une offre vous convient, cliquez sur « Je valide mon dossier ». Je reste disponible pour toute question.\n{advisor}, Odysseo Education",
+          "report": "Bonjour {name} 👋\nVotre rapport d'admissibilité {brand} est prêt : nous avons sélectionné {count} offres adaptées à votre profil.\n👉 Consultez-le dans votre espace : {link}\nSi une offre vous convient, cliquez sur « Je valide mon dossier ». Je reste disponible pour toute question.\n{advisor}, {brandName}",
           "payment": "Bonjour {name}, nous avons bien reçu votre premier paiement de {amount} FCFA. Merci ! ✅\nVous pouvez maintenant envoyer vos documents depuis votre téléphone :\n👉 {link} → onglet « Documents »\nCommencez par la partie « À fournir maintenant » ({count} documents). Le reste pourra venir plus tard.\nVos parents peuvent suivre l'avancement avec leur propre accès à l'espace : demandez-le-nous.",
           "redo": "Bonjour {name}, merci pour vos documents. {count} document(s) sont à refaire :\n{list}\n👉 {link}\nTout le reste est validé 👍",
           "prepared": "Bonjour {name}, votre {docs} est prêt. Merci de le relire et de cliquer « Je valide » ou « Demander une modification » :\n👉 {link}",
           "reminder": "Bonjour {name}, il manque encore {count} document(s) pour déposer vos candidatures{deadline}. Besoin d'aide pour l'un d'eux ? Répondez simplement à ce message.\n👉 {link}"
-        }
+        }, "privateLinkNote": "The report is sent to the student with \"Upload the report\" (\"Eligibility report\" section) and its private /rapport/… link: no student space is needed. Here, prepare the offers and the program, then publish. The student space opens only after the YES, the accepted contract and the first confirmed payment."
       },
       "back": "Applications",
       "receivedOn": "received on {date}",
@@ -1545,7 +1501,7 @@
       },
       "portal": {
         "title": "Student space",
-        "intro": "Private access to the application (odysseo-application): tracking, documents and messages.",
+        "intro": "Private access to the application ({brandPortal}): tracking, documents and messages.",
         "none": "No space open for this application.",
         "createStudent": "Create the student space",
         "addParent": "Add a parent access",
@@ -1599,12 +1555,12 @@
         "failed": "Save failed",
         "copy": "Copy the WhatsApp message",
         "copied": "Message copied",
-        "copyMessage": "Hello {name}, your Odysseo application moves to the step: {stage}.",
+        "copyMessage": "Hello {name}, your {brand} application moves to the step: {stage}.",
         "history": "History",
         "since": "since {date}"
       },
       "recommendations": {
-        "version": "Catalogue {version}",
+        "version": "{version}",
         "none": "No offer found automatically: to be suggested by an advisor.",
         "noneLevel": "Language or Bachelor's level: no automatic recommendation, offers to be sent by an advisor.",
         "partner": "Partner",
@@ -1612,7 +1568,7 @@
           "ambitieuse": "Ambitious",
           "cible": "Target",
           "securite": "Safety"
-        }
+        }, "otherIntake": "other intake", "deadline": "Deadline: {date}", "deadlineTbc": "Deadline: to be confirmed"
       },
       "rows": {
         "whatsapp": "WhatsApp",
@@ -1626,7 +1582,7 @@
         "managedBy": "Who manages and funds the project",
         "guardian": "Parent / guardian",
         "guardianLink": "Relationship",
-        "guardianWhatsapp": "Parent / guardian WhatsApp",
+        "guardianWhatsapp": "Parent / guardian WhatsApp", "filledBy": "Form filled in by", "reportRecipients": "Report and reminders sent to", "reportLanguage": "Report language",
         "situation": "Current situation",
         "degree": "Highest degree",
         "degreeYear": "Year obtained",
@@ -1634,8 +1590,10 @@
         "level": "Target level",
         "field": "Field of study",
         "passport": "Passport",
+        "passportNumber": "Passport number",
+        "passportExpiry": "Passport expiry",
         "english": "Speaks English",
-        "funding": "Funding",
+        "funding": "Budget",
         "intake": "Target intake",
         "typedCode": "Code typed by the applicant",
         "discovery": "Found us through",
@@ -1643,6 +1601,7 @@
         "duration": "Time to complete",
         "durationValue": "{min} min {sec} s",
         "degreeField": "Major of the diploma",
+        "bacSeries": "Bac / A Level stream",
         "averagePct": "Average out of 100",
         "originalDiplomas": "Original diplomas",
         "englishCertificate": "English certificate",
@@ -1659,7 +1618,7 @@
         "firstVisit": "First visit",
         "marketingConsent": "Marketing consent",
         "yes": "Yes",
-        "no": "No"
+        "no": "No", "currentDegree": "Diploma in progress", "readiness": "Start", "payer": "Paid by", "priceAck": "Price shown", "priceAckYes": "Understood before sending", "files": "Uploaded files", "transcripts": "Transcripts", "passportScan": "Passport"
       },
       "viaLink": "credited through their referral link",
       "viaCode": "code typed by the applicant",
@@ -1690,7 +1649,7 @@
       "noMessages": "No emails sent from the dashboard yet.",
       "sentBy": "by {name}",
       "attachmentsCount": "{count} attachment(s)",
-      "messageFailed": "Not delivered"
+      "messageFailed": "Not delivered", "bandC": "Band C message (WhatsApp)", "score": "Seriousness score: {score}/100", "copyProfile": "Copy full profile", "copiedProfile": "Profile copied"
     },
     "composer": {
       "title": "Email the applicant",
@@ -1732,12 +1691,12 @@
         "documents": {
           "name": "Documents to provide",
           "subject": "Your application: documents to provide",
-          "body": "<p>Hello {firstName},</p><p>To move your application <b>{code}</b> forward, please send us the following documents:</p><ul><li>Passport (identity page)</li><li>Latest diploma and transcript</li><li>Recent ID photo</li></ul><p>You can reply directly to this email with the files attached.</p><p>Best regards,<br>The Odysseo Education team</p>"
+          "body": "<p>Hello {firstName},</p><p>To move your application <b>{code}</b> forward, please send us the following documents:</p><ul><li>Passport (identity page)</li><li>Latest diploma and transcript</li><li>Recent ID photo</li></ul><p>You can reply directly to this email with the files attached.</p><p>Best regards,<br>The {brandName} team</p>"
         },
         "followup": {
           "name": "Progress update",
           "subject": "Where does your application stand?",
-          "body": "<p>Hello {firstName},</p><p>Here is an update on your application <b>{code}</b>:</p><p>…</p><p>Feel free to write to us if you have any questions.</p><p>Best regards,<br>The Odysseo Education team</p>"
+          "body": "<p>Hello {firstName},</p><p>Here is an update on your application <b>{code}</b>:</p><p>…</p><p>Feel free to write to us if you have any questions.</p><p>Best regards,<br>The {brandName} team</p>"
         }
       }
     },
@@ -1767,7 +1726,7 @@
         "contractSent": "Contract {number} sent. Link valid for {days} days.",
         "signatureMissing": "Founder signature missing: add content/contrats/signature_fondateur.png. No contract was sent.",
         "linkRenewed": "New link created (the old one no longer works).",
-        "waMessage": "Bonjour {firstName}, votre demande de partenariat Odysseo est acceptée 🎉 Voici votre contrat à lire et signer en ligne (2 minutes) : {link}. Votre lien de parrainage sera activé dès la signature. L'équipe Odysseo",
+        "waMessage": "Bonjour {firstName}, votre demande de partenariat {brand} est acceptée 🎉 Voici votre contrat à lire et signer en ligne (2 minutes) : {link}. Votre lien de parrainage sera activé dès la signature. L'équipe {brand}",
         "contract": "Contract",
         "signedOn": "Signed on {date} · v{version}",
         "downloadSigned": "Download the signed contract",
@@ -1810,7 +1769,7 @@
         "downloadQr": "Download QR",
         "portal": "Partner area",
         "hint": "Anyone who fills in the form from this link (or QR code) is automatically credited to this partner, no code to type — even if they come back within 30 days.",
-        "shareText": "Want to study in China? Fill in your Odysseo Education application here: {link}"
+        "shareText": "Want to study in China? Fill in your {brandName} application here: {link}"
       },
       "columns": {
         "name": "Name",
@@ -1888,7 +1847,7 @@
           "acceptHint": "The partner is created with their code and link. Your message is emailed along with their access details.",
           "rejectHint": "Your message is emailed to the applicant.",
           "message": "Message to the applicant",
-          "acceptDefault": "Hello {firstName},\n\nThank you for your request: we are delighted to welcome you to the Odysseo Education partner program.\n\nYou will find your personal code and link below.",
+          "acceptDefault": "Hello {firstName},\n\nThank you for your request: we are delighted to welcome you to the {brandName} partner program.\n\nYou will find your personal code and link below.",
           "rejectDefault": "Hello {firstName},\n\nThank you for your request. Your profile does not match our program's current needs, but we will keep your details in case things change.",
           "confirmAccept": "Accept and send",
           "confirmReject": "Decline and send",
@@ -2219,14 +2178,14 @@
         "sheetsDenied": "Access denied: share the Sheet with edit access to {email}"
       },
       "push": {
-        "enable": "Enable push notifications",
+        "enable": "Turn on notifications on this phone",
         "enabling": "Enabling…",
         "enabled": "Push notifications are enabled on this device.",
         "unsupported": "This browser does not support push notifications.",
         "denied": "Notifications are blocked for this site. Allow them in your browser settings (padlock icon left of the address), then reload the page.",
-        "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app."
+        "iosHint": "On iPhone, install the app first (Share → Add to Home Screen): push notifications only work in the installed app.", "test": "Send a test notification", "testSent": "Test notification sent: it should appear on this phone.", "testFailed": "Sending failed: {reason}", "iosSteps": "On iPhone: open the dashboard in Safari → Share → “Add to Home Screen” → open the app from the new icon → tap “Turn on notifications on this phone” → allow."
       }
-    }
+    }, "stats": {"title": "Statistics", "intro": "Requests and paid applications by seriousness band (A, B, C) and by source.", "band": "Band", "noBand": "No band", "paid": "{count} paid · {pct}", "source": "Source", "sources": {"tiktok_live": "TikTok live", "tiktok_bio": "TikTok bio", "other": "Other"}, "note": "\"Paid\": at least one payment confirmed by the team. \"No band\": requests received before the seriousness score."}, "abandons": {"title": "Abandoned forms", "intro": "Forms started and not sent for more than 24 hours. The reminder message contains the link to pick up where the person left off.", "empty": "No abandoned form yet.", "step": "stopped at step {step} of 4", "lastActivity": "last activity on {date}", "remind": "Remind on WhatsApp"}, "prospects": {"title": "Prospects to follow up", "intro": "Short answers from the form: no valid passport, or « just looking ». No analysis or report: a prepared WhatsApp message, a dated follow-up, then the full form once the person is ready.", "empty": "No prospects in this list.", "views": {"due": "To contact", "all": "All", "ready": "Form sent", "archived": "Archived"}, "reasons": {"bacPending": "Bac in progress", "noPassport": "No passport", "passportInProgress": "Passport in progress", "browsing": "Just looking"}, "received": "received on {date}", "contacted": "contacted {count} time(s), last on {date}", "followUpOn": "follow-up on {date}", "followUpDue": "follow-up due since {date}", "formSent": "full form sent", "actions": {"message": "Send the message", "followUp": "Follow up", "sendForm": "Ready: send the form", "archive": "Archive", "reopen": "Follow again"}}
   },
   "partner": {
     "space": {
@@ -2309,7 +2268,7 @@
   },
   "partnerApply": {
     "v2": {
-      "pageTitle": "Become an Odysseo partner",
+      "pageTitle": "Become an {brand} partner",
       "pageIntro": "Fill in your request (3 minutes). Our team checks it within 48 hours and sends you your contract to sign online.",
       "firstName": "First name",
       "lastName": "Last name",
@@ -2325,7 +2284,7 @@
       "payoutNumber": "Payment number or account",
       "payoutHint": "Your WhatsApp number by default. You can change it.",
       "contractConsent": "I agree that my information is used to prepare my partnership contract.",
-      "privacyNote": "Your ID and payment number are only used for your contract: only the Odysseo team can see them.",
+      "privacyNote": "Your ID and payment number are only used for your contract: only the {brand} team can see them.",
       "duplicate": "A request already exists for this number (or this email address).",
       "tooMany": "Too many requests sent. Try again tomorrow or message us on WhatsApp.",
       "receivedTitle": "Request received",
@@ -2356,8 +2315,8 @@
       "other": "Other"
     },
     "motivation": "Why would you like to become a partner?",
-    "motivationHint": "Your network, how you plan to present Odysseo… (at least 30 characters)",
-    "consent": "I agree that Odysseo Education uses this information to review my request and contact me by email and WhatsApp.",
+    "motivationHint": "Your network, how you plan to present {brand}… (at least 30 characters)",
+    "consent": "I agree that {brandName} uses this information to review my request and contact me by email and WhatsApp.",
     "contactNotice": "The answer to your request will be sent by email to the address provided.",
     "submit": "Send my request",
     "sending": "Sending…",
@@ -2368,7 +2327,7 @@
     "motivationError": "Tell us a little more (at least 30 characters).",
     "consentError": "Check this box to send your request.",
     "alreadyPending": "A request is already under review for this email address.",
-    "alreadyPartner": "This email address already belongs to an Odysseo partner.",
+    "alreadyPartner": "This email address already belongs to an {brand} partner.",
     "generic": "The request failed. Check your connection and try again.",
     "doneTitle": "Request sent!",
     "doneText": "Thank you {name}. A confirmation email has just been sent to {email}. Our team will review your request and reply by email.",
@@ -2516,12 +2475,12 @@
       "intro": "On the big day, you are not alone: we take you safely to your destination and your room is ready from the first night.",
       "steps": [
         ["Landing", "in China"],
-        ["Pick-up", "Odysseo"],
+        ["Pick-up", "{brand}"],
         ["Arrival", "at the university"],
         ["Room", "equipped"]
       ],
       "pickupTitle": "What is the pick-up service?",
-      "pickupText": "A member of the Odysseo team or a representative waits for you at the airport exit, helps with your luggage and drives you to your university. No taxi to negotiate, no language barrier: you go straight to campus.",
+      "pickupText": "A member of the {brand} team or a representative waits for you at the airport exit, helps with your luggage and drives you to your university. No taxi to negotiate, no language barrier: you go straight to campus.",
       "roomTitle": "Your equipped room",
       "roomText": "We take care of the basic equipment of your room: <b>mattress, sheets, pillow, blanket</b> and small everyday essentials. Nothing to rush out and buy when you arrive tired from the journey."
     },
@@ -2630,7 +2589,7 @@
       "button": "Get my profile analyzed",
       "other": "See the other programs"
     },
-    "disclaimer": "Odysseo Education is a support service. Admissions and scholarships are decided by universities; visas, by consular authorities. Fees in FCFA, valid for the 2027 intakes.",
+    "disclaimer": "{brandName} is a support service. Admissions and scholarships are decided by universities; visas, by consular authorities. Fees in FCFA, valid for the 2027 intakes.",
     "brochure": {
       "header": "{name} fee schedule",
       "contact": "Contact: {email}"
@@ -2658,19 +2617,19 @@
     "print": "Print / Save as PDF",
     "reset": "Untick all",
     "faqLink": "A question? See the FAQ",
-    "printFooter": "Odysseo Education · list updated on {date}"
+    "printFooter": "{brandName} · list updated on {date}"
   },
   "programsFaq": {
     "title": "Questions about payments or refunds?",
     "link": "Frequently asked questions"
   },
   "proof": {
-    "testimonialsTitle": "They left with Odysseo",
-    "testimonialsTitleProgram": "They followed this program with Odysseo",
+    "testimonialsTitle": "They left with {brand}",
+    "testimonialsTitleProgram": "They followed this program with {brand}",
     "departure": "Left in {year}",
     "watchVideo": "Watch the video",
     "proofsTitle": "What you receive",
-    "proofsIntro": "The official documents a student supported by Odysseo receives.",
+    "proofsIntro": "The official documents a student supported by {brand} receives.",
     "proofsCaption": "Real example, personal details hidden, published with the student's consent.",
     "enlarge": "Enlarge: {name}",
     "close": "Close",
@@ -2678,7 +2637,7 @@
     "speaks": "Speaks: {languages}",
     "advisorWhatsapp": "Message on WhatsApp",
     "floatingLabel": "Ask a question on WhatsApp",
-    "floatingMessage": "Hello Odysseo, I have a question about {page}.",
+    "floatingMessage": "Hello {brand}, I have a question about {page}.",
     "floatingDefaultPage": "your website"
   }
 }

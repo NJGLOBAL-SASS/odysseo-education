@@ -1,7 +1,8 @@
 import { authenticator } from "otplib";
 import QRCode from "qrcode";
+import { brand } from "@/brand";
 
-const ISSUER = "Odysseo Education";
+const ISSUER = brand.name;
 
 /** Génère un nouveau secret TOTP pour un utilisateur. */
 export function generateTwoFactorSecret() {

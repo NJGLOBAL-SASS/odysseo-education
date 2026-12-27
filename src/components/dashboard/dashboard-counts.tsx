@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { usePathname } from "@/i18n/navigation";
+import { brand } from "@/brand";
 
 import type { DashboardCounts } from "@/lib/dashboard-counts";
 
@@ -22,8 +23,9 @@ export function useDashboardCounts() {
 }
 
 /** Sections dont le compteur repart à zéro quand on les ouvre. */
+// ODY-56 · Bloc 5 : chez Audy, un dossier n'est « lu » qu'une fois sa fiche ouverte (pas la liste).
 const SEEN_ON_VISIT: Record<string, "candidates" | "newsletter"> = {
-  "/dashboard/candidatures": "candidates",
+  ...(brand.id === "audy" ? {} : { "/dashboard/candidatures": "candidates" as const }),
   "/dashboard/newsletter": "newsletter",
 };
 
@@ -69,7 +71,9 @@ export function DashboardCountsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!SEEN_ON_VISIT[pathname]) lastSeenPath.current = null;
-  }, [pathname]);
+    // Ouvrir une fiche la marque lue (ODY-56) : compteurs relus à chaque changement de page.
+    if (brand.id === "audy") void refresh();
+  }, [pathname, refresh]);
 
   const total = counts.candidates + counts.partnerRequests + counts.newsletter + (counts.messages ?? 0) + (counts.documents ?? 0);
   useAppBadge(total);

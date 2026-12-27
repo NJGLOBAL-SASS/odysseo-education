@@ -6,6 +6,9 @@
 export interface ProfileForCheck {
   highestDegree: string | null;
   degreeField: string | null;
+  /** ODY-52 : série du bac (code) et précision ; les anciens dossiers la mettaient dans degreeField. */
+  bacSeries?: string | null;
+  bacSeriesDetail?: string | null;
   averagePct: number | null;
   degreeAverage?: string | null;
   age: number | null;
@@ -20,7 +23,9 @@ export function missingInfo(p: ProfileForCheck): string[] {
   const out: string[] = [];
   if (p.averagePct == null && !(p.degreeAverage ?? "").trim()) out.push("votre moyenne (dernier relevé de notes ou bulletin)");
   if (!(p.highestDegree ?? "").trim() || p.highestDegree === "Autre") out.push("votre dernier diplôme obtenu");
-  else if (isBac(p.highestDegree) && !(p.degreeField ?? "").trim()) out.push("la série de votre bac");
+  else if (isBac(p.highestDegree) && ![p.bacSeries, p.bacSeriesDetail, p.degreeField].some((v) => (v ?? "").trim())) {
+    out.push("la série de votre bac");
+  }
   if (p.age == null) out.push("votre âge");
   if (!(p.fieldOfStudy ?? "").trim() && p.studyFields.length === 0) out.push("la filière que vous souhaitez étudier");
   return out;

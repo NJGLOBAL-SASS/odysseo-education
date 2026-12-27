@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { inviteMember, listMembers, requireAdmin } from "@/lib/team";
+import { inviteMemberWithLink, listMembers, requireAdmin } from "@/lib/team";
 
 /** Liste des membres de l'équipe (visible par tous les membres). */
 export async function GET() {
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   });
 
   const invitedBy = guard.session.user.name || guard.session.user.email || "Un administrateur";
-  const emailSent = await inviteMember(req, member, invitedBy);
+  const { emailSent, link } = await inviteMemberWithLink(req, member, invitedBy);
 
-  return NextResponse.json({ ok: true, emailSent });
+  return NextResponse.json(link ? { ok: true, emailSent, link } : { ok: true, emailSent });
 }

@@ -8,6 +8,7 @@ import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { LocaleSwitcher } from "./locale-switcher";
+import { brand } from "@/brand";
 
 const LINKS = [
   { href: "/", key: "home" },
@@ -17,6 +18,8 @@ const LINKS = [
   { href: "/partenaires", key: "partners" },
   { href: "/faq", key: "faq" },
 ] as const;
+// ODY-51 : pas de programme partenaires pour certaines marques (Audy).
+const VISIBLE_LINKS = LINKS.filter((l) => brand.features.partners || l.href !== "/partenaires");
 
 /**
  * Menu du site public sur mobile (< md) : bouton burger qui ouvre un panneau
@@ -71,7 +74,7 @@ export function MobileNav() {
           <div className="wrap-site flex h-16 flex-shrink-0 items-center justify-between border-b border-white/10">
             <Link href="/" className="flex items-center gap-2">
               <Image
-                src="/images/logo/logo-full-white-tight.png"
+                src={brand.logo.fullWhite}
                 alt={t("brand")}
                 width={860}
                 height={310}
@@ -90,7 +93,7 @@ export function MobileNav() {
 
           <nav className="wrap-site flex-1 overflow-y-auto py-4">
             <ul className="divide-y divide-white/10">
-              {LINKS.map(({ href, key }) => (
+              {VISIBLE_LINKS.map(({ href, key }) => (
                 <li key={href}>
                   <Link
                     href={href}

@@ -6,6 +6,9 @@
  */
 import calendar from "../../../config/relances.json";
 import templates from "../../../config/messages_relance.json";
+import templatesEn from "../../../config/messages_relance.en.json";
+import { reportDate, type ReportLang } from "./language";
+import { applyBrandTokens } from "@/brand/tokens";
 import { countryByValue } from "@/lib/countries";
 
 const HOUR = 3_600_000;
@@ -88,6 +91,8 @@ export interface MessageVars {
   nb_offres?: number | null;
   rentree?: string | null;
   premier_versement?: string | null;
+  /** « (≈ 300 €) » pour une marque qui affiche une devise secondaire (Audy : euro), sinon vide. */
+  premier_versement_equiv?: string | null;
   date_validite?: string | null;
   liste_infos?: string | null;
 }
@@ -104,11 +109,11 @@ export function fillTemplate(text: string, v: MessageVars) {
     nb_offres: v.nb_offres ? String(v.nb_offres) : "",
     rentree: v.rentree ?? "",
     premier_versement: v.premier_versement ?? "",
+    premier_versement_equiv: v.premier_versement_equiv ?? "",
     date_validite: v.date_validite ?? "",
     liste_infos: v.liste_infos ?? "",
   };
-  return lines
-    .join("\n")
+  return applyBrandTokens(lines.join("\n"))
     .replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? values[k] : m))
     .replace(/vos  offres/g, "vos offres")
     .replace(/ses  offres/g, "ses offres")
@@ -121,15 +126,18 @@ export function fillTemplate(text: string, v: MessageVars) {
  */
 export function reminderMessage(
   number: number,
-  o: { read: boolean; cas: string; parent: boolean; vars: MessageVars; validUntil: Date | null; deadline?: Date | null; now?: Date },
+  o: { read: boolean; cas: string; parent: boolean; vars: MessageVars; validUntil: Date | null; deadline?: Date | null; now?: Date; lang?: ReportLang },
 ) {
+  const lang: ReportLang = o.lang ?? "fr";
   const key = reminderTemplateKey(number, o);
   const now = o.now ?? new Date();
-  const fmt = (d: Date) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Africa/Douala" }).format(d);
+  const fmt = (d: Date) => reportDate(d, lang);
   let limit = o.validUntil;
   if (number >= 2 && o.deadline && localDay(o.deadline) >= localDay(now) && (!limit || o.deadline < limit)) limit = o.deadline;
-  let text: string = templates[key];
-  if (number >= 3 && limit && daysLeft(limit, now) !== 1) text = text.replace("expire demain ({date_validite})", "expire le {date_validite}");
+  let text: string = (lang === "en" ? templatesEn : templates)[key];
+  if (number >= 3 && limit && daysLeft(limit, now) !== 1) {
+    text = text.replace("expire demain ({date_validite})", "expire le {date_validite}").replace("expires tomorrow ({date_validite})", "expires on {date_validite}");
+  }
   return fillTemplate(text, { ...o.vars, date_validite: limit ? fmt(limit) : o.vars.date_validite });
 }
 

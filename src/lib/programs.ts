@@ -1,3 +1,4 @@
+import { brand } from "@/brand";
 /**
  * Cursus proposés (Langue chinoise, Bachelor, Master, Doctorat) — source unique
  * des pages /cursus et des brochures PDF (FR et EN, mêmes données que les grilles
@@ -131,6 +132,9 @@ const DEGREE_CTA = {
   en: "we reply with your possible universities and the scholarship to aim for.",
 };
 
+/** Brochures PDF de la marque : « /brochures/Odysseo_Education_… » (Odysseo), « /brand/audy/brochures/Audy_Consulting_… » (Audy). */
+const BROCHURES = `${brand.images.brochuresDir}/${brand.name.replace(/ /g, "_")}`;
+
 export const PROGRAMS: Program[] = [
   {
     slug: "langue-chinoise",
@@ -145,10 +149,10 @@ export const PROGRAMS: Program[] = [
       fr: "Un semestre ou une année de chinois en université, avec préparation au HSK, à frais réduits ou avec allocation.",
       en: "A semester or a year of Chinese at a university, with HSK preparation, at reduced fees or with a stipend.",
     },
-    image: "/images/services/service-01-orientation-evaluation.jpg",
+    image: brand.images.services.orientation,
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Langue_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Language_2027_EN.pdf",
+      fr: `${BROCHURES}_Tarifs_Langue_2027.pdf`,
+      en: `${BROCHURES}_Fees_Language_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -199,10 +203,10 @@ export const PROGRAMS: Program[] = [
       fr: "Une licence en Chine après le bac, avec bourse partielle ou totale et, selon l'université, une session de langue en mars.",
       en: "A bachelor's degree in China after high school, with a partial or full scholarship and, depending on the university, a language session in March.",
     },
-    image: "/images/services/service-02-recherche-bourses.jpg",
+    image: brand.images.services.bourses,
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Bachelor_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Bachelor_2027_EN.pdf",
+      fr: `${BROCHURES}_Tarifs_Bachelor_2027.pdf`,
+      en: `${BROCHURES}_Fees_Bachelor_2027_EN.pdf`,
     },
     edition: EDITION_OCT_2026,
     provide: {
@@ -255,10 +259,10 @@ export const PROGRAMS: Program[] = [
       fr: "Un master après la licence : projet de recherche, contact avec les directeurs de recherche et bourse totale plus accessible.",
       en: "A master's after your bachelor's: research project, contact with supervisors and a full scholarship that is easier to obtain.",
     },
-    image: "/images/services/service-04-gestion-candidatures.jpg",
+    image: brand.images.services.candidatures,
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_Master_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_Master_2027_EN.pdf",
+      fr: `${BROCHURES}_Tarifs_Master_2027.pdf`,
+      en: `${BROCHURES}_Fees_Master_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {
@@ -312,10 +316,10 @@ export const PROGRAMS: Program[] = [
       fr: "Un doctorat avec un directeur de recherche : projet solide, préparation aux entretiens et bourse totale accessible.",
       en: "A doctorate with a research supervisor: a solid project, interview preparation and an accessible full scholarship.",
     },
-    image: "/images/services/service-05-dossier-optimisation.jpg",
+    image: brand.images.services.dossier,
     pdf: {
-      fr: "/brochures/Odysseo_Education_Tarifs_PhD_2027.pdf",
-      en: "/brochures/Odysseo_Education_Fees_PhD_2027_EN.pdf",
+      fr: `${BROCHURES}_Tarifs_PhD_2027.pdf`,
+      en: `${BROCHURES}_Fees_PhD_2027_EN.pdf`,
     },
     edition: EDITION_NOV_2026,
     provide: {

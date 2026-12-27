@@ -4,12 +4,13 @@ import PDFDocument from "pdfkit";
 
 import { APP_TIME_ZONE } from "@/lib/utils";
 import type { ExportColumn } from "./types";
+import { brand } from "@/brand";
 
-const LOGO_PATH = path.join(process.cwd(), "public/images/logo/logo-full-black-tight.png");
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
-const GRIS = "#5B5B66";
-const FOND = "#F4F4F6";
+const LOGO_PATH = path.join(process.cwd(), `public${brand.logo.full}`);
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
+const GRIS = brand.colors.muted;
+const FOND = brand.colors.bg;
 
 function drawWatermark(doc: PDFKit.PDFDocument) {
   const { width, height } = doc.page;
@@ -18,7 +19,7 @@ function drawWatermark(doc: PDFKit.PDFDocument) {
   doc.fillColor(NOIR);
   doc.fontSize(130);
   doc.rotate(-35, { origin: [width / 2, height / 2] });
-  doc.text("ODYSSEO", 0, height / 2 - 70, { width, align: "center" });
+  doc.text(brand.upperName, 0, height / 2 - 70, { width, align: "center" });
   doc.restore();
   doc.fillOpacity(1);
 }
@@ -44,7 +45,7 @@ function drawHeader(doc: PDFKit.PDFDocument, title: string, generatedAt: Date, r
     .fontSize(16)
     .fillColor(NOIR)
     .font("Helvetica-Bold")
-    .text(`${title} — Odysseo Education`, left, top + 28);
+    .text(`${title} — ${brand.name}`, left, top + 28);
 
   doc
     .fontSize(9)
@@ -71,7 +72,7 @@ function drawFooter(doc: PDFKit.PDFDocument, pageNumber: number, pageCount: numb
     .fontSize(8)
     .fillColor(GRIS)
     .text(
-      `odysseo-education.com — Document confidentiel · Page ${pageNumber}/${pageCount}`,
+      `${brand.domain} — Document confidentiel · Page ${pageNumber}/${pageCount}`,
       left,
       y,
       { width: right - left, align: "center" }

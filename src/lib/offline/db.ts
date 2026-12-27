@@ -1,11 +1,12 @@
 "use client";
 
+import { brandKey } from "@/brand";
 /**
  * Petit wrapper IndexedDB (sans dépendance) pour mettre en cache les listes
  * du tableau de bord et permettre leur consultation hors-ligne.
  */
 
-const DB_NAME = "odysseo-dashboard";
+const DB_NAME = brandKey("dashboard", "-");
 const DB_VERSION = 1;
 const STORE_NAME = "datasets";
 

@@ -11,6 +11,8 @@ import { SITE_URL } from "@/lib/seo";
 import { toPortalReport } from "@/lib/admission/server";
 import { ReportOfferCard } from "@/components/portal/report-offer-card";
 import { ReportValidation } from "@/components/portal/report-validation";
+import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,7 @@ export async function generateMetadata() {
 
 /** Rapport d'admissibilité (PACK-10) : offres proposées, tarif du cursus, validation par l'étudiant. */
 export default async function PortalReportPage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   setRequestLocale(params.locale);
   const session = await getPortalSession();
   if (!session) redirect(`/${params.locale}/espace/connexion`);
@@ -80,7 +83,7 @@ export default async function PortalReportPage({ params }: { params: { locale: s
             {report.program.payments.map((p, i) => (
               <li key={i} className="flex items-start justify-between gap-3 px-3 py-2.5 text-[14px]">
                 <span>{t("priceStep", { label: p.label, when: p.when })}</span>
-                <b className="whitespace-nowrap tabular-nums">{formatFcfa(p.amount, locale)} FCFA</b>
+                <b className="whitespace-nowrap tabular-nums">{formatFcfa(p.amount, locale)} FCFA{equivSuffix(p.amount, locale)}</b>
               </li>
             ))}
           </ol>

@@ -1,0 +1,103 @@
+{
+ "_comment": "Textes propres au site Audy Consulting, fusionnés par-dessus src/i18n/messages/fr.json (src/i18n/overrides.ts). D12 : pas d'e-mails, contact par WhatsApp ; slogans des cursus reformulés (ne reprennent pas ceux d'Odysseo).",
+ "programs": {
+  "hero": {
+   "title": "Votre cursus en Chine, préparé avec méthode.",
+   "banner": "Les universités chinoises qui correspondent à votre profil",
+   "slogan": "Un accompagnement personnel, de l'admission à l'arrivée."
+  },
+  "disclaimer": "{brandName} est un service d'accompagnement. Les admissions et les bourses relèvent des universités ; les visas, des autorités consulaires. Tarifs en FCFA (équivalent en euros indicatif, 1 € = 655,957 FCFA), valables pour les rentrées 2027.",
+  "example": {
+   "second": {
+    "title": "Un 2e exemple, tiré d'une vraie lettre d'admission",
+    "university": "<b>Hubei University of Technology</b> (Wuhan), Licence en génie mécanique enseignée en anglais, rentrée de mars 2025 : scolarité officielle de 20 000 RMB par an, soit environ 2 000 000 FCFA. Avec sa bourse partielle, l'étudiant paie 11 000 RMB, soit environ 1 100 000 FCFA par an.",
+    "partial": "Bourse partielle 45 %",
+    "note": "Chiffres tirés de la lettre d'admission d'un étudiant (nom masqué). Logement en plus : de 4 000 à 10 000 RMB par an selon la chambre. Le semestre de chinois de la rentrée de mars est offert par l'université."
+   }
+  },
+  "calendar": {
+   "intro": "Chaque rentrée a sa propre période de candidature.",
+   "march": "<b>Dossiers d'octobre à février.</b> Plus tôt le dossier est complet, meilleures sont les chances d'admission.",
+   "september": "<b>Recrutement à partir de janvier.</b> C'est généralement en janvier que les universités lancent leur recrutement. Certaines prennent plusieurs mois pour étudier les dossiers et organiser les entretiens."
+  },
+  "cta": {
+   "text": "Rentrée de mars ou de septembre : envoyez votre diplôme et vos relevés de notes, {answer}"
+  }
+ },
+ "intake": {
+  "fields": {
+   "contactNotice": {
+    "text": "Toutes les informations liées à votre procédure (avancement du dossier, documents à fournir, propositions) vous seront communiquées uniquement sur ce numéro WhatsApp. Vérifiez-le bien."
+   },
+   "consent": {
+    "label": "J'accepte qu'{brandName} utilise mes informations pour étudier mon dossier et me contacter sur WhatsApp."
+   },
+   "fullName": {
+    "placeholder": "Ex. MBARGA Aïcha"
+   },
+   "email": {
+    "placeholder": "Ex. aicha.mbarga@gmail.com"
+   },
+   "city": {
+    "placeholder": "Ex. Yaoundé"
+   },
+   "degreeAverage": {
+    "placeholder": "Ex. 12,75"
+   },
+   "degreeField": {
+    "placeholder": "Ex. Informatique, Économie, Biochimie"
+   }
+  },
+  "done": {
+   "emailNote": "Gardez votre code dossier : votre conseiller vous le rappellera sur WhatsApp.",
+   "steps": {
+    "firstAnswer": {
+     "text": "Nous vous écrivons sur WhatsApp au numéro indiqué."
+    }
+   }
+  },
+  "errors": {
+   "email": "Adresse email invalide, ex. aicha.mbarga@gmail.com."
+  },
+  "steps": {
+   "vous": {
+    "intro": "Qui êtes-vous, et comment vous joindre sur WhatsApp.",
+    "title": "Faisons connaissance"
+   },
+   "parcours": {
+    "title": "Vos études jusqu'ici",
+    "intro": "Votre dernier diplôme compte le plus pour les universités chinoises.",
+    "name": "Études"
+   },
+   "projet": {
+    "title": "Ce que vous visez en Chine",
+    "intro": "Ces réponses nous aident à cibler les bonnes universités et les bonnes bourses."
+   },
+   "validation": {
+    "title": "Dernière étape",
+    "name": "Envoi"
+   }
+  },
+  "navigation": {
+   "next": "Étape suivante",
+   "submit": "Recevoir mon analyse gratuite"
+  }
+ },
+ "portal": {
+  "payments": {
+   "declare": {
+    "sent": "Merci ! Votre conseiller vérifie votre paiement. Votre reçu sera disponible dans votre espace."
+   }
+  },
+  "home": {
+   "contactText": "Écrivez à l'équipe {brand} depuis la messagerie ou sur WhatsApp : la réponse arrive dans votre espace."
+  },
+  "messages": {
+   "hint": "Réponse de l'équipe dans votre espace. Pour une urgence, écrivez-nous sur WhatsApp."
+  },
+  "forgot": {
+   "intro": "Écrivez à votre conseiller sur WhatsApp : il vous envoie un nouveau lien pour choisir votre mot de passe.",
+   "sent": "Écrivez à votre conseiller sur WhatsApp : il vous envoie un nouveau lien."
+  }
+ }
+}

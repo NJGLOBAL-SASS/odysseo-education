@@ -1,4 +1,5 @@
 import { NotFoundView } from "@/components/errors/not-found-view";
+import { brand } from "@/brand";
 
 /**
  * Dernier filet : URL hors du routage par langue (ex. /fichier.php, ignorée
@@ -13,7 +14,7 @@ export default function RootNotFound() {
           title="Cette page s'est perdue en chemin"
           text="La page que vous cherchez n'existe pas ou a été déplacée. · The page you are looking for doesn't exist."
           homeHref="/"
-          footer={`© ${new Date().getFullYear()} Odysseo Education`}
+          footer={`© ${new Date().getFullYear()} ${brand.name}`}
           actions={
             <>
               <a href="/fr" className="btn-ghost transition-colors hover:bg-fond sm:!w-auto">

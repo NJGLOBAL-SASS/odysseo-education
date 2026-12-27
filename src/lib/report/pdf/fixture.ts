@@ -3,11 +3,12 @@
  * référence, et base des tests. Cas « Licence, rentrée de septembre pas encore ouverte ».
  */
 import { availabilityNote, type ReportContent } from "./render";
+import { brand } from "@/brand";
 
 const emittedAt = new Date("2026-11-19T10:00:00Z");
 
 export const FIXTURE_REPORT: ReportContent = {
-  code: "ODY-TEST01",
+  code: `${brand.filePrefix}-TEST01`,
   emittedAt,
   validUntil: new Date("2026-11-26T10:00:00Z"),
   fullName: "Paul Exemple",
@@ -60,7 +61,8 @@ export const FIXTURE_REPORT: ReportContent = {
       title: "Votre dossier : nous faisons le plus gros",
       provide: ["**Passeport** : à demander dès maintenant", "Diplôme et relevés du bac", "Acte de naissance", "Photo 4×4 fond blanc"],
       weDo: ["Lettres de recommandation, grâce à notre réseau d'enseignants", "Lettre de motivation et plan d'études", "Niveau d'anglais exigé par l'université", "Traduction en anglais", "Suivi auprès des 3 universités"],
-      meet: "**Rencontrons-nous :** vous êtes à Douala, venez nous rencontrer à notre bureau (quartier Mboppi). Prenez rendez-vous sur WhatsApp.",
+      // Bureau de Douala : seulement pour une marque qui en a un (Odysseo).
+      meet: brand.legal.office ? "**Rencontrons-nous :** vous êtes à Douala, venez nous rencontrer à notre bureau (quartier Mboppi). Prenez rendez-vous sur WhatsApp." : undefined,
     },
     {
       kind: "calendar",
@@ -74,7 +76,7 @@ export const FIXTURE_REPORT: ReportContent = {
     },
     {
       kind: "tarif",
-      title: "Tarif Odysseo · Licence : 2 900 000 FCFA",
+      title: `Tarif ${brand.shortName} · Licence : 2 900 000 FCFA`,
       rows: [
         { label: "1. Ouverture du dossier", amount: "200 000", when: "Au lancement du dossier · réserve votre place dans nos quotas" },
         { label: "2. Caution", amount: "1 000 000", when: "Avant le dépôt des candidatures · remboursée sous 30 jours si aucune admission avec bourse après nos 3 candidatures" },

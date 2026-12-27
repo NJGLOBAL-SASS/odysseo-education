@@ -126,7 +126,7 @@ export function PartnerPointsDialog({
                 "flex items-center justify-center gap-2 rounded-[10px] border-[1.5px] px-3 py-2 text-sm font-semibold",
                 mode === m
                   ? m === "add"
-                    ? "border-ok bg-[#E1F6EA] text-ok"
+                    ? "border-ok bg-wa-pale text-ok"
                     : "border-erreur bg-erreur-fond text-erreur"
                   : "border-bord text-gris hover:text-noir"
               )}

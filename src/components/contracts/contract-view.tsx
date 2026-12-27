@@ -1,4 +1,5 @@
 import type { Block, Inline } from "@/lib/contracts/rules";
+import { brand } from "@/brand";
 
 export type CommissionTableView = { paliers: { label: string }[]; rows: { service: string; amounts: number[] }[] };
 
@@ -65,7 +66,7 @@ export function ContractView({ blocks, table, partnerName }: { blocks: Block[]; 
         return (
           <div key={i} className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-[10px] border border-bord p-3 text-[14px]">
-              <p className="font-extrabold text-rouge">POUR ODYSSEO</p>
+              <p className="font-extrabold text-rouge">POUR {brand.upperName}</p>
               <p>Dr Jiresse Nguetsa Kuate Loïc, fondateur</p>
               <p className="text-gris">Signature et cachet apposés sur le PDF signé.</p>
             </div>

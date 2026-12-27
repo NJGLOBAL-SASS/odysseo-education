@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
 
 export default async function EditKitPage({ params }: { params: { id: string } }) {
   const t = await getTranslations("dashboard.kits");
-  const kit = await prisma.kit.findUnique({ where: { id: params.id } });
+  const kit = await prisma.kit.findUnique({
+    where: { id: params.id },
+    include: { videos: { orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: { id: true, fileName: true, fileSize: true } } },
+  });
   if (!kit) notFound();
   return (
     <div className="space-y-4">
@@ -38,6 +41,7 @@ export default async function EditKitPage({ params }: { params: { id: string } }
           status: kit.status,
           hasImage: Boolean(kit.imageUrl),
           imageVersion: kit.imageVersion,
+          videos: kit.videos,
         }}
       />
     </div>

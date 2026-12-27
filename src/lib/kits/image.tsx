@@ -8,9 +8,10 @@ import sharp from "sharp";
 import { get } from "@vercel/blob";
 
 import { badgeLayout, type QrPosition } from "./rules";
+import { brand } from "@/brand";
 
-const NOIR = "#0B0B0D";
-const ROUGE = "#FF0000";
+const NOIR = brand.colors.ink;
+const ROUGE = brand.colors.primary;
 
 let fontCache: Promise<{ extraBold: Buffer; logo: string }> | null = null;
 function assets() {

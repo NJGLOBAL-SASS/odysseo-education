@@ -13,9 +13,10 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 
 import { prisma } from "@/lib/prisma";
+import { brandKey } from "@/brand";
 
-export const PARTNER_SESSION_COOKIE = "odysseo_partner";
-export const PARTNER_CHALLENGE_COOKIE = "odysseo_partner_otp";
+export const PARTNER_SESSION_COOKIE = brandKey("partner");
+export const PARTNER_CHALLENGE_COOKIE = brandKey("partner_otp");
 const SESSION_DAYS = 90;
 export const CODE_MINUTES = 10;
 
@@ -23,7 +24,7 @@ function secretKey(scope: string) {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET manquant.");
   // Clé dérivée : ces jetons ne peuvent servir ni à l'équipe, ni à l'espace étudiant.
-  return createHash("sha256").update(`odysseo-partner-space:${scope}:${secret}`).digest();
+  return createHash("sha256").update(`${brandKey("partner-space", "-")}:${scope}:${secret}`).digest();
 }
 
 const baseCookie = {
@@ -43,7 +44,7 @@ export async function startChallenge(partnerId: string) {
     .setSubject(partnerId)
     .setIssuedAt()
     .setExpirationTime(`${CODE_MINUTES}m`)
-    .setAudience("odysseo-partner-otp")
+    .setAudience(brandKey("partner-otp", "-"))
     .sign(secretKey("otp"));
   cookies().set(PARTNER_CHALLENGE_COOKIE, token, { ...baseCookie, maxAge: CODE_MINUTES * 60 });
   return code;
@@ -54,7 +55,7 @@ export async function challengePartnerId() {
   const token = cookies().get(PARTNER_CHALLENGE_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secretKey("otp"), { audience: "odysseo-partner-otp" });
+    const { payload } = await jwtVerify(token, secretKey("otp"), { audience: brandKey("partner-otp", "-") });
     return payload.sub ? { partnerId: payload.sub, hash: String(payload.h ?? "") } : null;
   } catch {
     return null;
@@ -73,7 +74,7 @@ export async function startPartnerSession(partnerId: string) {
     .setSubject(partnerId)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`)
-    .setAudience("odysseo-partner")
+    .setAudience(brandKey("partner", "-"))
     .sign(secretKey("session"));
   cookies().set(PARTNER_SESSION_COOKIE, token, { ...baseCookie, maxAge: SESSION_DAYS * 24 * 3600 });
   cookies().set(PARTNER_CHALLENGE_COOKIE, "", { ...baseCookie, maxAge: 0 });
@@ -88,7 +89,7 @@ export async function getPartnerSession() {
   const token = cookies().get(PARTNER_SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secretKey("session"), { audience: "odysseo-partner" });
+    const { payload } = await jwtVerify(token, secretKey("session"), { audience: brandKey("partner", "-") });
     if (!payload.sub) return null;
     return prisma.partner.findFirst({ where: { id: payload.sub, status: "ACTIVE" } });
   } catch {

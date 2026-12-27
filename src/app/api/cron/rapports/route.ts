@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { notifyTeamAlert } from "@/lib/notifications";
 import { listInclude, remindersDueToday, summarize } from "@/lib/report/server";
 import { CATALOGUE_VERSION } from "@/lib/matching/catalogue";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 /**
  * Alerte quotidienne de 8 h, heure de Douala (vercel.json : 7 h UTC) — ODY-15 §7.3 :
@@ -11,6 +12,7 @@ import { CATALOGUE_VERSION } from "@/lib/matching/catalogue";
  * Remplace les relances 48 h / 5 jours du PACK-12. Rien n'est envoyé aux étudiants.
  */
 export async function GET(req: NextRequest) {
+  await ensureCatalogue();
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const [due, rows] = await Promise.all([

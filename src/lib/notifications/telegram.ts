@@ -1,3 +1,4 @@
+import { brand } from "@/brand";
 /**
  * Alerte Telegram du groupe de l'équipe (PACK-12 Lot D) : TELEGRAM_BOT_TOKEN (@BotFather)
  * + TELEGRAM_CHAT_ID (groupe, nombre négatif ; `npm run telegram:chat-id`). Variable
@@ -15,7 +16,7 @@ export async function sendTelegram(text: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     // Texte brut : aucun risque d'interprétation Markdown des noms ou numéros.
-    body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 4000), disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text: (brand.telegramPrefix + text).slice(0, 4000), disable_web_page_preview: true }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${(await res.text()).slice(0, 300)}`);

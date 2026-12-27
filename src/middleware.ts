@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from "@/i18n/config";
 import { isTeamHost } from "@/lib/hosts";
 import { PORTAL_COOKIE, PORTAL_PUBLIC_PATHS, isPortalHost } from "@/lib/portal/host";
+import { brand } from "@/brand";
+import { SHORT_LINKS, SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, parseSourceParam, sourceParam, type Source } from "@/lib/live/sources";
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -17,6 +19,17 @@ const TEAM_ONLY_PREFIXES = ["/dashboard", "/login", "/verify-2fa", "/forgot-pass
 /** Déclenche la page 404 native de Next.js (aucune route ne correspond). */
 function blockWithNotFound(req: NextRequest, locale: string) {
   return NextResponse.rewrite(new URL(`/${locale}/__route-indisponible-sur-ce-domaine`, req.url));
+}
+
+/** ODY-51 §2.1 : mémorise le dernier lien suivi (30 jours, aucune donnée personnelle). */
+function withSourceCookie(res: NextResponse, source: Source) {
+  res.cookies.set(SOURCE_COOKIE, source, {
+    maxAge: SOURCE_COOKIE_MAX_AGE,
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  return res;
 }
 
 export default async function middleware(req: NextRequest) {
@@ -73,6 +86,19 @@ export default async function middleware(req: NextRequest) {
     if (!isTeamOnlyPath) {
       return blockWithNotFound(req, locale);
     }
+  }
+
+  // ODY-51 §2.1 (marque qui suit ses lives, site public) : /live, /v et /wa redirigent vers le
+  // formulaire en gardant la source ; un ?src= connu (ex. /liens?src=tiktok-bio) est aussi mémorisé.
+  if (brand.features.liveTracking && !onTeamHost) {
+    const short = SHORT_LINKS[pathWithoutLocale];
+    if (short) {
+      const target = new URL(`/${locale}/postuler`, req.url);
+      target.search = `?src=${sourceParam(short)}`;
+      return withSourceCookie(NextResponse.redirect(target, 302), short);
+    }
+    const fromParam = parseSourceParam(req.nextUrl.searchParams.get("src"));
+    if (fromParam) return withSourceCookie(intlMiddleware(req), fromParam);
   }
 
   if (pathWithoutLocale.startsWith("/dashboard")) {

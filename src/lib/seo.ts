@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { locales } from "@/i18n/config";
 import type { Locale, ProgramSlug } from "@/lib/programs";
+import { brand } from "@/brand";
 
 /**
  * Référencement et aperçus de partage (WhatsApp, Facebook, TikTok) — PACK-05.
@@ -10,8 +11,8 @@ import type { Locale, ProgramSlug } from "@/lib/programs";
  * une fois le domaine relié à Vercel). Sert de metadataBase, de base au
  * sitemap et aux balises canonical / hreflang.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://odysseo-education.vercel.app").replace(/\/+$/, "");
-export const SITE_NAME = "Odysseo Education";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || brand.siteUrl).replace(/\/+$/, "");
+export const SITE_NAME = brand.name;
 
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
@@ -38,20 +39,20 @@ export const PUBLIC_PAGE_PATHS: Record<PublicPage, string> = {
 /** Pages légales : indexables (canonical + hreflang), titres repris des pages. */
 export const LEGAL_SEO: Record<string, L<PageSeo>> = {
   "/mentions-legales": {
-    fr: { title: "Mentions légales", description: "Mentions légales du site Odysseo Education : éditeur, hébergement et propriété intellectuelle." },
-    en: { title: "Legal Notice", description: "Legal notice of the Odysseo Education website: publisher, hosting and intellectual property." },
+    fr: { title: "Mentions légales", description: `Mentions légales du site ${brand.name} : éditeur, hébergement et propriété intellectuelle.` },
+    en: { title: "Legal Notice", description: `Legal notice of the ${brand.name} website: publisher, hosting and intellectual property.` },
   },
   "/conditions-generales": {
-    fr: { title: "Conditions générales d'utilisation", description: "Conditions générales d'utilisation du site et du formulaire d'analyse de profil Odysseo Education." },
-    en: { title: "Terms of Use", description: "Terms of use of the Odysseo Education website and profile assessment form." },
+    fr: { title: "Conditions générales d'utilisation", description: `Conditions générales d'utilisation du site et du formulaire d'analyse de profil ${brand.name}.` },
+    en: { title: "Terms of Use", description: `Terms of use of the ${brand.name} website and profile assessment form.` },
   },
   "/confidentialite": {
-    fr: { title: "Politique de confidentialité", description: "Comment Odysseo Education collecte, utilise et protège vos données personnelles, et comment exercer vos droits." },
-    en: { title: "Privacy Policy", description: "How Odysseo Education collects, uses and protects your personal data, and how to exercise your rights." },
+    fr: { title: "Politique de confidentialité", description: `Comment ${brand.name} collecte, utilise et protège vos données personnelles, et comment exercer vos droits.` },
+    en: { title: "Privacy Policy", description: `How ${brand.name} collects, uses and protects your personal data, and how to exercise your rights.` },
   },
   "/cookies": {
-    fr: { title: "Politique de cookies", description: "Les cookies et le stockage utilisés par le site Odysseo Education, et comment gérer votre consentement." },
-    en: { title: "Cookie Policy", description: "The cookies and storage used by the Odysseo Education website, and how to manage your consent." },
+    fr: { title: "Politique de cookies", description: `Les cookies et le stockage utilisés par le site ${brand.name}, et comment gérer votre consentement.` },
+    en: { title: "Cookie Policy", description: `The cookies and storage used by the ${brand.name} website, and how to manage your consent.` },
   },
 };
 export const LEGAL_PAGE_PATHS = Object.keys(LEGAL_SEO);
@@ -63,19 +64,19 @@ export const PAGE_SEO: Record<PublicPage, L<PageSeo>> = {
     en: { title: "Visit the campuses on video", description: "Official videos from Chinese universities: discover the campuses before applying, then get a free profile analysis." },
   },
   photoCredits: {
-    fr: { title: "Crédits photos", description: "Auteurs et licences des photos de campus utilisées sur le site Odysseo Education (Wikimedia Commons)." },
-    en: { title: "Photo credits", description: "Authors and licenses of the campus photos used on the Odysseo Education website (Wikimedia Commons)." },
+    fr: { title: "Crédits photos", description: `Auteurs et licences des photos de campus utilisées sur le site ${brand.name} (Wikimedia Commons).` },
+    en: { title: "Photo credits", description: `Authors and licenses of the campus photos used on the ${brand.name} website (Wikimedia Commons).` },
   },
   universities: {
     fr: {
       title: "Universités chinoises",
       description:
-        "Les universités chinoises où étudier en langue, licence, master ou doctorat. Vous postulez avec votre conseiller Odysseo : analyse gratuite de votre profil.",
+        `Les universités chinoises où étudier en langue, licence, master ou doctorat. Vous postulez avec votre conseiller ${brand.shortName} : analyse gratuite de votre profil.`,
     },
     en: {
       title: "Chinese universities",
       description:
-        "Chinese universities where you can study a language, bachelor's, master's or PhD. You apply with your Odysseo advisor: free profile analysis.",
+        `Chinese universities where you can study a language, bachelor's, master's or PhD. You apply with your ${brand.shortName} advisor: free profile analysis.`,
     },
   },
   home: {
@@ -106,24 +107,24 @@ export const PAGE_SEO: Record<PublicPage, L<PageSeo>> = {
     fr: {
       title: "Nos services",
       description:
-        "Orientation, constitution du dossier, candidatures, bourse, visa, billet et accueil à l'arrivée : Odysseo vous accompagne à chaque étape vers la Chine.",
+        `Orientation, constitution du dossier, candidatures, bourse, visa, billet et accueil à l'arrivée : ${brand.shortName} vous accompagne à chaque étape vers la Chine.`,
     },
     en: {
       title: "Our services",
       description:
-        "Guidance, application file, university applications, scholarship, visa, flight and airport pick-up: Odysseo supports you at every step towards China.",
+        `Guidance, application file, university applications, scholarship, visa, flight and airport pick-up: ${brand.shortName} supports you at every step towards China.`,
     },
   },
   partners: {
     fr: {
-      title: "Devenez partenaire Odysseo",
+      title: `Devenez partenaire ${brand.shortName}`,
       description:
-        "Programme partenaires Odysseo Education : partagez votre lien unique, suivez vos filleuls et gagnez des points à chaque étudiant admis dans une université.",
+        `Programme partenaires ${brand.name} : partagez votre lien unique, suivez vos filleuls et gagnez des points à chaque étudiant admis dans une université.`,
     },
     en: {
-      title: "Become an Odysseo partner",
+      title: `Become an ${brand.shortName} partner`,
       description:
-        "Odysseo Education partner program: share your unique link, track your referrals and earn points for every student admitted to a university in China.",
+        `${brand.name} partner program: share your unique link, track your referrals and earn points for every student admitted to a university in China.`,
     },
   },
   apply: {

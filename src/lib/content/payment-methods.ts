@@ -2,9 +2,13 @@
  * Moyens de paiement affichés sur la page Parents (PACK-07), lus dans content/paiement.json.
  * Seuls les moyens marqués "actif": true (confirmés par le fondateur) sont affichés.
  */
-import raw from "../../../content/paiement.json";
+import rawJson from "../../../content/paiement.json";
+import { applyBrandTokensDeep } from "@/brand/tokens";
 
 import type { Locale } from "@/lib/programs";
+
+// Jetons de marque ({brand}…) remplacés au chargement.
+const raw = applyBrandTokensDeep(rawJson);
 
 type RawMethod = { id: string; type?: string; libelle_fr: string; libelle_en: string; pays?: string[]; actif?: boolean };
 type RawPayment = { moyens?: RawMethod[]; regles_affichees_fr?: string[]; regles_affichees_en?: string[] };

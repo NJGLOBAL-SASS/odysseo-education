@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notifyPortalAccounts } from "@/lib/notifications";
+import { brand } from "@/brand";
 
 const select = { id: true, authorType: true, authorName: true, body: true, createdAt: true, readByCandidateAt: true } as const;
 
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   // Nom affiché à l'étudiant : prénom du membre de l'équipe, ou « Équipe Odysseo ».
   const first = session.user.name?.trim().split(/\s+/)[0];
   const message = await prisma.portalMessage.create({
-    data: { candidateId: candidate.id, authorType: "TEAM", userId: session.user.id, authorName: first ? `${first} · Odysseo` : "Équipe Odysseo", body: body.data.body },
+    data: { candidateId: candidate.id, authorType: "TEAM", userId: session.user.id, authorName: first ? `${first} · ${brand.shortName}` : `Équipe ${brand.shortName}`, body: body.data.body },
     select,
   });
   notifyPortalAccounts(candidate.id, "message", { fr: body.data.body.slice(0, 300), en: body.data.body.slice(0, 300) }, "/espace/messages").catch((err) =>

@@ -7,6 +7,7 @@ import { getOffer } from "@/lib/matching/catalogue";
 import { reportOffers } from "@/lib/admission/server";
 import { DocumentsPanel } from "@/components/portal/documents-panel";
 import { ChecklistPanel } from "@/components/portal/checklist-panel";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export async function generateMetadata() {
 
 /** Documents : checklist du dossier (PACK-10) puis échanges libres avec l'équipe. */
 export default async function PortalDocumentsPage({ params }: { params: { locale: string } }) {
+  await ensureCatalogue();
   setRequestLocale(params.locale);
   const session = await getPortalSession();
   if (!session) redirect(`/${params.locale}/espace/connexion`);

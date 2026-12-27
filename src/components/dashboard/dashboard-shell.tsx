@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { InstallAppBanner, InstallAppMenuItem } from "./install-app";
 import { clearOfflineData } from "@/lib/pwa/install";
 import { cn } from "@/lib/utils";
+import { brand } from "@/brand";
 
 type ShellUser = { name?: string | null; email?: string | null; role?: string };
 
@@ -171,7 +172,7 @@ export function DashboardShell({ user, children }: { user: ShellUser; children: 
                   <Menu className="h-5 w-5" />
                 </button>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/logo/logo-mark-black-tight.png" alt="" className="h-6 w-auto lg:hidden" />
+                <img src={brand.logo.icon} alt="" className="h-6 w-auto lg:hidden" />
 
                 <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
                   <LanguageToggle />

@@ -6,6 +6,7 @@ import { upload } from "@vercel/blob/client";
 import { ImagePlus, Trash2 } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
+import { KitVideos, type KitVideoItem } from "./kit-videos";
 import {
   QR_POSITIONS,
   WA_URL_WARN_LENGTH,
@@ -17,6 +18,7 @@ import {
   whatsappMessage,
   type QrPosition,
 } from "@/lib/kits/rules";
+import { brand } from "@/brand";
 
 export type EditableKit = {
   id: string;
@@ -27,10 +29,11 @@ export type EditableKit = {
   status: string;
   hasImage: boolean;
   imageVersion: number;
+  videos?: KitVideoItem[];
 };
 
 const DEFAULT_TEMPLATE =
-  "🎓 Étudier en Chine avec une bourse ? Odysseo t'accompagne de A à Z : choix de l'université, dossier, visa.\n\n👉 Analyse gratuite de ton profil : {LIEN}";
+  `🎓 Étudier en Chine avec une bourse ? ${brand.shortName} t'accompagne de A à Z : choix de l'université, dossier, visa.\n\n👉 Analyse gratuite de ton profil : {LIEN}`;
 const stamp = () => new Date().toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
 const SAMPLE = { firstName: "Exemple", code: "ODY-000" };
 
@@ -181,6 +184,8 @@ export function KitEditor({ kit, siteUrl }: { kit?: EditableKit; siteUrl: string
           </label>
           {file && <p className="mt-1 truncate text-xs font-semibold">{file.name}</p>}
         </div>
+
+        <KitVideos kitId={kit?.id} videos={kit?.videos ?? []} />
 
         <div>
           <p className="text-sm font-bold">{t("position")}</p>

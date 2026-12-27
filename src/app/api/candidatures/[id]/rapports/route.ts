@@ -1,10 +1,13 @@
+import { reportLanguageOf } from "@/lib/report/language";
 import { NextRequest, NextResponse } from "next/server";
+import { effectiveRecipients, filledByLabel, mainContact, sendsToParent } from "@/lib/report/recipients";
+import { parentReportMessage } from "@/lib/report/templates";
 import { head } from "@vercel/blob";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { optionLabel } from "@/lib/intake-labels";
+import { bacSeriesLabel, optionLabel } from "@/lib/intake-labels";
 import { firstNameOf } from "@/lib/tracking-stages";
 import { getOffer } from "@/lib/matching/catalogue";
 import { matchingFor } from "@/lib/report/draft";
@@ -29,6 +32,8 @@ import {
   resumeFollowUp,
   stopReminders,
 } from "@/lib/report/server";
+import { equivSuffix } from "@/brand/price";
+import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -40,6 +45,7 @@ async function staff() {
 
 /** Bloc « Rapport d'admissibilité » de la fiche (ODY-15 §5.2) : versions, relances, historique. */
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const me = await staff();
   if (!me) return bad("Non authentifié.", 401);
   const c = await prisma.candidate.findUnique({
@@ -55,8 +61,15 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const report = c.admissionReport;
   const program = report?.program;
   const latestSent = c.reportDocuments.find((d) => d.sentAt && !d.archivedAt);
-  const parent = c.managedBy !== "self";
-  const prenom = parent && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName);
+  // 06/12/2026 : le rapport et le message 1 s'adressent toujours à l'étudiant ; le parent reçoit un message 2 court.
+  const recipients = effectiveRecipients(c);
+  // 08/12/2026 : rapport et relances au même numéro ; le parent seulement s'il a rempli le formulaire.
+  const main = mainContact(c);
+  const prenom = main === "parent" && c.guardianName ? firstNameOf(c.guardianName) : firstNameOf(c.fullName);
+  // ODY-59 : langue du rapport (message d'envoi, message au parent, consigne pour Claude).
+  const lang = reportLanguageOf(c);
+  // Copie courte au parent : seulement quand le rapport part à l'étudiant (sinon le parent l'a déjà).
+  const parentNumber = main === "student" && sendsToParent(recipients) && c.guardianWhatsapp ? waNumber(c.guardianWhatsapp, c.country) : null;
   const installment = firstInstallmentFor(program);
   const draftRefs = Array.isArray(report?.offers) ? (report!.offers as { ref: string }[]).map((o) => o.ref) : [];
   const service = program === "langue-chinoise" ? "langue" : program;
@@ -68,15 +81,26 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     stopNote: report?.stopNote ?? null,
     ouiAt: report?.ouiAt ?? null,
     ouiByName: report?.ouiByName ?? null,
-    whatsappNumber: waNumber(c.whatsapp, c.country),
+    whatsappNumber: main === "parent" ? waNumber(c.guardianWhatsapp, c.country) : waNumber(c.whatsapp, c.country),
+    mainContact: main,
+    mainContactName: main === "parent" ? c.guardianName ?? "" : c.fullName,
+    recipients,
+    parent: parentNumber
+      ? {
+          name: c.guardianName ?? "",
+          number: parentNumber,
+          message: parentReportMessage({ parentName: c.guardianName, studentFirstName: firstNameOf(c.fullName), link: "{lien_rapport}", lang }),
+        }
+      : null,
     // PACK-13 §3.6 : informations manquantes et message de question prêt.
     missing: missingInfo(c),
-    missingMessage: sendTemplateText("MSG-INFOS-MANQUANTES", { prenom, liste_infos: joinFr(missingInfo(c)) }),
+    missingMessage: sendTemplateText("MSG-INFOS-MANQUANTES", { prenom, liste_infos: joinFr(missingInfo(c)) }, lang),
+    reportLanguage: lang,
     draftRefs,
     profileText: profileForClaude({
       code: c.code,
       createdAt: c.createdAt,
-      filledBy: parent ? "parent" : "étudiant",
+      filledBy: filledByLabel(c),
       fullName: c.fullName,
       whatsapp: c.whatsapp,
       country: c.country,
@@ -84,12 +108,13 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
       age: c.age,
       level: optionLabel("targetLevel", c.targetLevel),
       intake: optionLabel("targetIntake", c.targetIntake),
-      degree: [c.highestDegree, c.degreeField].filter(Boolean).join(" · "),
+      degree: [c.highestDegree, bacSeriesLabel(c.bacSeries, c.bacSeriesDetail), c.degreeField].filter(Boolean).join(" · "),
       average: c.degreeAverage ?? (c.averageValue != null ? `${c.averageValue}/${c.averageScale ?? "?"}` : ""),
       field: c.fieldOfStudy,
       budget: [optionLabel("bankStatement", c.bankStatement), optionLabel("fundingPlan", c.fundingPlan)].filter(Boolean).join(" · "),
       scholarship: optionLabel("fundingPlan", c.fundingPlan),
       comment: "",
+      language: lang,
     }),
     // Modèles d'envoi (PACK-13 §7) : modèle proposé + textes, lien ajouté à l'envoi.
     suggestedTemplate: pickSendTemplate({ cas: latestSent?.cas, service, update: Boolean(latestSent) }),
@@ -100,10 +125,11 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
           prenom,
           lien_rapport: "{lien_rapport}",
           nb_offres: draftRefs.length || null,
-          rentree: optionLabel("targetIntake", c.targetIntake) || null,
+          rentree: optionLabel("targetIntake", c.targetIntake, lang) || null,
           premier_versement: installment ? formatFcfa(installment) : null,
+          premier_versement_equiv: installment ? equivSuffix(installment) : null,
           date_validite: "{date_validite}",
-        }),
+        }, lang),
       ]),
     ),
     documents: c.reportDocuments.map(({ blobUrl, token, ...d }) => ({
@@ -142,6 +168,7 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  await ensureCatalogue();
   const me = await staff();
   if (!me) return bad("Non authentifié.", 401);
   const body = actionSchema.safeParse(await req.json().catch(() => null));

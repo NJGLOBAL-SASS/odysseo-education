@@ -9,6 +9,8 @@ import { FinalCta, HomeFaq, HowItWorks, PaymentTrust, ProgramsStrip } from "@/co
 import { OffersClosingSoon } from "@/components/offers/closing-soon";
 import { getAdmissionLetters } from "@/lib/content/trust";
 import { publicPageMetadata, toLocale } from "@/lib/seo";
+import { brand } from "@/brand";
+import { AudyHome } from "@/components/audy/pages";
 
 // Bloc « Offres à date limite proche » : recalculé chaque jour (les dates limites passent).
 export const revalidate = 86400;
@@ -25,6 +27,8 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
 export default function HomePage({ params }: { params: { locale: string } }) {
   setRequestLocale(params.locale);
   const locale = toLocale(params.locale);
+  // Marque « portail » (Audy) : accueil général sur la Chine, deux portes Études / Business.
+  if (brand.homeVariant === "portail") return <AudyHome locale={locale} />;
 
   return (
     <>

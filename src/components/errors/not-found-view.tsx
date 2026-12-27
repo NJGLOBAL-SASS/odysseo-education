@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BrandWatermark } from "@/components/layout/brand-watermark";
+import { brand } from "@/brand";
 
 /**
  * "404" aux couleurs Odysseo : le zéro est remplacé par le logo Od et son
@@ -17,7 +18,7 @@ export function Glyph404({ size = "lg" }: { size?: "lg" | "sm" }) {
     <div className="flex select-none items-center justify-center gap-1 sm:gap-2" aria-hidden="true">
       <span className={`font-extrabold text-noir ${digit}`}>4</span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/logo/logo-mark-black-tight.png" alt="" className={`${mark} w-auto animate-fade-up`} />
+      <img src={brand.logo.icon} alt="" className={`${mark} w-auto animate-fade-up`} />
       <span className={`font-extrabold text-noir ${digit}`}>4</span>
     </div>
   );
@@ -48,8 +49,8 @@ export function NotFoundView({
           <a href={homeHref}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/logo/logo-full-white-tight.png"
-              alt="Odysseo Education"
+              src={brand.logo.fullWhite}
+              alt={brand.name}
               className="h-7 w-auto "
             />
           </a>

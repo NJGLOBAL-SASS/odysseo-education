@@ -9,8 +9,9 @@
  * Utilisable côté client et serveur (aucune dépendance navigateur hors des fonctions *Client*).
  */
 import { z } from "zod";
+import { brandKey } from "@/brand";
 
-export const ATTRIBUTION_STORAGE_KEY = "odysseo_attribution";
+export const ATTRIBUTION_STORAGE_KEY = brandKey("attribution");
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const str = z.string().trim().max(200).optional();
@@ -88,5 +89,5 @@ export function getAttributionClient(): Attribution | null {
  * Les codes partenaires (« AUDY-012 ») ont toujours 3 chiffres : pas de confusion possible.
  */
 export function looksLikeOfferRef(value?: string | null): value is string {
-  return Boolean(value && /^[A-Z]{1,3}-\d{2}$/i.test(value.trim()));
+  return Boolean(value && /^[A-Z]{1,3}-\d{2,4}$/i.test(value.trim()));
 }

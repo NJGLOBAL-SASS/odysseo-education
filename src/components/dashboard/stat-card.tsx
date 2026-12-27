@@ -39,7 +39,7 @@ export function StatCard({
               delta == null || delta === 0
                 ? "bg-fond text-gris"
                 : delta > 0
-                  ? "bg-[#E1F6EA] text-ok"
+                  ? "bg-wa-pale text-ok"
                   : "bg-erreur-fond text-erreur"
             )}
             title={delta == null ? deltaLabels.newTitle : deltaLabels.title}

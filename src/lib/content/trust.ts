@@ -14,6 +14,18 @@ import chiffresJson from "../../../content/chiffres.json";
 import universitesJson from "../../../content/universites.json";
 import photosSiteJson from "../../../content/photos-site.json";
 import videosJson from "../../../content/videos.json";
+import audyPhotosJson from "../../../content/brands/audy/photos-site.json";
+import audyChiffresJson from "../../../content/brands/audy/chiffres.json";
+import { brand } from "@/brand";
+
+/**
+ * Contenus propres à une marque (content/brands/<id>/) : remplacent (preuves) ou complètent
+ * (photos) les fichiers communs. Audy reprend les mêmes preuves qu'Odysseo (accords signés). Odysseo : aucun fichier propre, contenus communs inchangés.
+ */
+const BRAND_CONTENT: Partial<Record<typeof brand.id, { preuves?: unknown; photos?: unknown; chiffres?: unknown }>> = {
+  audy: { photos: audyPhotosJson, chiffres: audyChiffresJson },
+};
+const OWN = BRAND_CONTENT[brand.id] ?? {};
 
 import type { Locale, ProgramSlug } from "@/lib/programs";
 
@@ -61,7 +73,11 @@ export type Advisor = {
 };
 
 const RAW_TESTIMONIALS = (temoignagesJson as { temoignages: Testimonial[] }).temoignages;
-const RAW_PROOFS = (preuvesJson as { preuves: ProofDocument[] }).preuves;
+// Image de chaque lettre prise dans le dossier de la marque (filigrane propre à la marque).
+const RAW_PROOFS = ((OWN.preuves ?? preuvesJson) as { preuves: ProofDocument[] }).preuves.map((p) => ({
+  ...p,
+  image: p.image?.replace(/^\/images\/preuves\//, `${brand.images.proofsDir}/`),
+}));
 const RAW_ADVISORS = (conseillersJson as { conseillers: Advisor[] }).conseillers;
 
 export type Stat = {
@@ -73,7 +89,9 @@ export type Stat = {
   detail_fr?: string | null;
   detail_en?: string | null;
 };
-const RAW_STATS = (chiffresJson as { chiffres: Stat[] }).chiffres;
+// Chiffres propres à une marque : remplacent, entrée par entrée (même id), les champs indiqués.
+const STAT_OVERRIDES = (OWN.chiffres as { chiffres: Record<string, Partial<Stat>> } | undefined)?.chiffres ?? {};
+const RAW_STATS = (chiffresJson as { chiffres: Stat[] }).chiffres.map((s) => ({ ...s, ...STAT_OVERRIDES[s.id] }));
 
 export type UniversityLogo = {
   id: string;
@@ -200,7 +218,13 @@ export type SitePhoto = {
   licence_url?: string | null;
   source: string;
 };
-const RAW_SITE_PHOTOS = (photosSiteJson as { photos: SitePhoto[] }).photos;
+// Les photos propres à la marque remplacent celles du site commun de même « id » (ex. les
+// cursus d'Audy) ; Odysseo n'a pas de fichier propre, donc rien ne change pour lui.
+const OWN_SITE_PHOTOS = (OWN.photos as { photos: SitePhoto[] } | undefined)?.photos ?? [];
+const RAW_SITE_PHOTOS = [
+  ...(photosSiteJson as { photos: SitePhoto[] }).photos.filter((p) => !OWN_SITE_PHOTOS.some((o) => o.id === p.id)),
+  ...OWN_SITE_PHOTOS,
+];
 
 /** Photos du site (bannière, cursus) : uniquement celles dont la licence et la source sont connues. */
 export function getSitePhotos(): SitePhoto[] {

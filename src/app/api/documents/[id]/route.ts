@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { documentKinds } from "@/lib/documents";
 import { canDelete, deleteBlobs, folderInclude, logDocumentActivity } from "@/lib/documents-server";
 import { notifyPortalAccounts } from "@/lib/notifications";
+import { brand } from "@/brand";
 
 const patchSchema = z.object({
   kind: z.string().optional(),
@@ -55,7 +56,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     notifyPortalAccounts(
       folder.candidateId,
       "document",
-      { fr: `L'équipe Odysseo a ajouté un document à votre espace : ${folder.title}.`, en: `The Odysseo team added a document to your space: ${folder.title}.` },
+      { fr: `L'équipe ${brand.shortName} a ajouté un document à votre espace : ${folder.title}.`, en: `The ${brand.shortName} team added a document to your space: ${folder.title}.` },
       "/espace/documents",
     ).catch((err) => console.error("[portal] alerte document :", err));
   }

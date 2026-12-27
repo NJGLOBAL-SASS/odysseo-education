@@ -98,8 +98,8 @@
       "libelle_en": "Information for your CV",
       "phase": "maintenant",
       "obligatoire": false,
-      "aide_fr": "Un ancien CV, même incomplet, ou une photo de notes manuscrites suffit. Odysseo rédige le CV final.",
-      "aide_en": "An old CV, even incomplete, or a photo of handwritten notes is enough. Odysseo writes the final CV."
+      "aide_fr": "Un ancien CV, même incomplet, ou une photo de notes manuscrites suffit. {brand} rédige le CV final.",
+      "aide_en": "An old CV, even incomplete, or a photo of handwritten notes is enough. {brand} writes the final CV."
     },
     "publications": {
       "libelle_fr": "Liste de vos publications et mémoire de Master",
@@ -122,8 +122,8 @@
         "email",
         "whatsapp"
       ],
-      "aide_fr": "Pas besoin de fichier : indiquez leurs coordonnées. Odysseo vous aide à préparer les lettres.",
-      "aide_en": "No file needed: enter their contact details. Odysseo helps you prepare the letters."
+      "aide_fr": "Pas besoin de fichier : indiquez leurs coordonnées. {brand} vous aide à préparer les lettres.",
+      "aide_en": "No file needed: enter their contact details. {brand} helps you prepare the letters."
     },
     "casier": {
       "libelle_fr": "Casier judiciaire (extrait de moins de 6 mois)",

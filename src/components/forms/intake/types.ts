@@ -7,7 +7,12 @@ export type IntakeDraft = {
   dateOfBirth: string;
   country: string;
   city: string;
+  /** Destinataires du rapport (06/12/2026) : qui remplit, et à qui envoyer le rapport. */
+  filledBy: "" | "student" | "parent";
   managedBy: "" | "self" | "parent" | "guardian";
+  reportRecipients: "" | "student" | "parent" | "both";
+  /** ODY-59 : langue du rapport (pré-remplie avec la langue du formulaire). */
+  reportLanguage: "" | "fr" | "en";
   guardianName: string;
   guardianLink: string;
   guardianWhatsapp: string;
@@ -19,15 +24,33 @@ export type IntakeDraft = {
   degreeYear: string;
   /** PACK-01 : filière du diplôme (filiereDiplome), moyenne structurée, diplômes originaux. */
   degreeField: string;
+  /** ODY-52 : série du bac (code BAC_SERIES) et précision (série exacte ou matières GCE). */
+  bacSeries: string;
+  bacSeriesDetail: string;
   averageValue: string;
   averageScale: string;
   originalDiplomas: "" | "yes" | "notYet";
+  /** ODY-55 : diplôme en cours (libellé de la liste, ou "none"). */
+  currentDegree: string;
+  /** ODY-55 : moyenne exacte inconnue → photo des relevés obligatoire. */
+  averageUnknown: boolean;
+  /** ODY-55 : tranche de budget annuel (BUDGET_BANDS), remplace la question « Financement ». */
+  budgetBand: string;
+  /** ODY-55 §2 : engagement (dernière étape) et pièces facultatives (adresses privées). */
+  startReadiness: string;
+  payer: string;
+  priceAcknowledged: boolean;
+  transcriptsUrl: string;
+  passportScanUrl: string;
 
   targetLevel: string;
   /** PACK-01 : domaines souhaités (codes, 2 maximum) — remplace l'ancien choix unique. */
   domains: string[];
   fieldOther: string;
   passportStatus: string;
+  /** ODY-52 : demandés quand le passeport est « Valide ». Date au format AAAA-MM-JJ. */
+  passportNumber: string;
+  passportExpiry: string;
   englishCertificate: string;
   englishScore: string;
   /** Oui / Un peu / Non : demandé seulement sans certificat ni études en anglais. */
@@ -43,6 +66,10 @@ export type IntakeDraft = {
   consentGiven: boolean;
 
   siteWeb: string; // honeypot
+
+  /** ODY-58 (formulaire en deux voies) : premier écran validé, et domaine libre de la réponse courte. */
+  gateDone: boolean;
+  prospectField: string;
 };
 
 export const emptyDraft: IntakeDraft = {
@@ -53,7 +80,10 @@ export const emptyDraft: IntakeDraft = {
   dateOfBirth: "",
   country: "",
   city: "",
+  filledBy: "",
   managedBy: "",
+  reportRecipients: "both",
+  reportLanguage: "",
   guardianName: "",
   guardianLink: "",
   guardianWhatsapp: "",
@@ -63,13 +93,25 @@ export const emptyDraft: IntakeDraft = {
   degreeOther: "",
   degreeYear: "",
   degreeField: "",
+  bacSeries: "",
+  bacSeriesDetail: "",
   averageValue: "",
   averageScale: "",
   originalDiplomas: "",
+  currentDegree: "",
+  averageUnknown: false,
+  budgetBand: "",
+  startReadiness: "",
+  payer: "",
+  priceAcknowledged: false,
+  transcriptsUrl: "",
+  passportScanUrl: "",
   targetLevel: "",
   domains: [],
   fieldOther: "",
   passportStatus: "",
+  passportNumber: "",
+  passportExpiry: "",
   englishCertificate: "",
   englishScore: "",
   englishLevel: "",
@@ -82,6 +124,8 @@ export const emptyDraft: IntakeDraft = {
   discoverySource: "",
   consentGiven: false,
   siteWeb: "",
+  gateDone: false,
+  prospectField: "",
 };
 
 export type StepErrors = Partial<Record<keyof IntakeDraft, string>>;

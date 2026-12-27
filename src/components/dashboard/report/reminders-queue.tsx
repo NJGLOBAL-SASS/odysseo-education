@@ -23,6 +23,8 @@ type Row = {
   recheck: boolean;
   message: string;
   waNumber: string | null;
+  /** 06/12/2026 : relance adressée au parent ou tuteur qui finance. */
+  toParent?: boolean;
 };
 
 /**
@@ -92,6 +94,7 @@ export function RemindersQueue({ onChange }: { onChange?: () => void }) {
       <div>
         <p className="text-lg font-extrabold">
           {row.candidate.firstName} <span className="font-mono text-xs font-normal text-gris">{row.candidate.code}</span>
+          {row.toParent && <span className="ml-2 rounded-full bg-fond px-2 py-0.5 text-xs font-normal text-gris">{t("queue.toParent")}</span>}
         </p>
         <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
           <span className="rounded-full bg-[#F1E6FF] px-2 py-0.5 font-semibold text-[#6A2DBF]">{t("queue.reminderN", { n: row.number, max: MAX_REMINDERS })}</span>
@@ -112,7 +115,7 @@ export function RemindersQueue({ onChange }: { onChange?: () => void }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => confirm.start({ id: row.id, message })}
-            className="btn-sm !min-h-[52px] justify-center bg-[#1FAF55] text-base text-white hover:bg-[#1A9A4A] sm:col-span-2"
+            className="btn-sm !min-h-[52px] justify-center bg-wa text-base text-white hover:bg-wa-fonce sm:col-span-2"
           >
             <MessageCircle className="h-5 w-5" /> {t("queue.relaunch")}
           </a>

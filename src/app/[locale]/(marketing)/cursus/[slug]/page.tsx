@@ -12,6 +12,7 @@ import { buildPageMetadata, PROGRAM_SEO } from "@/lib/seo";
 import { ProofDocuments } from "@/components/trust/proof-documents";
 import { getProofDocuments } from "@/lib/content/trust";
 import { Testimonials } from "@/components/trust/testimonials";
+import { brand } from "@/brand";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => PROGRAMS.map((p) => ({ locale, slug: p.slug })));
@@ -41,7 +42,7 @@ export default async function ProgramPage({ params }: { params: { locale: string
     <div className="bg-white">
       <section className="relative overflow-hidden bg-noir text-white">
         <Image
-          src="/images/hero/hero-banner-home.jpg"
+          src={brand.images.pageBanner}
           alt=""
           fill
           priority

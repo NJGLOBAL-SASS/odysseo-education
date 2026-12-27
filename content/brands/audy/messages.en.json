@@ -1,0 +1,103 @@
+{
+ "_comment": "English texts specific to Audy Consulting (see messages.fr.json).",
+ "programs": {
+  "hero": {
+   "title": "Your studies in China, prepared step by step.",
+   "banner": "Chinese universities that match your profile",
+   "slogan": "Personal support, from admission to arrival."
+  },
+  "disclaimer": "{brandName} is a support service. Admissions and scholarships are decided by universities; visas, by consular authorities. Fees in FCFA (euro equivalent for information, €1 = 655.957 FCFA), valid for the 2027 intakes.",
+  "example": {
+   "second": {
+    "title": "A 2nd example, from a real admission letter",
+    "university": "<b>Hubei University of Technology</b> (Wuhan), Bachelor's in mechanical engineering taught in English, March 2025 intake: official tuition of 20,000 RMB per year, about 2,000,000 FCFA. With a partial scholarship, the student pays 11,000 RMB, about 1,100,000 FCFA per year.",
+    "partial": "45% partial scholarship",
+    "note": "Figures from a student's admission letter (name hidden). Accommodation is extra: 4,000 to 10,000 RMB per year depending on the room. The Chinese-language semester of the March intake is free."
+   }
+  },
+  "calendar": {
+   "intro": "Each intake has its own application period.",
+   "march": "<b>Applications from October to February.</b> The sooner your file is complete, the better your chances of admission.",
+   "september": "<b>Recruitment from January.</b> Universities usually open recruitment in January. Some take several months to review applications and organize interviews."
+  },
+  "cta": {
+   "text": "March or September intake: send us your diploma and transcripts, {answer}"
+  }
+ },
+ "intake": {
+  "fields": {
+   "contactNotice": {
+    "text": "All information about your application (progress, documents to provide, proposals) will be sent to you only on this WhatsApp number. Please double-check it."
+   },
+   "consent": {
+    "label": "I agree that {brandName} uses my information to review my application and contact me on WhatsApp."
+   },
+   "fullName": {
+    "placeholder": "e.g. MBARGA Aïcha"
+   },
+   "email": {
+    "placeholder": "e.g. aicha.mbarga@gmail.com"
+   },
+   "city": {
+    "placeholder": "e.g. Yaoundé"
+   },
+   "degreeAverage": {
+    "placeholder": "e.g. 12.75"
+   },
+   "degreeField": {
+    "placeholder": "e.g. Computer science, Economics, Biochemistry"
+   }
+  },
+  "done": {
+   "emailNote": "Keep your file code: your advisor will remind you of it on WhatsApp.",
+   "steps": {
+    "firstAnswer": {
+     "text": "We'll write to you on WhatsApp at the number provided."
+    }
+   }
+  },
+  "errors": {
+   "email": "Invalid email address, e.g. aicha.mbarga@gmail.com."
+  },
+  "steps": {
+   "vous": {
+    "intro": "Who you are, and how to reach you on WhatsApp.",
+    "title": "Let's get to know you"
+   },
+   "parcours": {
+    "title": "Your studies so far",
+    "intro": "Your latest degree matters most to Chinese universities.",
+    "name": "Studies"
+   },
+   "projet": {
+    "title": "What you are aiming for in China",
+    "intro": "Your answers help us target the right universities and scholarships."
+   },
+   "validation": {
+    "title": "Last step",
+    "name": "Send"
+   }
+  },
+  "navigation": {
+   "next": "Next step",
+   "submit": "Get my free assessment"
+  }
+ },
+ "portal": {
+  "payments": {
+   "declare": {
+    "sent": "Thank you! Your advisor is checking your payment. Your receipt will be available in your space."
+   }
+  },
+  "home": {
+   "contactText": "Write to the {brand} team from the messages or on WhatsApp: the reply arrives in your space."
+  },
+  "messages": {
+   "hint": "The team replies in your space. For anything urgent, write to us on WhatsApp."
+  },
+  "forgot": {
+   "intro": "Write to your advisor on WhatsApp: they will send you a new link to choose your password.",
+   "sent": "Write to your advisor on WhatsApp: they will send you a new link."
+  }
+ }
+}

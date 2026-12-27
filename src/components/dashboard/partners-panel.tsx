@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { PartnerApplications } from "./partner-applications";
 import { PartnerPointsDialog } from "./partner-points-dialog";
 import { useDashboardCounts } from "./dashboard-counts";
+import { brand } from "@/brand";
 
 type Row = PartnerExportRow & { linkClicks?: number; signedContract?: { id: string; number: string } | null };
 
@@ -60,7 +61,7 @@ function ReferralLinkCard({ partner, onClose }: { partner: Row; onClose: () => v
 
   useEffect(() => {
     setQr(null);
-    QRCode.toDataURL(link, { width: 320, margin: 1, color: { dark: "#0B0B0D", light: "#FFFFFF" } })
+    QRCode.toDataURL(link, { width: 320, margin: 1, color: { dark: brand.colors.ink, light: "#FFFFFF" } })
       .then(setQr)
       .catch(() => {});
   }, [link]);
@@ -107,7 +108,7 @@ function ReferralLinkCard({ partner, onClose }: { partner: Row; onClose: () => v
             <Share2 className="h-4 w-4" /> {t("shareWhatsApp")}
           </button>
           {qr && (
-            <a href={qr} download={`odysseo-qr-${partner.referralCode}.png`} className="btn-sm-ghost">
+            <a href={qr} download={`${brand.storagePrefix}-qr-${partner.referralCode}.png`} className="btn-sm-ghost">
               <QrCode className="h-4 w-4" /> {t("downloadQr")}
             </a>
           )}
@@ -518,7 +519,7 @@ export function PartnersPanel({ isAdmin, initialTab = "partners" }: { isAdmin: b
                         <td className="px-4 py-3">
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              p.status === "ACTIVE" ? "bg-[#E1F6EA] text-ok" : "bg-fond text-gris"
+                              p.status === "ACTIVE" ? "bg-wa-pale text-ok" : "bg-fond text-gris"
                             }`}
                           >
                             {p.status === "ACTIVE" ? tc("active") : tc("suspended")}
@@ -558,7 +559,7 @@ export function PartnersPanel({ isAdmin, initialTab = "partners" }: { isAdmin: b
                       </div>
                       <span
                         className={`flex-shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          p.status === "ACTIVE" ? "bg-[#E1F6EA] text-ok" : "bg-fond text-gris"
+                          p.status === "ACTIVE" ? "bg-wa-pale text-ok" : "bg-fond text-gris"
                         }`}
                       >
                         {p.status === "ACTIVE" ? tc("active") : tc("suspended")}

@@ -2,8 +2,7 @@
  * Correspondance dossier (colonnes PACK-01, voir src/lib/qualification.ts) → profil
  * du moteur (PACK-02). Module pur, partagé par l'API et les tests.
  */
-import fr from "../../i18n/messages/fr.json";
-import en from "../../i18n/messages/en.json";
+import { degreeRank } from "../qualification";
 import { DOMAINE_VERS_FAMILLES } from "./recommander";
 import type { MarsCycle, MarsProfile } from "./recommanderMars";
 import type { EnglishProfile, MatchingProfile, ResearchCycle as Cycle } from "./types";
@@ -24,6 +23,10 @@ export interface CandidateForMatching {
   fundingPlan?: string | null;
   /** Libellé du diplôme le plus élevé (FR ou EN, éventuellement « Autre : … »). PACK-12. */
   highestDegree?: string | null;
+  /** ODY-55 §6 : règles autour du moteur (rentrée, passeport, budget). */
+  targetIntake?: string | null;
+  passportStatus?: string | null;
+  budgetFcfaMax?: number | null;
 }
 
 const CYCLES: Record<string, Cycle> = { master: "master", doctorat: "phd" };
@@ -74,16 +77,26 @@ export function marsCycleFor(targetLevel: string): MarsCycle | null {
   return MARS_CYCLES[targetLevel] ?? null;
 }
 
-/**
- * Bac ou plus : Bac / GCE A Level, BTS / HND / DUT, Licence, Master, Doctorat
- * (index 1 à 5 des options du formulaire). Probatoire et « Autre » : non.
- */
+/** Bac ou plus (Bac, BT, BTS, DUT, HND, Licence, Master, Doctorat ; ancienne liste comprise). Probatoire et « Autre » : non. */
 export function aLeBac(highestDegree?: string | null): boolean {
-  if (!highestDegree) return false;
-  const idx = [fr, en]
-    .map((m) => (m.intake.fields.degree.options as string[]).indexOf(highestDegree.trim()))
-    .find((i) => i >= 0);
-  return idx !== undefined && idx >= 1 && idx <= 5;
+  const r = degreeRank(highestDegree);
+  return r >= 1 && r <= 5;
+}
+
+const LEVEL_ORDER = ["language", "licence", "master", "doctorat"];
+/** Niveau le plus haut accessible par rang de diplôme (degreeRank) : Probatoire → Langue, Bac, BT, BTS → Licence… */
+const MAX_LEVEL_BY_DEGREE: Record<number, string> = { 0: "language", 1: "licence", 2: "licence", 3: "master", 4: "doctorat", 5: "doctorat" };
+
+/**
+ * ODY-53 §7 : le cycle découle du diplôme. Un niveau demandé au-dessus de ce que permet le diplôme
+ * est ramené au niveau accessible (BTS / HND / DUT → Licence, jamais Master). Un niveau plus bas
+ * (ex. Langue avec le bac) est respecté. Diplôme inconnu ou « Autre » : niveau demandé inchangé.
+ */
+export function niveauAccessible(targetLevel: string, highestDegree?: string | null): string {
+  const max = MAX_LEVEL_BY_DEGREE[degreeRank(highestDegree)];
+  const want = LEVEL_ORDER.indexOf(targetLevel);
+  if (!max || want < 0) return targetLevel;
+  return want > LEVEL_ORDER.indexOf(max) ? max : targetLevel;
 }
 
 /** Domaines du formulaire → familles du catalogue (sans doublon, dans l'ordre). */

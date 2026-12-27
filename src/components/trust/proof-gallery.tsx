@@ -10,8 +10,9 @@ export type ProofItem = { id: string; image: string; caption: string };
 /**
  * Vignettes cliquables + agrandissement plein écran (Échap, clic sur le fond ou bouton pour fermer).
  * `layout="marquee"` : une ligne qui défile, mur des admissions de l'accueil.
+ * `layout="compact"` : petites vignettes, 3 / 4 / 6 par ligne (admissions Audy par rentrée).
  */
-export function ProofGallery({ items, layout = "grid" }: { items: ProofItem[]; layout?: "grid" | "marquee" }) {
+export function ProofGallery({ items, layout = "grid" }: { items: ProofItem[]; layout?: "grid" | "marquee" | "compact" }) {
   const t = useTranslations("proof");
   const [open, setOpen] = useState<ProofItem | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -32,6 +33,7 @@ export function ProofGallery({ items, layout = "grid" }: { items: ProofItem[]; l
   }, [open]);
 
   const marquee = layout === "marquee";
+  const compact = layout === "compact";
   const card = (p: ProofItem, copy: boolean) => (
     <>
       <button
@@ -48,14 +50,14 @@ export function ProofGallery({ items, layout = "grid" }: { items: ProofItem[]; l
           src={p.image}
           alt=""
           fill
-          sizes={marquee ? "180px" : "(min-width: 900px) 280px, 33vw"}
+          sizes={marquee ? "180px" : compact ? "(min-width: 1024px) 190px, (min-width: 640px) 25vw, 33vw" : "(min-width: 900px) 280px, 33vw"}
           className={`object-cover transition-transform group-hover:scale-105 ${marquee ? "object-top" : ""}`}
         />
         <span className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-noir/75 text-white">
           <Maximize2 className="h-4 w-4" />
         </span>
       </button>
-      <p className={`mt-1.5 text-xs leading-snug text-gris ${marquee ? "line-clamp-3" : "sm:text-sm"}`}>{p.caption}</p>
+      <p className={`mt-1.5 text-xs leading-snug text-gris ${marquee ? "line-clamp-3" : compact ? "line-clamp-2" : "sm:text-sm"}`}>{p.caption}</p>
     </>
   );
 
@@ -81,7 +83,7 @@ export function ProofGallery({ items, layout = "grid" }: { items: ProofItem[]; l
           </ul>
         </div>
       ) : (
-        <ul className="grid grid-cols-3 gap-3">
+        <ul className={compact ? "grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6" : "grid grid-cols-3 gap-3"}>
           {items.map((p) => (
             <li key={p.id}>{card(p, false)}</li>
           ))}

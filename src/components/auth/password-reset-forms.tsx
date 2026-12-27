@@ -23,7 +23,7 @@ function IconBadge({ icon: Icon, tone = "noir" }: { icon: typeof Mail; tone?: "n
     <span
       className={cn(
         "mb-5 flex h-11 w-11 items-center justify-center rounded-full",
-        tone === "ok" && "bg-[#E1F6EA] text-ok",
+        tone === "ok" && "bg-wa-pale text-ok",
         tone === "erreur" && "bg-erreur-fond text-erreur",
         tone === "noir" && "bg-noir text-white"
       )}

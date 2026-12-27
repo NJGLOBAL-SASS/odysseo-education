@@ -2,6 +2,7 @@ import webpush from "web-push";
 
 import { badgeTotal, getDashboardCounts } from "@/lib/dashboard-counts";
 import { prisma } from "@/lib/prisma";
+import { brand } from "@/brand";
 
 let configured = false;
 
@@ -15,7 +16,7 @@ function ensureConfigured() {
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return false;
 
   webpush.setVapidDetails(
-    VAPID_SUBJECT || "mailto:contact.odysseo@gmail.com",
+    VAPID_SUBJECT || (brand.contacts.email ? `mailto:${brand.contacts.email}` : brand.siteUrl),
     VAPID_PUBLIC_KEY,
     VAPID_PRIVATE_KEY
   );

@@ -23,9 +23,9 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="mb-3.5">
-      <label className="mb-1.5 block text-[15px] font-semibold">
-        {required && <span className="mr-1 font-extrabold text-rouge">*</span>}
+    <div className="intake-field mb-3.5">
+      <label className="intake-label mb-1.5 block text-[15px] font-semibold">
+        {required && <span className="intake-req mr-1 font-extrabold text-rouge">*</span>}
         {label}
       </label>
       {hint && <span className="mb-1.5 block text-[13px] font-normal text-gris">{hint}</span>}

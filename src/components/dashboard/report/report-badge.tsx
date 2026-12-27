@@ -11,12 +11,12 @@ const TONES: Record<Badge["key"], string> = {
   analyse: "bg-[#E8E8EC] text-[#3F3F46]",
   a_revoir: "bg-[#FFE9CC] text-[#A35400]",
   pret: "bg-[#FFE9CC] text-[#A35400]",
-  envoye: "bg-[#E1F6EA] text-[#0F7B3F]",
+  envoye: "bg-wa-pale text-ok",
   lu: "bg-[#E3F0FF] text-[#0B5FA5]",
   relance: "bg-[#F1E6FF] text-[#6A2DBF]",
-  oui: "bg-[#0F7B3F] text-white",
+  oui: "bg-ok text-white",
   versement: "bg-noir text-white",
-  sans_suite: "bg-[#F4F4F6] text-[#8A8A93]",
+  sans_suite: "bg-fond text-[#8A8A93]",
 };
 
 /** Badge « Rapport » de la liste et de la fiche (ODY-15 §5.1). */

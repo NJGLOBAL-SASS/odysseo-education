@@ -3,8 +3,9 @@ import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
 import { signPendingToken } from "@/lib/pending-2fa-token";
+import { brandKey } from "@/brand";
 
-const PENDING_COOKIE = "odysseo_2fa_pending";
+const PENDING_COOKIE = brandKey("2fa_pending");
 
 /**
  * 1er facteur : vérifie l'email + mot de passe.
