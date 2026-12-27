@@ -1,8 +1,8 @@
 /**
  * ODY-56 · Bloc 2 · Référence de dossier.
- * Audy : séquentielle (AUD-098, AUD-099, AUD-100…) tirée d'une séquence Postgres, sûre en cas
+ * Option sequentialCodes : AUD-098, AUD-099… ou ODY-1001, ODY-1002…, tirée d'une séquence Postgres, sûre en cas
  * d'envois simultanés. La référence est seulement AFFICHÉE : les liens privés gardent un jeton aléatoire.
- * Odysseo : format actuel (6 caractères aléatoires).
+ * Sans l'option, ou si le compteur est indisponible : 6 caractères aléatoires. Les anciens codes restent valables.
  */
 import "server-only";
 
@@ -13,7 +13,7 @@ import { generateCandidateCode } from "@/lib/utils";
 export const formatSequentialCode = (n: number) => `${brand.filePrefix}-${String(n).padStart(3, "0")}`;
 
 export async function nextCandidateCode(): Promise<string> {
-  if (brand.id !== "audy") return generateCandidateCode();
+  if (!brand.features.sequentialCodes) return generateCandidateCode();
   try {
     for (let i = 0; i < 20; i++) {
       const [{ n }] = await prisma.$queryRawUnsafe<{ n: number }[]>(`SELECT nextval('candidate_code_seq')::int AS n`);

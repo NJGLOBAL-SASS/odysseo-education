@@ -51,9 +51,9 @@ export default async function DashboardSettingsPage({ params }: { params: { loca
     }),
   ]);
 
-  // ODY-56 · Blocs 2 et 4 (Audy) : références et destinataires des alertes.
+  // ODY-56 · Blocs 2 et 4 (option alertSettings) : références et destinataires des alertes.
   const alerts =
-    brand.id === "audy"
+    brand.features.alertSettings
       ? await Promise.all([
           peekNextCandidateNumber(),
           getSetting("alert_emails"),
@@ -147,10 +147,10 @@ export default async function DashboardSettingsPage({ params }: { params: { loca
             </section>
             {alerts && (
               <section className="card p-5">
-                <h3 className="section-title mb-1">Références et alertes « Nouveau dossier »</h3>
-                <p className="mb-4 text-xs text-gris">Chaque dossier reçu déclenche une notification push et un e-mail aux personnes choisies ici.</p>
+                <h3 className="section-title mb-1">{t("alerts.title")}</h3>
+                <p className="mb-4 text-xs text-gris">{t(brand.features.alertSettings === "fallback" ? "alerts.hintFallback" : "alerts.hint")}</p>
                 <AlertSettings
-                  nextNumber={alerts[0]}
+                  nextNumber={brand.features.sequentialCodes ? alerts[0] ?? brand.codeStart : null}
                   prefix={brand.filePrefix}
                   emails={alerts[1]}
                   pushUserIds={alerts[2]}

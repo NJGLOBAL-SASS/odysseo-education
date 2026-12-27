@@ -92,7 +92,9 @@ export async function GET() {
     .slice(0, 20)
     .map((i) => ({ ...i, unread: i.createdAt > seenAt }));
 
-  return NextResponse.json({ items, unread: unread.reduce((s, n) => s + n, 0) });
+  const total = unread.reduce((s, n) => s + n, 0);
+  // unread[0] = dossiers : comptés à part quand chaque membre a ses propres non-lus.
+  return NextResponse.json({ items, unread: total, unreadOther: total - unread[0] });
 }
 
 /** Marque toutes les notifications comme lues. */

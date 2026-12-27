@@ -224,7 +224,7 @@ export async function LanguageProgramsSection() {
 export async function CalendarSection() {
   const t = await getTranslations("programs.calendar");
   // Audy : mini-frise des mois dans chaque carte (fondateur, 04/12/2026).
-  const audyLocale: Locale | null = brand.id === "audy" ? ((await getLocale()) === "en" ? "en" : "fr") : null;
+  const audyLocale: Locale | null = brand.homeVariant === "portail" ? ((await getLocale()) === "en" ? "en" : "fr") : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
@@ -303,7 +303,7 @@ export async function BachelorExampleSection({ print }: { print?: boolean } = {}
   // Technology, 2025) : scolarité 20 000 RMB/an, 11 000 RMB après bourse (1 RMB ≈ 100 FCFA). Textes dans
   // content/brands/audy/messages.*.json ; Odysseo n'affiche que l'exemple de Jiangsu.
   // Web seulement : dans la brochure, ce 2e exemple ajoutait une page presque vide.
-  const second = brand.id === "audy" && !print ? { full: 2_000_000, paid: 1_100_000 } : null;
+  const second = brand.homeVariant === "portail" && !print ? { full: 2_000_000, paid: 1_100_000 } : null;
   return (
     <section>
       <SectionTitle eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
@@ -712,7 +712,7 @@ async function PrintPageHeader({ program, locale }: { program: Program; locale: 
   const t = await getTranslations("programs.brochure");
   return (
     // Audy (ODY-52) : bandeau bordeaux et filet or, comme la grille tarifaire d'origine.
-    <div className={brand.id === "audy" ? "brochure-bleed mb-7 border-b-[4px] border-or bg-rouge py-3.5 text-white" : "brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white"}>
+    <div className={brand.pdf.style === "audy" ? "brochure-bleed mb-7 border-b-[4px] border-or bg-rouge py-3.5 text-white" : "brochure-bleed mb-7 border-b-[4px] border-rouge bg-noir py-3.5 text-white"}>
       <div className="flex items-center justify-between">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={brand.logo.fullWhite} alt={brand.shortName} className="h-[9mm] w-auto" />
@@ -764,7 +764,7 @@ export async function ProgramBody({
             <JourneySection key="jr" program={program} locale={locale} />
           ),
           // Audy : trois vraies bourses Master / Doctorat (web seulement, jamais dans les brochures).
-          brand.id === "audy" && !print && (program.slug === "master" || program.slug === "doctorat") ? (
+          brand.homeVariant === "portail" && !print && (program.slug === "master" || program.slug === "doctorat") ? (
             <ScholarshipCases key="cases" level={program.slug} locale={locale} />
           ) : null,
         ],

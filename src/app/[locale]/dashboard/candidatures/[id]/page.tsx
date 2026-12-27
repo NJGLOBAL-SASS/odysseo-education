@@ -116,7 +116,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
     date: dateOnly.format(new Date(h.date)),
   }));
   // ODY-56 · Bloc 5 : ouvrir la fiche = lu (Audy, pour ce membre).
-  if (brand.id === "audy" && session?.user?.id) await markRead(session.user.id, candidate.id);
+  if (brand.features.unreadPerMember && session?.user?.id) await markRead(session.user.id, candidate.id);
   const recommendations = (Array.isArray(candidate.recommendations) ? candidate.recommendations : []) as unknown as StoredRecommendation[];
   // ODY-56 · Bloc 1 : offres d'une autre rentrée, nettement meilleures (calculées à l'affichage).
   const alternative = recommendations.length ? matchingFor(candidate).alternative : null;
@@ -200,7 +200,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
           <CopyProfileButton text={profileText(candidate)} label={t("copyProfile")} done={t("copiedProfile")} />
-          {brand.id === "audy" && <MarkUnreadButton candidateId={candidate.id} />}
+          {brand.features.unreadPerMember && <MarkUnreadButton candidateId={candidate.id} />}
           {brand.features.emails && (
             <EmailComposerButton
               candidate={{ id: candidate.id, email: candidate.email, code: candidate.code, fullName: candidate.fullName }}

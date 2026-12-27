@@ -146,6 +146,17 @@ export interface Brand {
      * prêt exigés pour le dossier complet ; sinon « réponse courte » (prospect, sans rapport).
      */
     strictIntake: boolean;
+    /** Dossiers non lus propres à chaque membre (lu = fiche ouverte), filtre et « Marquer comme non lu ». */
+    unreadPerMember: boolean;
+    /**
+     * Alerte « Nouveau dossier » avec destinataires choisis dans Paramètres. "only" : eux seuls ;
+     * "fallback" : tant que personne n'est choisi, l'alerte part aux destinataires habituels de l'équipe.
+     */
+    alertSettings: false | "only" | "fallback";
+    /** Références de dossier courtes qui se suivent (séquence candidate_code_seq) ; sinon code aléatoire. */
+    sequentialCodes: boolean;
+    /** Étapes du formulaire nommées et numérotées ; sinon barre de progression. */
+    namedSteps: boolean;
     /** Rubrique Business : page /business complète, demandes BIZ-xxx, onglet « Demandes Business ». */
     business: boolean;
   };
@@ -179,6 +190,8 @@ export interface Brand {
   seo: { title: string; description: string };
   /** Préfixe des codes dossier (« ODY-7K2QX9 ») : visible par l'étudiant, propre à chaque marque. */
   filePrefix: string;
+  /** Premier numéro proposé quand les références se suivent (la séquence SQL fait foi). */
+  codeStart: number;
   /** Préfixe des alertes Telegram (même bot possible pour les deux marques, ODY-50 §6). */
   telegramPrefix: string;
   /** Page d'accueil : 'etudes' (Odysseo) ou 'portail' Chine (Audy, étape C). */

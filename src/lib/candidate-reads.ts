@@ -1,7 +1,7 @@
 /**
- * ODY-56 · Bloc 5 (Audy) · Dossiers non lus, par membre (comme WhatsApp).
+ * ODY-56 · Bloc 5 (option unreadPerMember) · Dossiers non lus, par membre (comme WhatsApp).
  * « Non lu » = aucune ligne (membre, dossier) dans candidate_reads. Les dossiers reçus avant
- * l'arrivée du membre dans l'équipe ne comptent pas. Table absente (Odysseo) → jamais d'erreur.
+ * l'arrivée du membre dans l'équipe ne comptent pas. Table absente → jamais d'erreur.
  */
 import "server-only";
 

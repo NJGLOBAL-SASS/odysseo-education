@@ -1,13 +1,14 @@
 /**
- * ODY-56 · Réglages modifiables dans Paramètres (table app_settings, base Audy).
- * Lecture tolérante : table absente (base Odysseo) ou erreur → valeur par défaut.
+ * ODY-56 · Réglages modifiables dans Paramètres (table app_settings).
+ * Lecture tolérante : table absente ou erreur → valeur par défaut.
  */
 import "server-only";
 
+import { brand } from "@/brand";
 import { prisma } from "@/lib/prisma";
 
 export const SETTING_DEFAULTS = {
-  candidate_code_start: 98,
+  candidate_code_start: brand.codeStart,
   alert_emails: [] as string[],
   alert_push_user_ids: [] as string[],
 };

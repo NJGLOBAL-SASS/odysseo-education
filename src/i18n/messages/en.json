@@ -1319,6 +1319,8 @@
       }
     },
     "candidates": {
+    "unreadDot": "Unread",
+    "unread": "Unread ({count})",
       "documentsToReview": "Documents to check",
       "eyebrow": "Tracking",
       "title": "Applications",
@@ -1350,6 +1352,7 @@
       }, "band": "Band", "allBands": "All bands", "bandOption": "Band {band}"
     },
     "candidate": {
+    "markUnread": "Mark as unread",
       "payments": {
         "title": "Payments",
         "intro": "Payments declared by the student or parent arrive here. Check the proof, then confirm: the {brand} receipt is issued and emailed.",
@@ -2094,6 +2097,7 @@
       }
     },
     "settings": {
+    "alerts": {"title": "References and “New file” alerts", "hint": "Each file received triggers a push notification and an email to the people chosen here.", "hintFallback": "Each file received triggers a push notification and an email to the people chosen here. Until someone is chosen, the alert goes to the team's usual recipients.", "next": "Next file reference", "nextHint": "The next file received will get the reference <b>{code}</b>. Files already received keep theirs.", "save": "Save", "emails": "“New file” email sent to", "emailsHint": "One address per line.", "push": "“New file” push notification sent to", "saveRecipients": "Save recipients", "saved": "Saved.", "failed": "Failed: check the addresses."},
       "eyebrow": "Account & system",
       "title": "Settings",
       "channels": "Notification channels",

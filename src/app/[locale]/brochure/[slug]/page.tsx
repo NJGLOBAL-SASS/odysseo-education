@@ -38,7 +38,7 @@ export default async function BrochurePrintPage({ params }: { params: { locale: 
   if (!program) notFound();
   const locale = (params.locale === "en" ? "en" : "fr") as Locale;
   const t = await getTranslations("programs");
-  const audy = brand.id === "audy";
+  const audy = brand.pdf.style === "audy";
 
   return (
     <div className={cn("brochure mx-auto bg-white text-texte", audy && `brochure-audy ${jakarta.variable}`)}>

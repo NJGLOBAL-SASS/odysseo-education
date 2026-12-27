@@ -361,7 +361,7 @@ export async function GET(req: NextRequest) {
   // ODY-15 : résumé du rapport (badge, filtres rapides), sans les données internes.
   const now = new Date();
   // ODY-56 · Bloc 5 : non lus de CE membre (Audy).
-  const unread = brand.id === "audy" ? await unreadIds(session.user.id!, candidates.map((c) => c.id)) : null;
+  const unread = brand.features.unreadPerMember ? await unreadIds(session.user.id!, candidates.map((c) => c.id)) : null;
   return NextResponse.json({
     candidates: candidates.map(({ admissionReport: _a, reportDocuments: _d, reportReminders: _r, ...c }) => ({
       ...c,

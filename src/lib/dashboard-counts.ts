@@ -21,8 +21,8 @@ export async function getDashboardCounts(userId: string): Promise<DashboardCount
   const since = (d?: Date | null) => d ?? user?.createdAt ?? new Date(0);
 
   const [candidates, partnerRequests, newsletter, messages, documents] = await Promise.all([
-    // ODY-56 · Bloc 5 : chez Audy, dossiers que CE membre n'a pas encore ouverts.
-    brand.id === "audy" ? unreadCount(userId) : prisma.candidate.count({ where: { createdAt: { gt: since(user?.candidatesSeenAt) } } }),
+    // ODY-56 · Bloc 5 : option unreadPerMember : dossiers que CE membre n'a pas encore ouverts.
+    brand.features.unreadPerMember ? unreadCount(userId) : prisma.candidate.count({ where: { createdAt: { gt: since(user?.candidatesSeenAt) } } }),
     prisma.partnerApplication.count({ where: { status: "PENDING" } }),
     prisma.newsletterSubscriber.count({ where: { createdAt: { gt: since(user?.newsletterSeenAt) } } }),
     prisma.portalMessage.count({ where: { authorType: { not: "TEAM" }, readByTeamAt: null } }),

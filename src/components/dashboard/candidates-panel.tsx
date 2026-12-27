@@ -33,13 +33,13 @@ type Row = CandidateExportRow & {
   liveSession?: { title: string | null } | null;
   /** ODY-55 §3 : date limite la plus proche parmi les offres proposées (tri « urgence »). */
   urgency?: string | null;
-  /** ODY-56 · Bloc 5 : dossier que CE membre n'a pas encore ouvert (Audy). */
+  /** ODY-56 · Bloc 5 : dossier que CE membre n'a pas encore ouvert (option unreadPerMember). */
   isUnread?: boolean;
 };
 
 /** Point rouge des dossiers non lus (ODY-56). */
-const UnreadDot = ({ on }: { on?: boolean }) =>
-  on ? <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-rouge align-middle" aria-label="Non lu" /> : null;
+const UnreadDot = ({ on, label }: { on?: boolean; label: string }) =>
+  on ? <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-rouge align-middle" role="img" aria-label={label} /> : null;
 
 /** ODY-55 §3 : tri par défaut = tranche (A, B, C, puis sans tranche) puis urgence. */
 const BAND_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
@@ -208,7 +208,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                   onClick={() => setOnlyUnread((v) => !v)}
                   className={`${onlyUnread ? "chip-selected" : "chip"} !min-h-[42px] whitespace-nowrap`}
                 >
-                  Non lus ({data.filter((c) => c.isUnread).length})
+                  {t("unread", { count: data.filter((c) => c.isUnread).length })}
                 </button>
               )}
               <select value={band} onChange={(e) => setBand(e.target.value)} className="field-input !min-h-[42px] text-sm lg:w-36" aria-label={t("band")}>
@@ -306,7 +306,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                           <span className="font-semibold">{c.fullName}</span>
                         ) : (
                           <Link href={`/dashboard/candidatures/${c.id}`} className={`min-w-0 break-words hover:underline ${c.isUnread ? "font-extrabold" : "font-semibold"}`}>
-                            <UnreadDot on={c.isUnread} />
+                            <UnreadDot on={c.isUnread} label={t("unreadDot")} />
                             {c.fullName}
                             <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                             {unread(c)}
@@ -356,7 +356,7 @@ export function CandidatesPanel({ locale }: { locale: string }) {
                             <span className="font-semibold">{c.fullName}</span>
                           ) : (
                             <Link href={`/dashboard/candidatures/${c.id}`} className={`hover:underline ${c.isUnread ? "font-extrabold" : "font-semibold"}`}>
-                              <UnreadDot on={c.isUnread} />
+                              <UnreadDot on={c.isUnread} label={t("unreadDot")} />
                               {c.fullName}
                               <BandBadge band={c.seriousnessBand} score={c.seriousnessScore} />
                               {unread(c)}

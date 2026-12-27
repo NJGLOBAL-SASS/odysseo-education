@@ -15,7 +15,7 @@ export default async function PostulerPage({ params }: { params: { locale: strin
   const t = await getTranslations("home.hero");
 
   // Audy : en-tête et formulaire à son image (cartes numérotées), distincts d'Odysseo.
-  if (brand.id === "audy") {
+  if (brand.homeVariant === "portail") {
     return (
       <div className="relative isolate min-h-[calc(100vh-4rem)] bg-fond">
         <ApplyHero locale={params.locale} />

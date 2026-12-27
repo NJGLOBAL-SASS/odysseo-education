@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { MailWarning } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
@@ -8,6 +9,7 @@ import { useDashboardCounts } from "./dashboard-counts";
 
 /** ODY-56 · Bloc 5 · Remet le dossier en « non lu » pour ce membre puis revient à la liste. */
 export function MarkUnreadButton({ candidateId }: { candidateId: string }) {
+  const t = useTranslations("dashboard.candidate");
   const router = useRouter();
   const { refresh } = useDashboardCounts();
   const [busy, setBusy] = useState(false);
@@ -26,7 +28,7 @@ export function MarkUnreadButton({ candidateId }: { candidateId: string }) {
         }
       }}
     >
-      <MailWarning className="h-4 w-4" /> Marquer comme non lu
+      <MailWarning className="h-4 w-4" /> {t("markUnread")}
     </button>
   );
 }

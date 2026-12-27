@@ -18,8 +18,8 @@ export function ProgressBar({
 }) {
   const t = useTranslations("intake");
 
-  // Audy : étapes nommées et numérotées (le formulaire ne ressemble pas à celui d'Odysseo).
-  if (brand.id === "audy" && total === STEP_KEYS.length) {
+  // Option namedSteps : étapes nommées et numérotées.
+  if (brand.features.namedSteps && total === STEP_KEYS.length) {
     return (
       <nav aria-label={t("progress", { current: step + 1, total })} className="sticky top-0 z-10 -mx-4 bg-fond/90 px-4 py-3 backdrop-blur">
         <ol className="flex items-center">

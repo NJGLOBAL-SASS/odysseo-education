@@ -40,8 +40,10 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [unread, setUnread] = useState(0);
-  // ODY-56 · Bloc 5 : chez Audy, la pastille de la cloche = dossiers non lus par ce membre.
-  const badgeCount = brand.id === "audy" ? counts.candidates : unread;
+  const [unreadOther, setUnreadOther] = useState(0);
+  // Option unreadPerMember : dossiers non lus par ce membre, plus les demandes et inscriptions
+  // partenaires récentes quand la marque a un programme partenaires.
+  const badgeCount = brand.features.unreadPerMember ? counts.candidates + (brand.features.partners ? unreadOther : 0) : unread;
   const lastTopId = useRef<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -84,7 +86,7 @@ export function NotificationBell() {
     try {
       const res = await fetch("/api/notifications/feed", { cache: "no-store" });
       if (!res.ok) return;
-      const json = (await res.json()) as { items: FeedItem[]; unread: number };
+      const json = (await res.json()) as { items: FeedItem[]; unread: number; unreadOther?: number };
       const top = json.items[0];
       if (lastTopId.current && top && top.id !== lastTopId.current && top.unread) {
         toast({ tone: "info", title: title(top), description: body(top) });
@@ -94,6 +96,7 @@ export function NotificationBell() {
       lastTopId.current = top?.id ?? null;
       setItems(json.items);
       setUnread(json.unread);
+      setUnreadOther(json.unreadOther ?? 0);
     } catch {
       // hors-ligne : on garde le dernier état connu
     }
@@ -132,6 +135,7 @@ export function NotificationBell() {
 
   async function markAllRead() {
     setUnread(0);
+    setUnreadOther(0);
     setItems((all) => all?.map((i) => ({ ...i, unread: false })) ?? null);
     await fetch("/api/notifications/feed", { method: "POST" }).catch(() => {});
   }

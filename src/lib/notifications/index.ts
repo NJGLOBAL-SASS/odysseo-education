@@ -79,7 +79,7 @@ export function teamUrl(path: string) {
  * n'empêche pas les autres.
  */
 export async function notifyNewCandidate(candidate: Candidate & { partner?: Partner | null }, telegramText?: string) {
-  if (brand.id === "audy") return notifyNewCandidateAudy(candidate, telegramText);
+  if (brand.features.alertSettings) return notifyChosenRecipients(candidate, telegramText);
   const adminWhatsApp = process.env.WHATSAPP_ADMIN_NUMBER;
   const level = optionLabel("targetLevel", candidate.targetLevel);
 
@@ -149,10 +149,11 @@ export function shortName(fullName: string) {
 }
 
 /**
- * ODY-56 · Bloc 4 (Audy) : à CHAQUE dossier, push aux comptes choisis dans Paramètres et e-mail
- * aux adresses choisies (profil complet, sans numéro de passeport). Telegram / WhatsApp inchangés.
+ * ODY-56 · Bloc 4 (option alertSettings) : à CHAQUE dossier, push aux comptes choisis dans Paramètres
+ * et e-mail aux adresses choisies (profil complet, sans numéro de passeport). Telegram / WhatsApp
+ * inchangés. "fallback" : aucun choix enregistré → destinataires habituels, jamais d'alerte perdue.
  */
-async function notifyNewCandidateAudy(candidate: Candidate, telegramText?: string) {
+async function notifyChosenRecipients(candidate: Candidate & { partner?: Partner | null }, telegramText?: string) {
   const level = optionLabel("targetLevel", candidate.targetLevel);
   const intake = optionLabel("targetIntake", candidate.targetIntake);
   const band = candidate.seriousnessBand ?? "—";
@@ -160,16 +161,22 @@ async function notifyNewCandidateAudy(candidate: Candidate, telegramText?: strin
   const title = `Nouveau dossier ${candidate.code}`;
   const body = `${shortName(candidate.fullName)} · ${level} ${intake} · score ${band} · ${candidate.country}`;
   const subject = `Nouveau dossier ${candidate.code} · ${level} ${intake} · score ${band}`;
+  const partnerLine = candidate.partner ? `\nPartenaire : ${candidate.partner.fullName} (${candidate.partner.referralCode})` : "";
   const html = emailLayout({
     title,
     intro: body,
-    bodyHtml: `<pre style="margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:${brand.colors.ink}">${escapeHtml(profileText(candidate))}</pre>`,
+    bodyHtml: `<pre style="margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:${brand.colors.ink}">${escapeHtml(profileText(candidate) + partnerLine)}</pre>`,
     cta: { label: "Ouvrir la fiche", url: teamUrl(detailPath) },
   });
-  const [emails, pushUsers] = await Promise.all([getSetting("alert_emails"), getSetting("alert_push_user_ids")]);
+  const [chosenEmails, pushUsers] = await Promise.all([getSetting("alert_emails"), getSetting("alert_push_user_ids")]);
+  const fallback = brand.features.alertSettings === "fallback";
+  const emails = chosenEmails.length || !fallback ? chosenEmails : await staffEmailRecipients();
   const adminWhatsApp = process.env.WHATSAPP_ADMIN_NUMBER;
 
   await Promise.all([
+    pushUsers.length || !fallback
+      ? Promise.resolve()
+      : deliver("PUSH", "équipe", () => sendPush({ title, body, url: detailPath }, { badge: true }), { subject: title, candidateId: candidate.id }),
     ...pushUsers.map((userId) =>
       deliver("PUSH", userId, () => sendPush({ title, body, url: detailPath }, { userId, badge: true }), { subject: title, candidateId: candidate.id }),
     ),

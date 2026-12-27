@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
-/** ODY-56 · Blocs 2 et 4 · Références AUD-0xx et destinataires des alertes « Nouveau dossier ». */
+/** ODY-56 · Blocs 2 et 4 · Références qui se suivent et destinataires des alertes « Nouveau dossier ». */
 export function AlertSettings({
   nextNumber,
   prefix,
@@ -16,7 +17,8 @@ export function AlertSettings({
   members: { id: string; label: string }[];
   pushUserIds: string[];
 }) {
-  const [start, setStart] = useState(String(nextNumber ?? 98));
+  const t = useTranslations("dashboard.settings.alerts");
+  const [start, setStart] = useState(String(nextNumber ?? 1));
   const [mails, setMails] = useState(emails.join("\n"));
   const [push, setPush] = useState(new Set(pushUserIds));
   const [state, setState] = useState<"idle" | "saving" | "ok" | "error">("idle");
@@ -31,25 +33,30 @@ export function AlertSettings({
   const n = Number(start);
   return (
     <div className="space-y-5">
+      {nextNumber != null && (
       <div>
-        <p className="text-sm font-semibold">Prochaine référence de dossier</p>
+        <p className="text-sm font-semibold">{t("next")}</p>
         <p className="mb-2 text-xs text-gris">
-          Le prochain dossier reçu prendra la référence <b className="font-mono">{prefix}-{String(Number.isInteger(n) && n > 0 ? n : 0).padStart(3, "0")}</b>. Les dossiers déjà reçus gardent la leur.
+          {t.rich("nextHint", {
+            code: `${prefix}-${String(Number.isInteger(n) && n > 0 ? n : 0).padStart(3, "0")}`,
+            b: (chunks) => <b className="font-mono">{chunks}</b>,
+          })}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <input type="number" min={1} value={start} onChange={(e) => setStart(e.target.value)} className="field-input w-32" />
           <button type="button" className="btn-sm-dark" disabled={!Number.isInteger(n) || n < 1 || state === "saving"} onClick={() => save({ codeStart: n })}>
-            Enregistrer
+            {t("save")}
           </button>
         </div>
       </div>
+      )}
       <div>
-        <p className="text-sm font-semibold">E-mail « Nouveau dossier » envoyé à</p>
-        <p className="mb-2 text-xs text-gris">Une adresse par ligne.</p>
+        <p className="text-sm font-semibold">{t("emails")}</p>
+        <p className="mb-2 text-xs text-gris">{t("emailsHint")}</p>
         <textarea rows={3} value={mails} onChange={(e) => setMails(e.target.value)} className="field-input font-mono text-sm" />
       </div>
       <div>
-        <p className="text-sm font-semibold">Notification push « Nouveau dossier » envoyée à</p>
+        <p className="text-sm font-semibold">{t("push")}</p>
         <div className="mt-1 space-y-1">
           {members.map((m) => (
             <label key={m.id} className="flex min-h-[36px] items-center gap-2 text-sm">
@@ -71,10 +78,10 @@ export function AlertSettings({
       </div>
       <div className="flex items-center gap-3">
         <button type="button" className="btn-sm-dark" disabled={state === "saving"} onClick={() => save({ alertEmails: list, pushUserIds: [...push] })}>
-          Enregistrer les destinataires
+          {t("saveRecipients")}
         </button>
-        {state === "ok" && <span className="text-sm text-ok">Enregistré.</span>}
-        {state === "error" && <span className="text-sm text-erreur">Échec : vérifiez les adresses.</span>}
+        {state === "ok" && <span className="text-sm text-ok">{t("saved")}</span>}
+        {state === "error" && <span className="text-sm text-erreur">{t("failed")}</span>}
       </div>
     </div>
   );

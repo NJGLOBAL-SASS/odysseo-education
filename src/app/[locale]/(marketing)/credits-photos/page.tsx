@@ -76,7 +76,7 @@ export default async function PhotoCreditsPage({ params }: { params: { locale: s
       </ul>
 
       {/* Audy : photos d'Audrey (hors licence libre), publiées avec son accord (ODY-52). */}
-      {brand.id === "audy" && (
+      {brand.homeVariant === "portail" && (
         <>
           <h2 className="mt-8 text-lg font-extrabold">{audyTexts(params.locale).credits.title}</h2>
           <ul className="mt-3 divide-y divide-bord rounded-brand border border-bord bg-white text-sm">

@@ -69,7 +69,7 @@ export const ODYSSEO: Brand = {
   // Décision D4 : 48 h tant que le fondateur n'a pas confirmé que l'équipe tient 24 h.
   replyHours: 48,
   currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
-  features: { partners: true, liveTracking: false, emails: true, strictIntake: false, business: false },
+  features: { partners: true, liveTracking: false, emails: true, strictIntake: false, unreadPerMember: true, alertSettings: "fallback", sequentialCodes: true, namedSteps: true, business: false },
   pdf: {
     style: "odysseo",
     watermarkText: "Odysseo Education",
@@ -89,6 +89,8 @@ export const ODYSSEO: Brand = {
     description: "Étudier en Chine : bourses, admission, visa. Analyse de profil gratuite.",
   },
   filePrefix: "ODY",
+  // Décision D6 : numéro de départ élevé (à confirmer par le fondateur, modifiable dans Paramètres).
+  codeStart: 1001,
   telegramPrefix: "",
   homeVariant: "etudes",
   storagePrefix: "odysseo",

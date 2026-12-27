@@ -35,7 +35,7 @@ if (programs.length === 0) throw new Error(`Aucun cursus ne correspond à --only
 // Marque du build (NEXT_PUBLIC_BRAND) : contact et couleurs du pied de page. Sans e-mail : WhatsApp.
 const contactLine = brand.contacts.email || `WhatsApp ${brand.contacts.whatsappDisplay}`;
 // Audy (ODY-52) : pied de page de la grille tarifaire d'origine (« Audy Consulting · WhatsApp … », « 1 / 6 »).
-const audy = brand.id === "audy";
+const audy = brand.pdf.style === "audy";
 const CONTACT = audy
   ? { fr: `${brand.name} · ${contactLine}`, en: `${brand.name} · ${contactLine}` }
   : { fr: `Contact : ${contactLine}`, en: `Contact: ${contactLine}` };
