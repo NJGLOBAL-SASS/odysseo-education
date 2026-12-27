@@ -293,7 +293,7 @@ export async function TimelineSection({ program, locale }: { program: Program; l
   );
 }
 
-/** Exemple chiffré de bourse partielle en Bachelor (Jiangsu University of Science and Technology). */
+/** Exemple chiffré de bourse partielle en Bachelor (université du Jiangsu, non nommée). */
 export async function BachelorExampleSection({ print }: { print?: boolean } = {}) {
   const t = await getTranslations("programs.example");
   const locale = (await getLocale()) as Locale;
