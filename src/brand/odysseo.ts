@@ -70,7 +70,7 @@ export const ODYSSEO: Brand = {
   replyHours: 24,
   currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
   // lives : décision D3, à activer si Odysseo fait des lives TikTok. strictIntake : décision D1.
-  features: { partners: true, liveTracking: true, lives: false, scoring: "strict", emails: true, strictIntake: true, unreadPerMember: true, alertSettings: "fallback", sequentialCodes: true, namedSteps: true, business: false },
+  features: { partners: true, liveTracking: true, lives: false, scoring: "strict", emails: true, strictIntake: true, unreadPerMember: true, alertSettings: "fallback", sequentialCodes: true, namedSteps: true, offersNote: true, business: false },
   pdf: {
     style: "odysseo",
     watermarkText: "Odysseo Education",

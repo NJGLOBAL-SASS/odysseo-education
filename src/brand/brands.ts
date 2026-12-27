@@ -161,6 +161,8 @@ export interface Brand {
     sequentialCodes: boolean;
     /** Étapes du formulaire nommées et numérotées ; sinon barre de progression. */
     namedSteps: boolean;
+    /** Rapport : note « ces offres sont celles du jour, revérifiées quand le dossier est complet ». */
+    offersNote: boolean;
     /** Rubrique Business : page /business complète, demandes BIZ-xxx, onglet « Demandes Business ». */
     business: boolean;
   };

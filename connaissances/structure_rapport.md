@@ -48,6 +48,7 @@ _Tirée des 11 rapports envoyés du 14 au 19/11/2026 (voir `exemples/` et `../re
 
 ## Offres évolutives : textes fixes insérés par le code
 Le rapport est une photo des offres ouvertes le jour de l'analyse. Deux textes fixes, jamais générés par l'IA :
-- **Sous le tableau des offres** (petit texte gris) : « Offres ouvertes au {date_emission}. Les places dépendent des dates limites et des quotas des universités : à l'ouverture de votre dossier, nous confirmons les offres encore disponibles et, si l'une a fermé, nous vous proposons la meilleure offre équivalente du moment. »
+- **Odysseo (27/12/2026) : encadré obligatoire bien visible juste après le tableau des offres**, fond coloré et titre en gras. Il remplace la petite mention grise ci-dessous. Texte exact, dans la langue du rapport : fourni à la fin du profil copié depuis la fiche (`src/lib/report/offers-note.ts`).
+- **Sous le tableau des offres** (petit texte gris ; Audy) : « Offres ouvertes au {date_emission}. Les places dépendent des dates limites et des quotas des universités : à l'ouverture de votre dossier, nous confirmons les offres encore disponibles et, si l'une a fermé, nous vous proposons la meilleure offre équivalente du moment. »
 - **Dans « Pour lancer votre dossier »** : « Rapport valable jusqu'au {date_validite} · offres sous réserve de places disponibles ».
 - **Rapport mis à jour** (v2, v3…) : bandeau « RAPPORT MIS À JOUR · {date} » + une ligne « Ce qui change » listant les offres remplacées et pourquoi (date limite passée, quota atteint).

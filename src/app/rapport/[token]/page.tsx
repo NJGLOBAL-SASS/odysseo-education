@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { Download, MessageCircle } from "lucide-react";
+import { AlertTriangle, Download, MessageCircle } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { linkActive } from "@/lib/report/server";
+import { reportDate, reportLanguageOf } from "@/lib/report/language";
+import { offersNote } from "@/lib/report/offers-note";
 import { BRAND_WHATSAPP } from "@/lib/report/constants";
 import { PdfPages } from "@/components/report/pdf-pages";
 import { MarkRead } from "./mark-read";
@@ -14,7 +16,8 @@ const TEXT = {
   fr: {
     title: "Votre rapport d'admissibilité",
     file: "Dossier",
-    valid: (d: string) => `Offre valable jusqu'au ${d}, sous réserve de places disponibles.`,
+    // Avec la note, c'est le rapport qui a une durée, pas l'offre (elle peut changer).
+    valid: (d: string) => (brand.features.offersNote ? `Rapport valable jusqu'au ${d}.` : `Offre valable jusqu'au ${d}, sous réserve de places disponibles.`),
     download: "Télécharger le PDF",
     oui: "Répondre OUI sur WhatsApp",
     ouiText: (code: string) => `OUI, je souhaite ouvrir mon dossier (${code})`,
@@ -29,7 +32,7 @@ const TEXT = {
   en: {
     title: "Your eligibility report",
     file: "File",
-    valid: (d: string) => `Offer valid until ${d}, subject to available places.`,
+    valid: (d: string) => (brand.features.offersNote ? `Report valid until ${d}.` : `Offer valid until ${d}, subject to available places.`),
     download: "Download the PDF",
     oui: "Reply YES on WhatsApp",
     ouiText: (code: string) => `YES, I would like to open my file (${code})`,
@@ -47,9 +50,11 @@ const wa = (text: string) => `https://wa.me/${BRAND_WHATSAPP}?text=${encodeURICo
 
 export default async function ReportLinkPage({ params }: { params: { token: string } }) {
   const doc = /^[\w-]{32}$/.test(params.token)
-    ? await prisma.reportDocument.findUnique({ where: { token: params.token }, include: { candidate: { select: { code: true, locale: true } } } })
+    ? await prisma.reportDocument.findUnique({ where: { token: params.token }, include: { candidate: { select: { code: true, locale: true, reportLanguage: true } } } })
     : null;
-  const t = TEXT[doc?.candidate.locale === "en" ? "en" : "fr"];
+  const lang = reportLanguageOf(doc?.candidate ?? {});
+  const t = TEXT[lang];
+  const note = doc && brand.features.offersNote ? offersNote(reportDate(doc.sentAt ?? doc.depositedAt, lang), lang) : null;
   // Valable dès le dépôt du PDF : le lien part dans le message avant que l'équipe confirme l'envoi.
   const active = Boolean(doc && linkActive(doc));
 
@@ -76,6 +81,17 @@ export default async function ReportLinkPage({ params }: { params: { token: stri
             <p className="mt-1 text-sm text-gris">
               {t.valid(new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Africa/Douala" }).format(doc.validUntil))}
             </p>
+          )}
+          {note && (
+            <section className="mt-4 rounded-2xl border-2 border-rouge bg-[#FFF3D6] p-4">
+              <h2 className="flex items-start gap-2 text-[17px] font-extrabold leading-snug">
+                <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-rouge" aria-hidden="true" />
+                {note.title}
+              </h2>
+              <p className="mt-2 text-[15px]">{note.text}</p>
+              <p className="mt-2 text-[15px] font-bold">{note.promise}</p>
+              <p className="mt-2 text-[15px]">👉 {note.hurry}</p>
+            </section>
           )}
           {doc.blobUrl ? (
             <>

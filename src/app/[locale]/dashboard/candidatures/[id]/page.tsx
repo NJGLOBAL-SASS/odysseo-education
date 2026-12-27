@@ -1,6 +1,7 @@
 import { PROGRAM_BY_LEVEL } from "@/lib/pricing/tarifs";
 import { filledByLabel, mainContactLabel } from "@/lib/report/recipients";
-import { reportLanguageLabel } from "@/lib/report/language";
+import { claudeOffersNote } from "@/lib/report/offers-note";
+import { reportLanguageLabel, reportLanguageOf } from "@/lib/report/language";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, MessageCircle, Link2, PenLine, Globe, Mail, Smartphone, BellRing, Paperclip, Send } from "lucide-react";
@@ -199,7 +200,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
-          <CopyProfileButton text={profileText(candidate)} label={t("copyProfile")} done={t("copiedProfile")} />
+          <CopyProfileButton text={[profileText(candidate), ...claudeOffersNote(reportLanguageOf(candidate))].join("\n")} label={t("copyProfile")} done={t("copiedProfile")} />
           {brand.features.unreadPerMember && <MarkUnreadButton candidateId={candidate.id} />}
           {brand.features.emails && (
             <EmailComposerButton

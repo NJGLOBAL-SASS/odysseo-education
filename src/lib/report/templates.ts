@@ -6,6 +6,7 @@ import { brand } from "@/brand";
 import whatsapp from "../../../config/messages_whatsapp.json";
 import whatsappEn from "../../../config/messages_whatsapp.en.json";
 import { claudeLanguageLine, type ReportLang } from "./language";
+import { claudeOffersNote, parentNoteLine, withOffersNote } from "./offers-note";
 import { fillTemplate, type MessageVars } from "./reminders";
 
 export const SEND_TEMPLATES = [
@@ -34,7 +35,7 @@ export function pickSendTemplate(o: { cas?: string | null; service?: string | nu
 }
 
 export function sendTemplateText(key: SendTemplate, vars: MessageVars, lang: ReportLang = "fr") {
-  return fillTemplate((lang === "en" ? whatsappEn : whatsapp)[key], vars);
+  return withOffersNote(fillTemplate((lang === "en" ? whatsappEn : whatsapp)[key], vars), lang);
 }
 
 export interface ProfileForClaude {
@@ -76,6 +77,7 @@ export function profileForClaude(p: ProfileForClaude) {
     `Bourse : ${v(p.scholarship)}`,
     `Commentaire : ${v(p.comment)}`,
     claudeLanguageLine(p.language ?? "fr"),
+    ...claudeOffersNote(p.language ?? "fr"),
   ].join("\n");
 }
 
@@ -92,6 +94,7 @@ export function parentReportMessage(o: { parentName?: string | null; studentFirs
       o.link ? `📄 ${o.link}` : null,
       "",
       "The fee and the payment schedule are detailed in the report. We remain available for any question about the procedure and the financing.",
+      parentNoteLine("en"),
       `The ${brand.name} team`,
     ]
       .filter((l) => l !== null)
@@ -104,6 +107,7 @@ export function parentReportMessage(o: { parentName?: string | null; studentFirs
     o.link ? `📄 ${o.link}` : null,
     "",
     "Le tarif et l'échéancier sont détaillés dans le rapport. Nous restons à votre disposition pour toute question sur la procédure et le financement.",
+    parentNoteLine("fr"),
     `L'équipe ${brand.name}`,
   ]
     .filter((l) => l !== null)
