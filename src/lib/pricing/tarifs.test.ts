@@ -9,11 +9,11 @@ import { TARIFS, firstInstallment, formatFcfa, isSurDevis, tarifOf } from "./tar
 type O = { ref: string; cycle: string; familles: string[]; filieres: { famille: string }[]; publiable: boolean };
 const offres = (catalogue as unknown as { offres: O[] }).offres;
 
-test("catalogue PACK-12 : 26 offres de mars ajoutées, P-xx et MA-xx conservées", () => {
-  assert.equal(catalogue.meta.version, "2027.09-v3+2027.03-v1");
-  assert.equal(catalogue.meta.mise_a_jour, "2026-11-14");
-  assert.equal(offres.filter((o) => /^(P|MA)-/.test(o.ref)).length, 40);
-  assert.equal(offres.filter((o) => /^(L|B|MB)-/.test(o.ref)).length, 26);
+test("catalogue PACK-12 + B-08, MA-28, P-15 : aucune offre perdue", () => {
+  assert.equal(catalogue.meta.version, "2027.09-v4+2027.03-v1");
+  assert.equal(catalogue.meta.mise_a_jour, "2026-12-27");
+  assert.equal(offres.filter((o) => /^(P|MA)-/.test(o.ref)).length, 42);
+  assert.equal(offres.filter((o) => /^(L|B|MB)-/.test(o.ref)).length, 27);
   assert.equal(new Set(offres.map((o) => o.ref)).size, offres.length);
 });
 

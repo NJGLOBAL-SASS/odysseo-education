@@ -73,6 +73,14 @@ export interface Offer {
   cout_annuel_rmb?: number;
   frais_langue_rmb?: number | null;
   frais_candidature_rmb?: number | null;
+  /** MAJ-OFFRES 27/12/2026 : scolarité annuelle avant et après bourse (RMB), quand les deux sont connues. */
+  scolarite_origine_rmb_an?: number | null;
+  scolarite_apres_rmb_an?: number | null;
+  /**
+   * Jour d'ouverture des candidatures à l'université. Renseigné : `date_limite` est notre date d'arrêt
+   * (dossiers déposés dès l'ouverture), pas celle de l'université.
+   */
+  ouverture_candidatures?: string;
   /**
    * ODY-53 : offre lue dans la base (vue offers_open) et non dans le JSON. Les champs ci-dessous
    * n'existent que pour ces offres.
@@ -139,6 +147,7 @@ export interface PublicRecommendation {
   langue: string;
   duree: string | null;
   date_limite: string | null;
+  ouverture_candidatures?: string;
   filieres_correspondantes: string[];
 }
 

@@ -46,6 +46,11 @@ _Tirée des 11 rapports envoyés du 14 au 19/11/2026 (voir `exemples/` et `../re
 - On ne dit jamais non : on redirige vers le bon chemin (Master avant Doctorat, Master boursier au lieu d'une année de langue payante, langue puis MBBS) et on explique pourquoi c'est mieux pour l'étudiant.
 - Le réalisme sur la bourse est dit franchement, puis immédiatement suivi d'une solution et d'un engagement (caution remboursée).
 
+## Scolarité d'origine et date d'arrêt (27/12/2026)
+- **Pour chaque offre**, la scolarité d'origine est écrite à côté du montant après bourse quand elle est connue. Jamais de montant inventé.
+- **MA-28 et P-15** : la date est notre date d'arrêt, pas celle de l'université. Écrire « Dossiers acceptés jusqu'au 30/03/2027 » et « Candidatures déposées dès l'ouverture, le 30/03/2027 ».
+- Ces phrases sont déjà dans le profil copié depuis la fiche dossier.
+
 ## Offres évolutives : textes fixes insérés par le code
 Le rapport est une photo des offres ouvertes le jour de l'analyse. Deux textes fixes, jamais générés par l'IA :
 - **Sous le tableau des offres** (petit texte gris) : « Offres ouvertes au {date_emission}. Les places dépendent des dates limites et des quotas des universités : à l'ouverture de votre dossier, nous confirmons les offres encore disponibles et, si l'une a fermé, nous vous proposons la meilleure offre équivalente du moment. »

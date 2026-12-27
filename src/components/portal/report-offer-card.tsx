@@ -15,11 +15,11 @@ const ROLE_STYLE: Record<string, string> = {
 export function ReportOfferCard({ offer }: { offer: ReportOfferView }) {
   const t = useTranslations("portal");
   const locale = useLocale();
-  const date = offer.date_limite
-    ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(
-        new Date(`${offer.date_limite}T00:00:00Z`),
-      )
-    : null;
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(
+      new Date(`${iso}T00:00:00Z`),
+    );
+  const date = offer.date_limite ? fmt(offer.date_limite) : null;
   return (
     <article className="card overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-bord px-4 py-2.5">
@@ -43,9 +43,10 @@ export function ReportOfferCard({ offer }: { offer: ReportOfferView }) {
         )}
         {date && (
           <p className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-rouge-fonce">
-            <CalendarClock className="h-4 w-4" /> {t("report.deadline", { date })}
+            <CalendarClock className="h-4 w-4" /> {t(offer.ouverture_candidatures ? "report.acceptedUntil" : "report.deadline", { date })}
           </p>
         )}
+        {offer.ouverture_candidatures && <p className="mt-1 text-[13px] text-gris">{t("report.submittedAtOpening", { date: fmt(offer.ouverture_candidatures) })}</p>}
       </div>
     </article>
   );

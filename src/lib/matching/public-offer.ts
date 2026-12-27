@@ -18,6 +18,7 @@ export function toPublicRecommendation(o: Offer, r: Recommendation, locale = "fr
     langue: tr(o.langue),
     duree: o.duree ? tr(o.duree) : null,
     date_limite: o.date_limite,
+    ...(o.ouverture_candidatures ? { ouverture_candidatures: o.ouverture_candidatures } : {}),
     filieres_correspondantes: r.filieres_correspondantes,
   };
 }
@@ -30,6 +31,10 @@ export function toPublicRecommendation(o: Offer, r: Recommendation, locale = "fr
 const EN_REPLACEMENTS: [RegExp, string][] = [
   // Avant le remplacement de « : ».
   // PACK-12 (langue, licence, médecine — rentrée de mars 2027).
+  [/Scolarité après bourse/g, "Tuition after scholarship"],
+  [/Scolarité réduite à/g, "Tuition reduced to"],
+  [/Chambre double/g, "Double room"],
+  [/au lieu de/g, "instead of"],
   [/Pas de chinois exigé : 6 mois de langue sur place, puis la licence/g, "No Chinese required: 6 months of language on site, then the Bachelor's"],
   [/Scolarité et logement gratuits possibles/g, "Free tuition and accommodation possible"],
   [/Bourse au mérite : (.+?) selon la catégorie/g, "Merit scholarship: $1 depending on category"],

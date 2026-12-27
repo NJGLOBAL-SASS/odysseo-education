@@ -57,8 +57,10 @@ export function listOffers() {
 }
 
 /** Offres soumises au moteur : celles de la base doivent laisser 10 jours pour monter le dossier (ODY-53 §7). */
-function matchingPool() {
-  return allOffers.filter((o) => !o.db || (o.db.joursRestants ?? 999) >= 10);
+function matchingPool(today: Date) {
+  const day = today.toISOString().slice(0, 10);
+  // Repli JSON (base muette) : une offre fermée ne doit pas revenir.
+  return allOffers.filter((o) => (o.db ? (o.db.joursRestants ?? 999) >= 10 : !o.date_limite || o.date_limite >= day));
 }
 
 /**
@@ -102,11 +104,11 @@ export function moteurVersionFor(cycle: MatchingResult["cycle"]) {
 export function recommendForCandidate(input: CandidateForMatching, locale = "fr", today: Date = new Date()): MatchingResult {
   // ODY-53 §7 : niveau ramené à ce que permet le diplôme (BTS → Licence, jamais Master).
   const c = { ...input, targetLevel: niveauAccessible(input.targetLevel, input.highestDegree) };
-  const main = runEngines(c, filterPool(matchingPool(), input, today), input.budgetFcfaMax, locale, today);
+  const main = runEngines(c, filterPool(matchingPool(today), input, today), input.budgetFcfaMax, locale, today);
   // ODY-56 · Bloc 1 : l'autre rentrée, mêmes filtres éliminatoires, gardée si nettement meilleure.
   const other = OTHER_INTAKE[input.targetIntake ?? ""];
   if (!other) return main;
-  const alt = runEngines(c, filterPool(matchingPool(), { ...input, targetIntake: other }, today), input.budgetFcfaMax, locale, today);
+  const alt = runEngines(c, filterPool(matchingPool(today), { ...input, targetIntake: other }, today), input.budgetFcfaMax, locale, today);
   const offersOf = (r: MatchingResult) => r.stored.map((x) => byRef.get(x.ref)).filter((o): o is Offer => Boolean(o));
   const keep = new Set(clearlyBetter(offersOf(main), offersOf(alt)).map((o) => o.ref));
   if (!keep.size) return main;

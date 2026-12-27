@@ -7,6 +7,7 @@ import type { Candidate } from "@prisma/client";
 import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { liveTexts } from "@/brand/audy/live-texts";
 import { getOffer } from "@/lib/matching/catalogue";
+import { deadlineText, tuitionText } from "@/lib/matching/offer-text";
 import { SOURCES, type Source } from "@/lib/live/sources";
 import { APP_TIME_ZONE } from "@/lib/utils";
 
@@ -37,7 +38,7 @@ export function profileText(c: Candidate, now = new Date()): string {
     .map((r) => {
       const o = getOffer(r.ref!);
       const masked = o?.db?.nomMasque ?? (o ? "Université ***" : null);
-      return [r.ref, v(masked), v(o?.ville), ROLES[r.role ?? ""] ?? v(r.role)].join(" – ");
+      return [r.ref, v(masked), v(o?.ville), ROLES[r.role ?? ""] ?? v(r.role), o && tuitionText(o), o && deadlineText(o)].filter(Boolean).join(" – ");
     });
 
   return [
