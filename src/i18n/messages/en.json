@@ -1567,8 +1567,8 @@
         "roles": {
           "ambitieuse": "Ambitious",
           "cible": "Target",
-          "securite": "Safety"
-        }, "otherIntake": "other intake", "deadline": "Deadline: {date}", "deadlineTbc": "Deadline: to be confirmed"
+          "securite": "Safety", "alternative": "Alternative"
+        }, "example": "example, to be confirmed", "otherIntake": "other intake", "deadline": "Deadline: {date}", "deadlineTbc": "Deadline: to be confirmed"
       },
       "rows": {
         "whatsapp": "WhatsApp",

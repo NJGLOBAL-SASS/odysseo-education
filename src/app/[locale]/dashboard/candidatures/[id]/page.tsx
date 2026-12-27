@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/dashboard/status-badge";
 import { InternalNotes } from "@/components/dashboard/internal-notes";
 import { EmailComposerButton } from "@/components/dashboard/email-composer";
 import { CandidateDocuments } from "@/components/dashboard/documents/candidate-documents";
-import { getOffer } from "@/lib/matching/catalogue";
+import { getOffer, getReferenceOffer } from "@/lib/matching/catalogue";
 import { matchingFor } from "@/lib/report/draft";
 import { getInternalOffer } from "@/lib/matching/internes";
 import type { StoredRecommendation } from "@/lib/matching/types";
@@ -119,22 +119,26 @@ export default async function CandidateDetailPage({ params }: { params: { locale
   if (brand.id === "audy" && session?.user?.id) await markRead(session.user.id, candidate.id);
   const recommendations = (Array.isArray(candidate.recommendations) ? candidate.recommendations : []) as unknown as StoredRecommendation[];
   // ODY-56 · Bloc 1 : offres d'une autre rentrée, nettement meilleures (calculées à l'affichage).
-  const alternative = recommendations.length ? matchingFor(candidate).alternative : null;
-  const recoRow = (reco: StoredRecommendation, other: boolean) => {
-    const offer = getOffer(reco.ref);
+  // Aussi quand aucune offre n'existe pour la rentrée demandée : c'est là qu'elles servent le plus.
+  const matching = candidate.matchingVersion || recommendations.length ? matchingFor(candidate) : null;
+  const alternative = matching?.alternative;
+  const indicative = matching?.indicative;
+  const recoRow = (reco: StoredRecommendation, other: boolean, example = false) => {
+    const offer = example ? getReferenceOffer(reco.ref) : getOffer(reco.ref);
     const internal = getInternalOffer(reco.ref);
     return (
       <li key={reco.ref} className="py-2.5 text-sm">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-mono text-xs font-bold">{reco.ref}</span>
           <span className="rounded-full bg-fond px-2 py-0.5 text-xs font-semibold">{t(`recommendations.roles.${reco.role}`)}</span>
+          {example && <span className="rounded-full bg-rouge/10 px-2 py-0.5 text-xs font-semibold text-rouge">{t("recommendations.example")}</span>}
           {other && <span className="rounded-full bg-rouge/10 px-2 py-0.5 text-xs font-semibold text-rouge">{t("recommendations.otherIntake")}</span>}
           <b className="min-w-0 break-words">{internal?.universite ?? "—"}</b>
         </div>
         <p className="mt-0.5 text-xs text-gris">
           {[
             offer?.lieu_affiche,
-            offer && (offer.date_limite ? t("recommendations.deadline", { date: offer.date_limite.split("-").reverse().join("/") }) : t("recommendations.deadlineTbc")),
+            offer && !example && (offer.date_limite ? t("recommendations.deadline", { date: offer.date_limite.split("-").reverse().join("/") }) : t("recommendations.deadlineTbc")),
             internal?.partenaire && `${t("recommendations.partner")} : ${internal.partenaire}`,
           ]
             .filter(Boolean)
@@ -199,7 +203,7 @@ export default async function CandidateDetailPage({ params }: { params: { locale
           >
             <MessageCircle className="h-4 w-4" /> {t("whatsapp")}
           </a>
-          <CopyProfileButton text={profileText(candidate)} label={t("copyProfile")} done={t("copiedProfile")} />
+          <CopyProfileButton text={profileText(candidate, new Date(), { alternative, indicative })} label={t("copyProfile")} done={t("copiedProfile")} />
           {brand.id === "audy" && <MarkUnreadButton candidateId={candidate.id} />}
           {brand.features.emails && (
             <EmailComposerButton
@@ -308,6 +312,13 @@ export default async function CandidateDetailPage({ params }: { params: { locale
                   <p className="text-sm font-bold">{alternative.title}</p>
                   <p className="mt-0.5 text-xs text-gris">{alternative.text}</p>
                   <ol className="mt-1 divide-y divide-bord">{alternative.stored.map((reco) => recoRow(reco, true))}</ol>
+                </div>
+              )}
+              {indicative && (
+                <div className="mt-4 rounded-[10px] border border-dashed border-rouge bg-fond p-3">
+                  <p className="text-sm font-bold">{indicative.title}</p>
+                  <p className="mt-0.5 text-xs text-gris">{indicative.text}</p>
+                  <ol className="mt-1 divide-y divide-bord">{indicative.stored.map((reco) => recoRow(reco, false, true))}</ol>
                 </div>
               )}
             </section>

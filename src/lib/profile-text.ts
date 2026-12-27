@@ -6,7 +6,7 @@ import type { Candidate } from "@prisma/client";
 
 import { bacSeriesLabel, budgetLabel, optionLabel } from "@/lib/intake-labels";
 import { liveTexts } from "@/brand/audy/live-texts";
-import { getOffer } from "@/lib/matching/catalogue";
+import { getOffer, getReferenceOffer, type MatchingResult } from "@/lib/matching/catalogue";
 import { deadlineText, tuitionText } from "@/lib/matching/offer-text";
 import { SOURCES, type Source } from "@/lib/live/sources";
 import { APP_TIME_ZONE } from "@/lib/utils";
@@ -17,7 +17,7 @@ const ROLES: Record<string, string> = { ambitieuse: "ambitieuse", cible: "cible"
  * ODY-55 §5 : « Copier le profil complet » de la fiche candidature, au format exact demandé.
  * Champ vide = « — » (jamais omis). Le numéro de passeport n'est JAMAIS copié.
  */
-export function profileText(c: Candidate, now = new Date()): string {
+export function profileText(c: Candidate, now = new Date(), extra: Pick<MatchingResult, "alternative" | "indicative"> = {}): string {
   const v = (x: unknown) => (x === null || x === undefined || String(x).trim() === "" ? "—" : String(x).trim());
   const day = (d: Date | null | undefined, tz = APP_TIME_ZONE) =>
     d ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: tz }).format(d) : "—";
@@ -33,13 +33,15 @@ export function profileText(c: Candidate, now = new Date()): string {
       ? `${optionLabel("englishCertificate", c.englishCertificate)}${c.englishScore != null ? ` ${c.englishScore}` : ""}`
       : "aucun";
   const recos = Array.isArray(c.recommendations) ? (c.recommendations as { ref?: string; role?: string }[]) : [];
-  const offers = recos
-    .filter((r) => r?.ref)
-    .map((r) => {
-      const o = getOffer(r.ref!);
+  const line = (r: { ref?: string; role?: string }, example = false) => {
+      const o = example ? getReferenceOffer(r.ref!) : getOffer(r.ref!);
       const masked = o?.db?.nomMasque ?? (o ? "Université ***" : null);
-      return [r.ref, v(masked), v(o?.ville), ROLES[r.role ?? ""] ?? v(r.role), o && tuitionText(o), o && deadlineText(o)].filter(Boolean).join(" – ");
-    });
+      return [r.ref, v(masked), v(o?.ville), ROLES[r.role ?? ""] ?? v(r.role), o && tuitionText(o), o && !example && deadlineText(o)].filter(Boolean).join(" – ");
+    };
+  const offers = recos.filter((r) => r?.ref).map((r) => line(r));
+  // Blocs séparés dans le rapport : jamais mélangés aux offres ouvertes de la rentrée demandée.
+  const block = (b: { title: string; text: string; stored: { ref: string; role: string }[] } | null | undefined, example: boolean) =>
+    b ? [`${b.title} : ${b.stored.map((r) => line(r, example)).join(" ; ")}. ${b.text}`] : [];
 
   return [
     `Demande ${c.code} · reçue le ${day(c.createdAt)} · source ${v(source)}`,
@@ -63,6 +65,8 @@ export function profileText(c: Candidate, now = new Date()): string {
     `Budget : ${v(budgetLabel(c))} · Relevé bancaire possible : ${v(optionLabel("bankStatement", c.bankStatement))}`,
     `Démarrage : ${v(optionLabel("startReadiness", c.startReadiness))} · Paiement par : ${v(optionLabel("payer", c.payer))}`,
     `Offres proposées par le moteur : ${offers.length ? offers.join(" ; ") : "—"}`,
+    ...block(extra.alternative, false),
+    ...block(extra.indicative, true),
     `Commentaire : ${v(c.internalNotes)}`,
   ].join("\n");
 }
