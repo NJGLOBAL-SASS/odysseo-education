@@ -1,6 +1,6 @@
 /**
  * Jetons de marque dans les textes (i18n, messages WhatsApp, relances) : {brandName},
- * {brand}, {brandUpper}, {brandEmail}, {brandWhatsapp}, {brandPortal}.
+ * {brand}, {brandUpper}, {brandEmail}, {brandWhatsapp}, {brandPortal}, {replyHours} (délai de réponse).
  * Ils sont remplacés au chargement, avant tout formatage : t.raw() et les messages
  * ICU reçoivent donc un texte déjà « marqué ».
  */
@@ -13,11 +13,12 @@ export function brandTokens(b: Brand = activeBrand): Record<string, string> {
     brandUpper: b.upperName,
     brandEmail: b.contacts.email,
     brandWhatsapp: b.contacts.whatsappDisplay,
+    replyHours: String(b.replyHours),
     brandPortal: b.portalHostname.split(".")[0],
   };
 }
 
-const TOKEN = /\{(brandName|brandUpper|brandEmail|brandWhatsapp|brandPortal|brand)\}/g;
+const TOKEN = /\{(brandName|brandUpper|brandEmail|brandWhatsapp|brandPortal|replyHours|brand)\}/g;
 
 /** Remplace les jetons de marque dans une chaîne (les autres {variables} sont laissées telles quelles). */
 export function applyBrandTokens(text: string, b: Brand = activeBrand): string {

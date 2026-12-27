@@ -292,8 +292,8 @@ export async function notifyCandidateConfirmation(candidate: Candidate) {
       }</p>
       <p style="margin:16px 0 0;font-size:14px;color:${brand.colors.muted}">${
         en
-          ? "Next step: our team reviews your profile and gets back to you within 48 hours."
-          : "Prochaine étape : notre équipe étudie votre profil et revient vers vous sous 48 heures."
+          ? `Next step: our team reviews your profile and gets back to you within ${brand.replyHours} hours.`
+          : `Prochaine étape : notre équipe étudie votre profil et revient vers vous sous ${brand.replyHours} heures.`
       }</p>`,
   });
 

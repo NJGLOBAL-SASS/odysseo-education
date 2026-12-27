@@ -36,6 +36,7 @@ import { brand } from "@/brand";
 import { DISCOVERY_OPTIONS, SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { attachableLiveId } from "@/lib/live/server";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
+import { countFormEvent } from "@/lib/form-counters-server";
 import { strictIntakeIssues } from "@/lib/strict-intake";
 
 export async function POST(req: NextRequest) {
@@ -264,6 +265,8 @@ export async function POST(req: NextRequest) {
       data: { candidateId: candidate.id },
     })
     .catch((err) => console.error("[brouillon] marquage impossible :", err));
+
+  await countFormEvent("sent");
 
   if (partner) {
     await prisma.referralEvent.create({

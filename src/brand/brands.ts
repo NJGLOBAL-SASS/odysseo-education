@@ -124,6 +124,11 @@ export interface Brand {
     whatsappGroup: string;
     city: string;
   };
+  /**
+   * Délai de réponse annoncé aux étudiants, en heures (jeton {replyHours} dans les textes).
+   * Un seul délai partout sur le site : n'annoncer que ce que l'équipe tient.
+   */
+  replyHours: number;
   /** Devise secondaire affichée entre parenthèses après les prix FCFA (null = aucune). rate = FCFA pour 1 unité. */
   currency: { primary: "XAF"; secondary: null | "EUR"; rate: number; round: number };
   features: {

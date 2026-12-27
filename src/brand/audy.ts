@@ -75,6 +75,7 @@ export const AUDY: Brand = {
     whatsappGroup: "",
     city: "Zhenjiang",
   },
+  replyHours: 24,
   // Euro (décision du fondateur, remplace ODY-50 D7) : parité fixe 1 € = 655,957 FCFA, arrondi à la dizaine.
   currency: { primary: "XAF", secondary: "EUR", rate: 655.957, round: 10 },
   // D12 : pas d'e-mails tant qu'Audy n'a pas d'adresse (repli WhatsApp).

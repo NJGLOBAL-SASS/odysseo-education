@@ -13,10 +13,13 @@ import { StepValidation } from "./step-validation";
 import { validateStep } from "./validate-step";
 import { BAC_DETAIL_SHOWN, asksBacSeries, normalizePassportNumber, usesBacSeriesMenu } from "@/lib/qualification";
 import { emptyDraft, type IntakeDraft, type StepErrors, type ReferralInfo } from "./types";
+import { Link } from "@/i18n/navigation";
+import { DRAFT_RETENTION_DAYS } from "@/lib/retention";
 import { Spinner } from "@/components/ui/spinner";
 import { getAttributionClient, looksLikeOfferRef } from "@/lib/attribution";
 import { getMetaBrowserIds, hasMarketingConsent } from "@/lib/tracking/meta-pixel";
 import { trackFormStepView, trackFormSubmitSuccess } from "@/lib/tracking/events";
+import type { ClientFormEvent } from "@/lib/form-counters";
 import { brand, brandKey } from "@/brand";
 import { discoveryFromSource, sourceFromCookieHeader } from "@/lib/live/sources";
 import { LiveWelcome } from "./live-welcome";
@@ -55,6 +58,21 @@ function saveServerDraft(step: number, data: IntakeDraft, locale: string) {
       if (json?.id) localStorage.setItem(SERVER_DRAFT_KEY, json.id);
     })
     .catch(() => {});
+}
+
+/** O5 : ouverture et étapes terminées, une fois par visite, sans aucune donnée saisie. */
+function countStep(event: ClientFormEvent) {
+  try {
+    const key = brandKey(`form_${event}`);
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Navigation privée : compté quand même.
+  }
+  const body = JSON.stringify({ event });
+  if (!navigator.sendBeacon?.("/api/candidatures/etape", body)) {
+    fetch("/api/candidatures/etape", { method: "POST", body, keepalive: true }).catch(() => {});
+  }
 }
 
 type StoredDraft = { step: number; data: Partial<IntakeDraft> };
@@ -169,6 +187,8 @@ export function IntakeForm() {
   const [offerRef, setOfferRef] = useState("");
   const draftRestored = useRef(false);
   const degreeOptions = t.raw("fields.degree.options") as string[];
+
+  useEffect(() => countStep("open"), []);
 
   // Brouillon : restauré une fois au chargement, puis enregistré à chaque modification.
   useEffect(() => {
@@ -288,6 +308,7 @@ export function IntakeForm() {
     if (Object.keys(stepErrors).length > 0) return;
 
     if (step < STEP_COUNT - 1) {
+      countStep(`step${step + 1}` as ClientFormEvent);
       saveServerDraft(step + 1, data, locale);
       setStep((s) => s + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -364,6 +385,19 @@ export function IntakeForm() {
     }
   }
 
+  const draftNotice = (
+    <p className="mt-3 text-[13px] leading-snug text-gris">
+      {t.rich("draftNotice", {
+        days: DRAFT_RETENTION_DAYS,
+        link: (c) => (
+          <Link href="/confidentialite" target="_blank" className="font-semibold underline">
+            {c}
+          </Link>
+        ),
+      })}
+    </p>
+  );
+
   if (result) {
     const firstName = data.fullName.trim().split(/\s+/).slice(-1)[0] || "";
     return (
@@ -392,6 +426,7 @@ export function IntakeForm() {
               if (!["week", "month", "browsing"].includes(data.startReadiness)) e.startReadiness = t("errors.required");
               setErrors(e);
               if (Object.keys(e).length > 0 || !gateAnswered(data.passportStatus, data.startReadiness)) return;
+              countStep("gate");
               setData((d) => ({ ...d, gateDone: true }));
               setStep(0);
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -477,6 +512,7 @@ export function IntakeForm() {
             {!submitting && step < STEP_COUNT - 1 && <ChevronRight className="h-4 w-4" />}
           </button>
         </div>
+        {step === 0 && draftNotice}
       </div>
     </div>
   );

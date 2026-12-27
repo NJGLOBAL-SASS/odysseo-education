@@ -66,6 +66,8 @@ export const ODYSSEO: Brand = {
     whatsappGroup: "https://chat.whatsapp.com/KiK1e7WXWhG98uE9hpCKaO",
     city: "Zhenjiang",
   },
+  // Décision D4 : 48 h tant que le fondateur n'a pas confirmé que l'équipe tient 24 h.
+  replyHours: 48,
   currency: { primary: "XAF", secondary: null, rate: 655.957, round: 10 },
   features: { partners: true, liveTracking: false, emails: true, strictIntake: false, business: false },
   pdf: {

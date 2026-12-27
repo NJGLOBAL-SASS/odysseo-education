@@ -5,8 +5,9 @@ import { LegalPageShell, LegalSection } from "@/components/legal/legal-page-shel
 import { Link } from "@/i18n/navigation";
 import { legalPageMetadata } from "@/lib/seo";
 import { brand } from "@/brand";
+import { DRAFT_RETENTION_DAYS, PROSPECT_RETENTION_MONTHS } from "@/lib/retention";
 
-const LAST_UPDATED = { fr: "10 novembre 2026", en: "November 10, 2026" };
+const LAST_UPDATED = { fr: "27 décembre 2026", en: "December 27, 2026" };
 const CONTACT = brand.contacts.email;
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
@@ -41,8 +42,29 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
             <li>
               <strong>Application form</strong> (<Link href="/postuler">/postuler</Link>): full name, WhatsApp number,
               <strong> email address</strong>, date of birth, country/city, parent or guardian details (if you are a minor
-              or declare one), academic background, study project, passport status, English level, funding plan, how you
-              found us and, if relevant, the partner who referred you.
+              or declare one), academic background (including your average), study project, yearly budget, passport status,
+              English level, who will pay for the support, how you found us and, if relevant, the partner who referred you.
+            </li>
+            <li>
+              <strong>Passport and transcripts</strong>: if your passport is valid, its number and expiry date; and the
+              photos you add to the form (passport, transcripts). These files are stored privately and only our team can
+              open them.
+            </li>
+            <li>
+              <strong>Form in progress</strong>: from the end of the first step, your answers are saved <strong>before you
+              send the form</strong>, on your device and on our server, so that you can pick up where you left off and we
+              can write to you on WhatsApp if you do not finish. The passport number and your consent are never part of
+              the copy kept on our server.
+            </li>
+            {brand.features.strictIntake && (
+              <li>
+                <strong>Short answer</strong> (no valid passport yet, or just looking): full name, WhatsApp number, country
+                and, if you give them, the level and field you want. We use them to write back to you when you are ready.
+              </li>
+            )}
+            <li>
+              <strong>Form statistics</strong>: how many times the form is opened and each step completed per day, with no
+              name, number or identifier.
             </li>
             <li>
               <strong>Partnership request</strong> (<Link href="/partenaires">/partenaires</Link>): full name, email,
@@ -108,6 +130,14 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
           <ul>
             <li>Application data and related emails: for the duration of your application process, then for a reasonable follow-up and archiving period.</li>
             <li>
+              Forms started but not sent: {DRAFT_RETENTION_DAYS} days after your last answer, then deleted with the photos
+              you had added.
+            </li>
+            {brand.features.strictIntake && (
+              <li>Short answers: {PROSPECT_RETENTION_MONTHS} months after our last exchange, then deleted.</li>
+            )}
+            <li>Passport number and photos sent with the form: kept with your application and deleted with it.</li>
+            <li>
               Documents sent from your student space (passport, diplomas, transcripts…): stored privately, accessible only to the{" "}
               {brand.shortName} team and sent to universities and their partners for your application only. They are kept until 12 months
               after your file is closed (or after your arrival in China), then deleted.
@@ -160,9 +190,31 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
           <li>
             <strong>Formulaire de candidature</strong> (<Link href="/postuler">/postuler</Link>) : nom et prénom, numéro
             WhatsApp, <strong>adresse email</strong>, date de naissance, pays/ville, coordonnées du parent ou tuteur (si
-            vous êtes mineur ou en déclarez un), parcours scolaire, projet d'études, statut du passeport, niveau
-            d'anglais, mode de financement, la façon dont vous nous avez connus et, le cas échéant, le partenaire qui
-            vous a orienté.
+            vous êtes mineur ou en déclarez un), parcours scolaire (dont votre moyenne), projet d'études, budget annuel,
+            statut du passeport, niveau d'anglais, qui paiera l'accompagnement, la façon dont vous nous avez connus et,
+            le cas échéant, le partenaire qui vous a orienté.
+          </li>
+          <li>
+            <strong>Passeport et relevés de notes</strong> : si votre passeport est valide, son numéro et sa date
+            d'expiration ; et les photos que vous ajoutez au formulaire (passeport, relevés). Ces fichiers sont stockés de
+            façon privée et seule notre équipe peut les ouvrir.
+          </li>
+          <li>
+            <strong>Formulaire en cours</strong> : dès la fin de la première étape, vos réponses sont enregistrées{" "}
+            <strong>avant l'envoi</strong>, sur votre appareil et sur notre serveur, pour que vous puissiez reprendre là où
+            vous vous êtes arrêté et que nous puissions vous écrire sur WhatsApp si vous ne terminez pas. Le numéro de
+            passeport et votre consentement ne font jamais partie de la copie gardée sur notre serveur.
+          </li>
+          {brand.features.strictIntake && (
+            <li>
+              <strong>Réponse courte</strong> (pas encore de passeport valide, ou simple renseignement) : nom et prénom,
+              numéro WhatsApp, pays et, si vous les donnez, le niveau et le domaine souhaités. Elles servent à vous
+              recontacter quand vous serez prêt.
+            </li>
+          )}
+          <li>
+            <strong>Statistiques du formulaire</strong> : nombre d'ouvertures et d'étapes terminées par jour, sans nom,
+            numéro ni identifiant.
           </li>
           <li>
             <strong>Demande de partenariat</strong> (<Link href="/partenaires">/partenaires</Link>) : nom et prénom, email,
@@ -233,6 +285,14 @@ export default function PrivacyPolicyPage({ params }: { params: { locale: string
       <LegalSection title="5. Durée de conservation">
         <ul>
           <li>Dossier de candidature et emails associés : pendant la durée de votre procédure, puis pendant une durée raisonnable de suivi et d'archivage.</li>
+          <li>
+            Formulaires commencés mais non envoyés : {DRAFT_RETENTION_DAYS} jours après votre dernière réponse, puis effacés
+            avec les photos que vous aviez ajoutées.
+          </li>
+          {brand.features.strictIntake && (
+            <li>Réponses courtes : {PROSPECT_RETENTION_MONTHS} mois après notre dernier échange, puis effacées.</li>
+          )}
+          <li>Numéro de passeport et photos envoyés avec le formulaire : conservés avec votre dossier, et effacés avec lui.</li>
           <li>
             Documents envoyés depuis votre espace étudiant (passeport, diplômes, relevés…) : stockés de façon privée,
             accessibles uniquement à l'équipe {brand.shortName} et transmis aux universités et à leurs partenaires pour votre seule

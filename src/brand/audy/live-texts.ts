@@ -69,7 +69,7 @@ const FR: LiveTexts = {
   },
   banner: {
     title: (b) => `Bienvenue depuis le live d'${b.split(" ")[0]} !`,
-    text: "Vous êtes au bon endroit : remplissez le formulaire, votre rapport gratuit arrive sous 24 h sur WhatsApp.",
+    text: `Vous êtes au bon endroit : remplissez le formulaire, votre rapport gratuit arrive sous ${brand.replyHours} h sur WhatsApp.`,
   },
   wa: {
     greeting: `Bonjour ${brand.shortName}`,
@@ -156,7 +156,7 @@ const EN: LiveTexts = {
   },
   banner: {
     title: (b) => `Welcome from ${b.split(" ")[0]}'s live!`,
-    text: "You are in the right place: fill in the form and your free report arrives within 24 hours on WhatsApp.",
+    text: `You are in the right place: fill in the form and your free report arrives within ${brand.replyHours} hours on WhatsApp.`,
   },
   wa: {
     greeting: `Hello ${brand.shortName}`,

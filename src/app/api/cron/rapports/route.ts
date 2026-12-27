@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { notifyTeamAlert } from "@/lib/notifications";
 import { listInclude, remindersDueToday, summarize } from "@/lib/report/server";
 import { CATALOGUE_VERSION } from "@/lib/matching/catalogue";
+import { purgeStaleIntake } from "@/lib/retention-server";
 import { ensureCatalogue } from "@/lib/matching/catalogue";
 
 /**
@@ -15,6 +16,12 @@ export async function GET(req: NextRequest) {
   await ensureCatalogue();
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // O4 : brouillons de plus de 60 jours et prospects de plus de 12 mois effacés, avec leurs fichiers.
+  const purged = await purgeStaleIntake().catch((err) => {
+    console.error("[conservation] effacement impossible :", err);
+    return null;
+  });
+  if (purged && (purged.drafts || purged.prospects)) console.info("[conservation] effacés :", purged);
   const [due, rows] = await Promise.all([
     remindersDueToday(),
     prisma.candidate.findMany({ where: { createdAt: { gte: new Date(Date.now() - 180 * 86_400_000) } }, include: listInclude }),

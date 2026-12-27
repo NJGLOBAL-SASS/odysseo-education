@@ -1182,20 +1182,32 @@ model Offer {
 
 // ODY-55 : brouillon du formulaire, enregistré à chaque étape (liste « Abandons » du dashboard).
 model IntakeDraft {
-  id           String    @id @default(cuid())
-  whatsapp     String
-  fullName     String?   @map("full_name")
-  step         Int       @default(1)
-  data         Json      @default("{}")
-  locale       String    @default("fr")
-  source       String?
-  candidateId  String?   @map("candidate_id")
-  followedUpAt DateTime? @map("followed_up_at") @db.Timestamptz
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  id            String    @id @default(cuid())
+  whatsapp      String
+  fullName      String?   @map("full_name")
+  step          Int       @default(1)
+  data          Json      @default("{}")
+  locale        String    @default("fr")
+  source        String?
+  candidateId   String?   @map("candidate_id")
+  followedUpAt  DateTime? @map("followed_up_at") @db.Timestamptz
+  followedUpBy  String?   @map("followed_up_by") // membre qui a fait la dernière relance
+  followUpCount Int       @default(0) @map("follow_up_count")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@index([candidateId, updatedAt], map: "intake_drafts_open_idx")
   @@map("intake_drafts")
+}
+
+/// O5 : compteurs quotidiens du formulaire (ouvertures, étapes), sans donnée personnelle.
+model FormCounter {
+  day   DateTime @db.Date
+  event String // voir src/lib/form-counters.ts
+  count Int      @default(0)
+
+  @@id([day, event])
+  @@map("form_counters")
 }
 
 /// ODY-58 : « réponse courte » du formulaire (pas de passeport valide, ou « je me renseigne »).

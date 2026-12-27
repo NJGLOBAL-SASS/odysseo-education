@@ -100,7 +100,7 @@ export function StepVous({
           error={errors.dateOfBirth}
         />
         {age !== null && age >= 12 && age <= 65 && (
-          <p className="mt-1 text-[13px] text-gris">Âge : {age}</p>
+          <p className="mt-1 text-[13px] text-gris">{t("ageLine", { age })}</p>
         )}
       </Field>
 

@@ -6,6 +6,7 @@ import { isAcceptablePhone } from "@/lib/phone";
 import { normalizePhone } from "@/lib/validations/intake";
 import { SOURCE_COOKIE, parseSourceParam } from "@/lib/live/sources";
 import { PROSPECT_REASONS, followUpDate } from "@/lib/strict-intake";
+import { countFormEvent } from "@/lib/form-counters-server";
 import { brand } from "@/brand";
 
 /**
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
         .updateMany({ where: { id: d.draftId, candidateId: null }, data: { candidateId: `prospect:${prospect.id}` } })
         .catch(() => {});
     }
+    if (!existing) await countFormEvent("short");
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[prospects] enregistrement impossible :", err);

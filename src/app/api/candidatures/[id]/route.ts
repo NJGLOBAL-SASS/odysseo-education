@@ -128,6 +128,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   ].filter((u): u is string => Boolean(u) && /^https:\/\//.test(u as string));
 
   await prisma.candidate.delete({ where: { id: c.id } });
+  // Le brouillon du formulaire garde une copie des réponses : effacé avec le dossier.
+  await prisma.intakeDraft.deleteMany({ where: { candidateId: c.id } });
   await deleteBlobs(urls);
   console.info(`[candidatures] dossier ${c.code} supprimé par ${session.user.email ?? session.user.id} (${urls.length} fichiers)`);
   return NextResponse.json({ ok: true, code: c.code, files: urls.length });
