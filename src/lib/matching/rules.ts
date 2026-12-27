@@ -119,3 +119,31 @@ export function clearlyBetter(main: Offer[], alts: Offer[], max = ALT_MAX): Offe
     })
     .slice(0, max);
 }
+
+/* ─── 27/12/2026 · Rentrée future pas encore ouverte : exemples à titre indicatif ─────────── */
+
+/** Les universités publient leurs offres 5 à 6 mois avant la rentrée : au-delà, peu d'offres = pas encore ouvert. */
+export const NOT_OPEN_MIN_DAYS = 150;
+/** On complète jusqu'à 3 pistes (offres de la rentrée + autre rentrée + exemples). */
+export const INDICATIVE_TARGET = 3;
+
+export const intakeNotYetOpen = (rentree: string, today: Date) =>
+  (Date.parse(`${rentree}-01T00:00:00Z`) - today.getTime()) / 86_400_000 > NOT_OPEN_MIN_DAYS;
+
+/** Rentrées servant d'exemple pour `target` : même saison d'abord (mars 2028 → mars 2027), puis la plus récente. */
+export function referenceIntakes(target: string, available: string[]): string[] {
+  const season = target.slice(5);
+  return [...new Set(available)]
+    .filter((r) => r < target)
+    .sort((a, b) => Number(b.slice(5) === season) - Number(a.slice(5) === season) || (a < b ? 1 : -1));
+}
+
+const MONTHS: Record<string, string> = { "03": "mars", "09": "septembre" };
+export const rentreeFr = (r: string) => `${MONTHS[r.slice(5)] ?? r.slice(5)} ${r.slice(0, 4)}`;
+
+export function indicativeBlock(target: string, reference: string) {
+  return {
+    title: `Exemples pour ${rentreeFr(target)} (offres pas encore toutes publiées)`,
+    text: `Offres de la rentrée ${rentreeFr(reference)}, montrées à titre indicatif. Bourses, frais et dates de ${rentreeFr(target)} à confirmer dès leur publication. Ne pas les présenter comme ouvertes pour ${rentreeFr(target)}.`,
+  };
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { clearlyBetter, filterPool, pickToDrop } from "./rules";
+import { clearlyBetter, filterPool, indicativeBlock, intakeNotYetOpen, pickToDrop, referenceIntakes } from "./rules";
 import type { Offer } from "./types";
 
 const offer = (ref: string, over: Partial<Offer> = {}): Offer =>
@@ -54,4 +54,13 @@ test("ODY-56 : autre rentrée gardée seulement si nettement meilleure (au plus 
   // Une offre principale déjà gratuite : la gratuité seule ne suffit plus.
   const freeMain = [offer("M3", { scolarite_offerte_garantie: true, cout_annuel_rmb: 0 })];
   assert.deepEqual(clearlyBetter(freeMain, alts).map((o) => o.ref), []);
+});
+
+test("rentrée future : pas encore ouverte, exemples de la même saison d'abord", () => {
+  assert.equal(intakeNotYetOpen("2027-03", today), false, "mars 2027 est en cours de fermeture");
+  assert.equal(intakeNotYetOpen("2027-09", today), true);
+  assert.equal(intakeNotYetOpen("2028-03", today), true);
+  assert.deepEqual(referenceIntakes("2028-03", ["2027-09", "2027-03", "2027-09"]), ["2027-03", "2027-09"]);
+  assert.deepEqual(referenceIntakes("2027-09", ["2027-09", "2027-03"]), ["2027-03"]);
+  assert.match(indicativeBlock("2028-03", "2027-03").text, /rentrée mars 2027, montrées à titre indicatif/);
 });

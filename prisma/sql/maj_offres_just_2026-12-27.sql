@@ -1,3 +1,6 @@
+-- BASE D'AUDY CONSULTING UNIQUEMENT (appliqué le 27/12/2026). NE PAS lancer sur la base d'Odysseo :
+-- sa table offers est vide et le site lit data/offres/offres_2027.json. Y ajouter ces 25 lignes ferait
+-- lire la base au moteur, donc disparaître toutes les autres offres.
 BEGIN;
 
 INSERT INTO universities (university_name, masked_name, city, city_fr, province, offers_count)

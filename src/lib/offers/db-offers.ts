@@ -51,6 +51,8 @@ interface Row {
 
 export interface DbCatalogue {
   offers: Offer[];
+  /** Offres dont la date limite est passée : exemples pour une rentrée future, jamais proposées comme ouvertes. */
+  closed: Offer[];
   /** Date de la dernière mise à jour de la base d'offres (AAAA-MM-JJ), null si inconnue. */
   updatedAt: string | null;
   internal: Map<string, InternalOffer & { universityKey: string }>;
@@ -170,7 +172,23 @@ export function rowToOffer(r: Row): Offer {
 }
 
 async function fetchCatalogue(): Promise<DbCatalogue> {
-  const rows = await prisma.$queryRawUnsafe<Row[]>(`
+  const rows = await readRows("offers_open o JOIN universities u ON u.id = o.university_id");
+  // Mêmes colonnes que la vue, pour les offres fermées par la date seulement (pas celles retirées par l'équipe).
+  const past = await readRows(
+    `(SELECT x.*, y.masked_name AS masked_university, y.city, y.city_fr, y.province, x.deadline - current_date AS days_left
+        FROM offers x JOIN universities y ON y.id = x.university_id
+       WHERE x.is_active AND y.eligible_afrique AND x.deadline < current_date) o JOIN universities u ON u.id = o.university_id`,
+  ).catch((err) => (console.error("[offres] offres fermées illisibles :", err instanceof Error ? err.message : err), [] as Row[]));
+  const internal: DbCatalogue["internal"] = new Map();
+  const closed = toOffers(past, internal);
+  // Les offres ouvertes ensuite : elles gardent la main sur une référence présente des deux côtés.
+  const offers = toOffers(rows, internal);
+  const open = new Set(offers.map((o) => o.ref));
+  return { offers, closed: closed.filter((o) => !open.has(o.ref)), internal, updatedAt: rows[0]?.updated ?? null };
+}
+
+const readRows = (from: string) =>
+  prisma.$queryRawUnsafe<Row[]>(`
     SELECT o.id, o.ref, o.source_offer_id, u.university_name, o.internal_note, o.masked_university,
            o.program_name, o.cycle, o.teaching_language, o.duration_years::float8 AS duration_years, o.intake,
            o.tuition_original_rmb_year, o.tuition_after_rmb_year, o.tuition_free, o.housing_min_rmb_year, o.housing_is_estimate,
@@ -178,12 +196,13 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
            to_char(o.deadline, 'YYYY-MM-DD') AS deadline, o.days_left::int AS days_left,
            o.city, o.city_fr, o.province, o.catalog_data,
            to_char(max(o.updated_at) OVER (), 'YYYY-MM-DD') AS updated
-    FROM offers_open o JOIN universities u ON u.id = o.university_id
+    FROM ${from}
     -- ODY-56 : une note ou un motif « à ne pas utiliser » écarte l'offre, même active.
     WHERE coalesce(o.internal_note, '') !~* 'ne pas utiliser' AND coalesce(o.inactive_reason, '') !~* 'ne pas utiliser'
     ORDER BY o.deadline NULLS LAST, o.id`);
+
+function toOffers(rows: Row[], internal: DbCatalogue["internal"]): Offer[] {
   const read: { offer: Offer; program: string }[] = [];
-  const internal: DbCatalogue["internal"] = new Map();
   for (const r of rows) {
     if (!CYCLES.has(r.cycle as Cycle)) continue; // « court » (camps) : jamais proposé
     const o = rowToOffer(r);
@@ -197,11 +216,11 @@ async function fetchCatalogue(): Promise<DbCatalogue> {
       universityKey: r.university_name.trim().toLowerCase(),
     });
   }
-  return { offers: groupByRef(read), internal, updatedAt: rows[0]?.updated ?? null };
+  return groupByRef(read);
 }
 
 const TTL_MS = 5 * 60_000;
-const EMPTY: DbCatalogue = { offers: [], internal: new Map(), updatedAt: null };
+const EMPTY: DbCatalogue = { offers: [], closed: [], internal: new Map(), updatedAt: null };
 let cache: { at: number; ttl: number; value: Promise<DbCatalogue> } | null = null;
 
 /** Offres ouvertes de la base (cache 5 min ; en cas d'erreur : aucune, nouvel essai après 30 s). */
